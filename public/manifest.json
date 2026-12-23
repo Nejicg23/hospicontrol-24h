@@ -1,0 +1,25 @@
+{
+  "name": "HospiControl 24H — Gestión de Hospitalización",
+  "short_name": "HospiControl",
+  "description": "Dashboard hospitalario para gestión de estadías por tarifa de 24 horas, consumos médicos, ficha clínica intuitiva y reportes en Excel.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#f0f7ff",
+  "orientation": "any",
+  "lang": "es-EC",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
