@@ -1,11 +1,11 @@
 {
-  "name": "HospiControl 24H — Gestión de Hospitalización",
-  "short_name": "HospiControl",
-  "description": "Dashboard hospitalario para gestión de estadías por tarifa de 24 horas, consumos médicos, ficha clínica intuitiva y reportes en Excel.",
+  "name": "Fundasen — Centros Médicos · Hospital del Día",
+  "short_name": "Fundasen",
+  "description": "Sistema clínico de Fundasen (Arquidiócesis de Guayaquil): hospitalización 24 horas, agendamiento virtual, vacunación, imagenología y reportes digitales.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f8fc",
-  "theme_color": "#f0f7ff",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6B1D1D",
   "orientation": "any",
   "lang": "es-EC",
   "icons": [

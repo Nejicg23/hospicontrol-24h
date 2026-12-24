@@ -67,7 +67,6 @@ export function ConsumosScreen({
     });
   }, [vouchers, dateMode, selectedDate, kindFilter, query]);
 
-  // Agrupar comprobantes por paciente
   const groupedByPatient = useMemo(() => {
     const map = new Map<
       string,
@@ -137,18 +136,24 @@ export function ConsumosScreen({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Cabecera: Usuario, Filtro por Día y Total */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <UserCheck className="h-4 w-4 text-sky-600" />
-              <span className="text-xs font-bold text-slate-500">Usuario:</span>
+      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
+              Módulo Clínico y Diagnóstico
+            </span>
+            <h2 className="mt-0.5 font-heading text-lg font-bold text-slate-900 sm:text-xl">
+              Procedimientos, Ítems, Visitas e Imagenología
+            </h2>
+            <div className="mt-2 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-brand-neutral px-3 py-1.5">
+              <UserCheck className="h-4 w-4 text-brand-navy" />
+              <span className="text-xs font-semibold text-slate-500">Operador activo:</span>
               <select
                 value={activeUser}
                 onChange={(e) => onChangeActiveUser(e.target.value)}
-                className="bg-transparent text-xs font-extrabold uppercase text-slate-900 focus:outline-none"
+                className="bg-transparent text-xs font-bold uppercase text-brand-burgundy focus:outline-none"
                 aria-label="Usuario activo"
               >
                 <option value="">Seleccionar...</option>
@@ -163,12 +168,12 @@ export function ConsumosScreen({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-right">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-gold-dark">
                 Total ({dateMode === "day" ? selectedDate : "Todos"}) · {totals.patients} pcte(s)
               </p>
-              <p className="tabular-clock text-lg font-black text-emerald-800">
+              <p className="tabular-clock font-heading text-lg font-bold text-brand-burgundy">
                 {formatMoney(totals.total)}
               </p>
             </div>
@@ -177,20 +182,19 @@ export function ConsumosScreen({
               onClick={() =>
                 onOpenVoucherModal(undefined, kindFilter === "imaging" ? "imaging" : "consumption")
               }
-              className="inline-flex items-center gap-2 rounded-2xl border border-sky-300 bg-sky-200/90 px-4 py-3 text-xs font-extrabold text-sky-950 shadow-2xs transition hover:bg-sky-200"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark"
             >
-              <FilePlus2 className="h-4 w-4 text-sky-800" />
+              <FilePlus2 className="h-4 w-4 text-brand-gold" />
               {kindFilter === "imaging" ? "Nueva Fact. Imagenología" : "Nuevo Comprobante"}
             </button>
           </div>
         </div>
 
         {/* Barra de Filtro por Día + Buscador + Categoría */}
-        <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Selector por día */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/70 px-2.5 py-1.5">
-              <Calendar className="h-4 w-4 text-blue-600" />
+            <div className="flex items-center gap-1.5 rounded-xl border border-brand-navy-border bg-brand-navy-soft px-3 py-1.5">
+              <Calendar className="h-4 w-4 text-brand-navy" />
               <input
                 type="date"
                 value={selectedDate}
@@ -198,7 +202,7 @@ export function ConsumosScreen({
                   setSelectedDate(e.target.value);
                   setDateMode("day");
                 }}
-                className="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none"
+                className="bg-transparent text-xs font-bold text-brand-navy focus:outline-none"
               />
             </div>
 
@@ -208,10 +212,10 @@ export function ConsumosScreen({
                 setSelectedDate(todayStr);
                 setDateMode("day");
               }}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 dateMode === "day" && selectedDate === todayStr
-                  ? "bg-indigo-200 text-indigo-950"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                  ? "bg-brand-navy text-white"
+                  : "bg-brand-neutral text-slate-600 hover:bg-slate-200/70"
               }`}
             >
               Hoy
@@ -220,23 +224,23 @@ export function ConsumosScreen({
             <button
               type="button"
               onClick={() => setDateMode("all")}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 dateMode === "all"
-                  ? "bg-indigo-200 text-indigo-950"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                  ? "bg-brand-navy text-white"
+                  : "bg-brand-neutral text-slate-600 hover:bg-slate-200/70"
               }`}
             >
               Todos los días
             </button>
 
-            <div className="relative min-w-[190px] flex-1 sm:max-w-xs">
+            <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar paciente o #Comp..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs font-medium text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-brand-neutral py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-brand-cyan focus:bg-brand-white focus:outline-none"
               />
             </div>
           </div>
@@ -254,10 +258,10 @@ export function ConsumosScreen({
                 key={k.id}
                 type="button"
                 onClick={() => setKindFilter(k.id)}
-                className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   kindFilter === k.id
-                    ? "bg-sky-200 text-sky-950 ring-1 ring-sky-300"
-                    : "bg-sky-50 text-sky-800 hover:bg-sky-100"
+                    ? "bg-brand-cyan text-white shadow-2xs"
+                    : "border border-slate-200 bg-brand-white text-slate-700 hover:border-brand-cyan-border hover:bg-brand-cyan-soft hover:text-brand-navy"
                 }`}
               >
                 {k.label}
@@ -269,36 +273,35 @@ export function ConsumosScreen({
 
       {/* Listado AGRUPADO POR PACIENTE */}
       {groupedByPatient.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <p className="text-sm font-bold text-slate-600">
-            No hay procedimientos ni ítems registrados {dateMode === "day" ? `para el día ${selectedDate}` : "con ese filtro"}.
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-brand-neutral/60 px-6 py-12 text-center">
+          <p className="text-sm font-semibold text-slate-600">
+            No hay comprobantes registrados {dateMode === "day" ? `para el día ${selectedDate}` : "con ese filtro"}.
           </p>
           {dateMode === "day" && (
             <button
               type="button"
               onClick={() => setDateMode("all")}
-              className="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-xs font-extrabold text-white hover:bg-slate-800"
+              className="mt-3 rounded-xl bg-brand-navy px-4 py-2 text-xs font-bold text-white hover:bg-brand-navy-dark"
             >
               Ver todos los días
             </button>
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {groupedByPatient.map((group) => {
             const isCollapsed = Boolean(collapsedGroups[group.admissionId]);
             return (
               <div
                 key={group.admissionId}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+                className="overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-xs"
               >
-                {/* Cabecera del grupo de paciente */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-gold-border/50 bg-brand-neutral px-5 py-3.5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => toggleGroup(group.admissionId)}
-                      className="rounded-lg p-1 text-slate-500 hover:bg-slate-200"
+                      className="rounded-lg p-1 text-slate-500 hover:bg-white"
                       aria-label="Contraer o expandir"
                     >
                       {isCollapsed ? (
@@ -307,14 +310,14 @@ export function ConsumosScreen({
                         <ChevronUp className="h-4 w-4" />
                       )}
                     </button>
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-white">
                       <User className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
                       <button
                         type="button"
                         onClick={() => onOpenPatientSheet(group.admissionId)}
-                        className="truncate text-left text-sm font-extrabold text-slate-900 hover:text-blue-700 hover:underline"
+                        className="truncate text-left font-heading text-sm font-bold text-slate-900 hover:text-brand-navy hover:underline"
                       >
                         {group.patientName}
                       </button>
@@ -327,14 +330,14 @@ export function ConsumosScreen({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="tabular-clock rounded-xl bg-emerald-50 px-3 py-1.5 text-sm font-black text-emerald-800 ring-1 ring-emerald-200">
+                    <span className="tabular-clock rounded-xl border border-brand-gold-border bg-brand-gold-soft px-3 py-1.5 text-sm font-bold text-brand-burgundy">
                       {formatMoney(group.totalAmount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => onOpenVoucherModal(group.admissionId)}
                       title="Agregar consumo o estadía a este paciente"
-                      className="inline-flex items-center gap-1 rounded-xl border border-sky-300 bg-sky-100 px-2.5 py-1.5 text-xs font-extrabold text-sky-900 hover:bg-sky-200"
+                      className="inline-flex items-center gap-1 rounded-xl bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-navy-dark"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Agregar
@@ -342,57 +345,56 @@ export function ConsumosScreen({
                   </div>
                 </div>
 
-                {/* Tabla de comprobantes del paciente */}
                 {!isCollapsed && (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[600px] text-left">
                       <thead>
-                        <tr className="border-b border-slate-100 bg-white text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                          <th className="px-4 py-2">N° Comp.</th>
-                          <th className="px-4 py-2">Descripción (Proced. / Ítem / Visita)</th>
-                          <th className="px-4 py-2 text-right">Valor</th>
-                          <th className="px-4 py-2">Usuario</th>
-                          <th className="px-4 py-2">Fecha</th>
-                          <th className="w-12 px-2 py-2 text-center">An.</th>
+                        <tr className="border-b border-slate-100 bg-brand-white text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="px-5 py-2.5">N° Comp.</th>
+                          <th className="px-4 py-2.5">Descripción (Proced. / Ítem / Visita / Imagen)</th>
+                          <th className="px-4 py-2.5 text-right">Valor</th>
+                          <th className="px-4 py-2.5">Usuario</th>
+                          <th className="px-4 py-2.5">Fecha</th>
+                          <th className="w-12 px-2 py-2.5 text-center">An.</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-xs">
                         {group.items.map((v) => (
                           <tr
                             key={v.id}
-                            className={`transition hover:bg-slate-50 ${
-                              v.voided ? "bg-rose-50/40 text-slate-400 line-through" : ""
+                            className={`transition hover:bg-brand-neutral/60 ${
+                              v.voided ? "bg-brand-burgundy-soft/40 text-slate-400 line-through" : ""
                             }`}
                           >
-                            <td className="whitespace-nowrap px-4 py-2.5 align-top">
-                              <span className="font-mono font-extrabold text-slate-900">
+                            <td className="whitespace-nowrap px-5 py-3 align-top">
+                              <span className="font-mono font-bold text-slate-900">
                                 {v.receiptNumber}
                               </span>
                             </td>
-                            <td className="px-4 py-2.5 align-top">
+                            <td className="px-4 py-3 align-top">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {v.kind === "stay" && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
                                     <Clock className="h-3 w-3" /> +{v.hoursAdded}h
                                   </span>
                                 )}
                                 {v.kind === "consumption" && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-blue-800">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-navy-soft px-2.5 py-0.5 text-[10px] font-bold text-brand-navy ring-1 ring-brand-navy-border">
                                     <Pill className="h-3 w-3" /> Proced. / Ítem
                                   </span>
                                 )}
                                 {v.kind === "visit" && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold text-indigo-800">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-gold-soft px-2.5 py-0.5 text-[10px] font-bold text-brand-gold-dark ring-1 ring-brand-gold-border">
                                     <Stethoscope className="h-3 w-3" /> Visita{v.doctorName ? ` · ${v.doctorName}` : ""}
                                   </span>
                                 )}
                                 {v.kind === "imaging" && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-cyan-100 px-2 py-0.5 text-[10px] font-extrabold text-cyan-900">
-                                    <Scan className="h-3 w-3" /> Imagenología
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-cyan-soft px-2.5 py-0.5 text-[10px] font-bold text-brand-navy ring-1 ring-brand-cyan-border">
+                                    <Scan className="h-3 w-3 text-brand-cyan" /> Imagenología
                                   </span>
                                 )}
                                 {v.kind === "mixed" && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-800">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-burgundy-soft px-2.5 py-0.5 text-[10px] font-bold text-brand-burgundy ring-1 ring-brand-burgundy-border">
                                     <Sparkles className="h-3 w-3" /> +{v.hoursAdded}h + Ítem
                                   </span>
                                 )}
@@ -403,14 +405,14 @@ export function ConsumosScreen({
                                   {v.items.map((item) => (
                                     <span
                                       key={item.id}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50/80 px-2 py-0.5 text-[10px] font-semibold text-cyan-950"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-brand-cyan-border bg-brand-cyan-soft/70 px-2 py-0.5 text-[10px] font-semibold text-brand-navy"
                                     >
-                                      <span className="font-black text-cyan-700">{item.modality}</span>
+                                      <span className="font-bold text-brand-cyan-dark">{item.modality}</span>
                                       <span>
                                         {item.quantity > 1 ? `${item.quantity}× ` : ""}
                                         {item.name}
                                       </span>
-                                      <span className="font-extrabold text-emerald-800">
+                                      <span className="font-bold text-brand-burgundy">
                                         {formatMoney(item.subtotal)}
                                       </span>
                                     </span>
@@ -418,25 +420,25 @@ export function ConsumosScreen({
                                 </div>
                               )}
                             </td>
-                            <td className="tabular-clock whitespace-nowrap px-4 py-2.5 text-right align-top text-sm font-extrabold text-slate-900">
+                            <td className="tabular-clock whitespace-nowrap px-4 py-3 text-right align-top text-sm font-bold text-slate-900">
                               {formatMoney(v.amount)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 align-top font-bold uppercase text-slate-700">
+                            <td className="whitespace-nowrap px-4 py-3 align-top font-semibold uppercase text-slate-700">
                               {v.recordedByName}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-2.5 align-top text-slate-500">
+                            <td className="whitespace-nowrap px-4 py-3 align-top text-slate-500">
                               <span>{formatDateDDMMYY(v.createdAt)}</span>
                               <p className="text-[10px] text-slate-400">
                                 {formatTimeOnly(v.createdAt)}
                               </p>
                             </td>
-                            <td className="px-2 py-2.5 text-center align-top">
+                            <td className="px-2 py-3 text-center align-top">
                               {!v.voided && (
                                 <button
                                   type="button"
                                   onClick={() => onVoidVoucher(v.id)}
                                   title="Anular comprobante"
-                                  className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                  className="rounded-lg p-1 text-slate-400 hover:bg-brand-burgundy-soft hover:text-brand-burgundy"
                                 >
                                   <Ban className="h-3.5 w-3.5" />
                                 </button>
@@ -453,12 +455,12 @@ export function ConsumosScreen({
           })}
 
           {/* Resumen general al pie */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-100/80 px-5 py-3.5 text-emerald-950">
-            <span className="text-xs font-bold text-emerald-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-l-4 border-brand-gold bg-brand-navy px-5 py-4 text-white shadow-xs">
+            <span className="text-xs font-semibold text-white/90">
               Estadía: {formatMoney(totals.stay)} · Proced./Ítems: {formatMoney(totals.proc)} · Visitas:{" "}
               {formatMoney(totals.visits)} · Imagenología: {formatMoney(totals.imaging)} ({totals.count} comp.)
             </span>
-            <span className="tabular-clock text-base font-black text-emerald-900">
+            <span className="tabular-clock font-heading text-base font-bold text-brand-gold-soft">
               TOTAL: {formatMoney(totals.total)}
             </span>
           </div>

@@ -197,12 +197,12 @@ export function SupabaseAuthModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
       <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-emerald-100 bg-gradient-to-r from-emerald-50 via-sky-50 to-indigo-50 px-6 py-4 text-slate-800">
+        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-6 w-6 text-emerald-600" />
+            <ShieldCheck className="h-6 w-6 text-brand-gold" />
             <div>
-              <h3 className="text-base font-extrabold">Panel Admin — Catálogos Privados y Sesión</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="font-heading text-base font-bold">Panel Admin — Catálogos Privados y Sesión</h3>
+              <p className="text-xs text-white/80">
                 Tarifario de Imagenología, usuarios operadores y sesión almacenados en Supabase
               </p>
             </div>
@@ -210,7 +210,7 @@ export function SupabaseAuthModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-500 hover:bg-white/80"
+            className="rounded-xl p-2 text-white/80 hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -230,10 +230,10 @@ export function SupabaseAuthModal({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-bold transition ${
                   active
-                    ? "border-sky-400 bg-white text-sky-900"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
+                    ? "border-brand-burgundy bg-brand-white text-brand-burgundy"
+                    : "border-transparent text-slate-500 hover:text-brand-navy"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -312,9 +312,9 @@ export function SupabaseAuthModal({
                   <div className="flex items-end sm:col-span-8">
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-300 bg-cyan-200 px-4 py-2 text-xs font-extrabold text-cyan-950 hover:bg-cyan-300/80"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-navy px-4 py-2 text-xs font-bold text-white hover:bg-brand-navy-dark"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-4 w-4 text-brand-gold" />
                       Guardar estudio en tarifario
                     </button>
                   </div>
@@ -614,7 +614,7 @@ export function SupabaseAuthModal({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-2xl border border-emerald-300 bg-emerald-200 py-3 text-xs font-extrabold text-emerald-950 shadow-xs hover:bg-emerald-300/90 disabled:opacity-60"
+                    className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-xs font-bold text-white shadow-xs hover:bg-brand-burgundy-dark disabled:opacity-60"
                   >
                     {loading ? "Conectando..." : "Iniciar Sesión Admin"}
                   </button>

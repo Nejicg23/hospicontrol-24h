@@ -518,12 +518,12 @@ export function VoucherModal({
           kind === "imaging" ? "max-w-5xl" : "max-w-3xl"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-sky-200 bg-gradient-to-r from-sky-100 via-blue-50 to-indigo-100 px-6 py-4 text-sky-950 lg:px-7">
+        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white lg:px-7">
           <div className="flex items-center gap-3">
-            <Receipt className="h-6 w-6 text-sky-700" />
+            <Receipt className="h-6 w-6 text-brand-gold" />
             <div>
-              <h3 className="text-base font-extrabold lg:text-lg">Ingreso de Comprobante</h3>
-              <p className="text-xs text-sky-800/80">
+              <h3 className="font-heading text-base font-bold lg:text-lg">Ingreso de Comprobante</h3>
+              <p className="text-xs text-white/80">
                 Estadía, Procedimiento/Ítem, Visita Médica o Imagenología (multi-estudio)
               </p>
             </div>
@@ -531,7 +531,7 @@ export function VoucherModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-sky-800 hover:bg-white/70"
+            className="rounded-xl p-2 text-white/80 hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -606,10 +606,10 @@ export function VoucherModal({
                         key={opt.id}
                         type="button"
                         onClick={() => handleKindChange(opt.id)}
-                        className={`flex flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-[10px] font-extrabold transition ${
+                        className={`flex flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1.5 py-2 text-[10px] font-bold transition ${
                           active
-                            ? "border-sky-300 bg-sky-100 text-sky-950"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            ? "border-brand-navy bg-brand-navy text-white shadow-xs"
+                            : "border-slate-200 bg-brand-white text-slate-600 hover:border-brand-navy-border hover:bg-brand-navy-soft hover:text-brand-navy"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -1200,7 +1200,7 @@ export function VoucherModal({
               <button
                 type="submit"
                 disabled={kind === "imaging" && imagingItems.length === 0}
-                className="w-full rounded-2xl border-2 border-sky-300 bg-sky-200 py-3 text-sm font-extrabold text-sky-950 shadow-xs transition hover:bg-sky-300/80 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-brand-burgundy py-3.5 font-heading text-sm font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {kind === "visit"
                   ? "Guardar Comprobante de Visita Médica"

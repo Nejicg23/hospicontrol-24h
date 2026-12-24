@@ -1,15 +1,61 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    color-scheme: light;
-  }
+@theme inline {
+  /* Fundasen (Centros Médicos – Hospital del Día) — Arquidiócesis de Guayaquil */
+  --color-brand-burgundy: #6b1d1d;
+  --color-brand-burgundy-dark: #541616;
+  --color-brand-burgundy-soft: #faf2f2;
+  --color-brand-burgundy-border: #e7caca;
 
+  --color-brand-gold: #c9a236;
+  --color-brand-gold-dark: #9e7c20;
+  --color-brand-gold-soft: #fcf8eb;
+  --color-brand-gold-border: #ebd89e;
+
+  --color-brand-white: #ffffff;
+  --color-brand-neutral: #f5f5f5;
+
+  --color-brand-navy: #0c468d;
+  --color-brand-navy-dark: #09356b;
+  --color-brand-navy-soft: #eef4fb;
+  --color-brand-navy-border: #c4d7ee;
+
+  --color-brand-cyan: #008fd5;
+  --color-brand-cyan-dark: #0074ad;
+  --color-brand-cyan-soft: #e8f6fd;
+  --color-brand-cyan-border: #b4e0f5;
+
+  /* Familias tipográficas institucionales */
+  --font-sans: var(--font-body), "Open Sans", system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-heading), "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-body), "Open Sans", system-ui, -apple-system, sans-serif;
+  --font-accent: var(--font-accent), "Roboto Slab", Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+  --brand-burgundy: #6b1d1d;
+  --brand-gold: #c9a236;
+  --brand-white: #ffffff;
+  --brand-neutral: #f5f5f5;
+  --brand-navy: #0c468d;
+  --brand-cyan: #008fd5;
+}
+
+@layer base {
   body {
-    background-color: #f6f8fc;
-    color: #334155;
+    background-color: #ffffff;
+    color: #1f2937;
+    font-family: var(--font-body), "Open Sans", system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), "Montserrat", system-ui, -apple-system, sans-serif;
   }
 }
 

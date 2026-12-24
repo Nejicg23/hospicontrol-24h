@@ -3,13 +3,17 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
+  CalendarCheck,
   Cloud,
   FileSpreadsheet,
+  FileText,
   HardDrive,
   HeartPulse,
   LayoutGrid,
   Lock,
   Mail,
+  MessageCircle,
+  Phone,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -18,6 +22,7 @@ import {
 import type { ScreenTab, VoucherKind } from "@/types/hospital";
 import { useHospitalStore } from "@/hooks/useHospitalStore";
 import { formatTimeOnly } from "@/lib/time";
+import { FundasenBrandMark } from "@/components/FundasenBrandMark";
 import { DashboardScreen } from "@/components/DashboardScreen";
 import { ConsumosScreen } from "@/components/ConsumosScreen";
 import { IngresoExcelScreen } from "@/components/IngresoExcelScreen";
@@ -101,22 +106,27 @@ export function HospitalApp() {
     }
   }, []);
 
-  // Pantalla de carga inicial mientras se verifica la sesión persistente en Supabase
+  // Pantalla de carga inicial luminosa
   if (supabaseEnabled && loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-sky-50 via-rose-50/40 to-emerald-50 p-6 text-slate-800">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
-          <Activity className="h-7 w-7 animate-pulse" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-brand-white p-6 text-slate-800">
+        <div className="rounded-3xl border border-brand-gold-border bg-brand-neutral/70 px-10 py-8 text-center shadow-sm">
+          <div className="mx-auto flex justify-center">
+            <FundasenBrandMark variant="on-light" />
+          </div>
+          <p className="mt-4 font-accent text-xs tracking-wider text-brand-burgundy uppercase">
+            TU SALUD NOS IMPORTA
+          </p>
+          <p className="mt-2 flex items-center justify-center gap-2 text-xs text-slate-500">
+            <Activity className="h-4 w-4 animate-pulse text-brand-cyan" />
+            Conectando sistema clínico con Supabase...
+          </p>
         </div>
-        <h1 className="mt-4 text-lg font-black tracking-tight text-slate-800">
-          HospiControl <span className="text-emerald-600">24H</span>
-        </h1>
-        <p className="mt-1 text-xs text-slate-500">Conectando datos persistentes en Supabase...</p>
       </div>
     );
   }
 
-  // Pantalla de Acceso Único Admin (garantiza que nunca se ingresen datos en modo demo temporal)
+  // Pantalla de Acceso Único Admin con identidad Fundasen
   if (supabaseEnabled && !authUser) {
     const handleGateSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
@@ -128,45 +138,49 @@ export function HospitalApp() {
     };
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-rose-50/50 to-emerald-50 p-4">
-        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-xl shadow-sky-100/80">
-          <div className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50 via-sky-50 to-indigo-50 px-6 py-6 text-center text-slate-800">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
-              <ShieldCheck className="h-6 w-6" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-brand-neutral p-4 sm:p-6">
+        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-lg">
+          <div className="border-b-4 border-brand-gold bg-brand-burgundy px-6 py-7 text-white">
+            <div className="flex justify-center">
+              <FundasenBrandMark variant="on-dark" />
             </div>
-            <h1 className="mt-3 text-xl font-black tracking-tight">
-              HospiControl <span className="text-emerald-600">24H</span>
-            </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              Acceso Único Admin · Persistencia real en Supabase
+            <p className="mt-4 text-center font-accent text-xs tracking-widest text-brand-gold-soft uppercase">
+              “TU SALUD NOS IMPORTA”
+            </p>
+            <p className="mt-1 text-center text-[11px] text-white/80">
+              Arquidiócesis de Guayaquil · Acceso Institucional
             </p>
           </div>
 
-          <form onSubmit={handleGateSubmit} className="space-y-4 p-6">
-            <p className="rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-900">
-              Inicia sesión <strong>una sola vez</strong> con la cuenta Admin para mantener todos los pacientes, comprobantes y médicos sincronizados en cada visita.
+          <form onSubmit={handleGateSubmit} className="space-y-4 p-6 sm:p-7">
+            <p className="rounded-2xl border border-brand-navy-border bg-brand-navy-soft px-4 py-3 text-xs leading-relaxed text-brand-navy">
+              Inicia sesión <strong>una sola vez</strong> con la cuenta institucional para gestionar hospitalización 24/7, agendamiento virtual, vacunación e imagenología de forma segura.
             </p>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600">Correo Admin</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Correo Institucional
+              </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="email"
                   required
                   autoComplete="email"
                   value={gateEmail}
                   onChange={(e) => setGateEmail(e.target.value)}
-                  placeholder="admin@clinica.com"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-3 pl-9 text-sm font-medium text-slate-800 focus:border-sky-300 focus:bg-white focus:outline-none"
+                  placeholder="admin@fundasen.org.ec"
+                  className="w-full rounded-xl border border-slate-300 bg-brand-white py-2.5 pr-3 pl-10 text-sm text-slate-800 transition focus:border-brand-navy focus:ring-2 focus:ring-brand-cyan/20 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600">Contraseña</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Contraseña
+              </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="password"
                   required
@@ -174,13 +188,13 @@ export function HospitalApp() {
                   value={gatePassword}
                   onChange={(e) => setGatePassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-3 pl-9 text-sm text-slate-800 focus:border-sky-300 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-brand-white py-2.5 pr-3 pl-10 text-sm text-slate-800 transition focus:border-brand-navy focus:ring-2 focus:ring-brand-cyan/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {gateError && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+              <div className="rounded-xl border border-brand-burgundy-border bg-brand-burgundy-soft px-3.5 py-2.5 text-xs font-semibold text-brand-burgundy">
                 {gateError}
               </div>
             )}
@@ -188,10 +202,24 @@ export function HospitalApp() {
             <button
               type="submit"
               disabled={gateSubmitting}
-              className="w-full rounded-2xl border border-emerald-300 bg-emerald-200 py-3 text-sm font-extrabold text-emerald-950 shadow-xs transition hover:bg-emerald-300/90 disabled:opacity-60"
+              className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-sm font-bold tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:opacity-60"
             >
-              {gateSubmitting ? "Conectando..." : "Ingresar como Admin"}
+              {gateSubmitting ? "Conectando..." : "Ingresar al Sistema Clínico"}
             </button>
+
+            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-brand-navy">
+                <ShieldCheck className="h-3.5 w-3.5 text-brand-gold" />
+                Urgencias 24/7
+              </span>
+              <a
+                href="tel:+59345120200"
+                className="inline-flex items-center gap-1 font-semibold text-brand-cyan hover:text-brand-navy hover:underline"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                Call Center (04) 5 120 200
+              </a>
+            </div>
           </form>
         </div>
       </div>
@@ -207,29 +235,32 @@ export function HospitalApp() {
     : null;
 
   const navItems: { id: ScreenTab; label: string; shortLabel: string; icon: typeof LayoutGrid }[] = [
-    { id: "dashboard", label: "1. Dashboard Principal", shortLabel: "Dashboard", icon: LayoutGrid },
-    { id: "consumos", label: "2. Procedimientos / Ítems", shortLabel: "Proced./Ítems", icon: Receipt },
-    { id: "ingresos", label: "3. Ingreso / Excel", shortLabel: "Excel / Alta", icon: FileSpreadsheet },
-    { id: "holter", label: "4. Holter / MAPA", shortLabel: "Holter/MAPA", icon: HeartPulse },
-    { id: "vacunas", label: "5. Vacunas", shortLabel: "Vacunas", icon: Syringe },
+    { id: "dashboard", label: "Hospitalización 24/7", shortLabel: "Hospitalización", icon: LayoutGrid },
+    { id: "consumos", label: "Procedimientos e Imágenes", shortLabel: "Proced./Img.", icon: Receipt },
+    { id: "ingresos", label: "Resultados y Excel", shortLabel: "Resultados", icon: FileSpreadsheet },
+    { id: "holter", label: "Agendamiento Holter/MAPA", shortLabel: "Holter/MAPA", icon: HeartPulse },
+    { id: "vacunas", label: "Vacunación", shortLabel: "Vacunación", icon: Syringe },
   ];
 
   return (
-    <div className="min-h-screen pb-24 print:min-h-0 print:pb-0 md:pb-10">
-      {/* Barra superior fija pastel compacta */}
-      <header className="no-print sticky top-0 z-30 border-b border-sky-100 bg-white/95 text-slate-800 shadow-xs backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
-              <Activity className="h-4 w-4" />
-            </div>
-            <h1 className="text-sm font-black tracking-tight text-slate-800">
-              HospiControl <span className="text-emerald-600">24H</span>
-            </h1>
-          </div>
+    <div className="flex min-h-screen flex-col bg-brand-white pb-24 print:min-h-0 print:pb-0 md:pb-0">
+      {/* Barra superior institucional Fundasen (Borgoña #6B1D1D + línea Dorada #C9A236) */}
+      <header className="no-print sticky top-0 z-30 border-b-2 border-brand-gold bg-brand-burgundy text-white shadow-sm">
+        <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            onClick={() => setActiveScreen("dashboard")}
+            className="text-left transition hover:opacity-95"
+            aria-label="Ir al inicio de Fundasen"
+          >
+            <FundasenBrandMark variant="on-dark" compact />
+          </button>
 
-          {/* Navegación desktop (3 pantallas) */}
-          <nav className="hidden items-center gap-1 rounded-xl bg-sky-50/90 p-0.5 ring-1 ring-sky-100 md:flex">
+          {/* Navegación principal desktop */}
+          <nav
+            aria-label="Módulos clínicos principales"
+            className="hidden items-center gap-1 rounded-xl bg-black/15 p-1 ring-1 ring-white/15 lg:flex"
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeScreen === item.id;
@@ -238,13 +269,13 @@ export function HospitalApp() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveScreen(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-heading text-xs font-semibold transition ${
                     active
-                      ? "bg-sky-200/80 text-sky-950 shadow-2xs"
-                      : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
+                      ? "bg-white text-brand-burgundy shadow-xs"
+                      : "text-white/90 hover:bg-white/12 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className={`h-3.5 w-3.5 ${active ? "text-brand-gold-dark" : "text-brand-gold-soft"}`} />
                   <span>{item.shortLabel}</span>
                 </button>
               );
@@ -252,7 +283,7 @@ export function HospitalApp() {
           </nav>
 
           {/* Estado sincronización + reloj + refrescar */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {supabaseEnabled ? (
               <button
                 type="button"
@@ -260,9 +291,9 @@ export function HospitalApp() {
                   setAdminModalTab("imaging");
                   setAuthModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-200/80"
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-gold/60 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20"
               >
-                <Cloud className="h-3 w-3" />
+                <Cloud className="h-3.5 w-3.5 text-brand-gold" />
                 <span>Admin</span>
               </button>
             ) : (
@@ -272,15 +303,16 @@ export function HospitalApp() {
                   setAdminModalTab("imaging");
                   setAuthModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
                 title="Abrir panel Admin"
               >
-                <HardDrive className="h-3 w-3" />
+                <HardDrive className="h-3.5 w-3.5 text-brand-gold" />
                 Admin Local
               </button>
             )}
 
-            <span className="tabular-clock rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-extrabold text-indigo-700 ring-1 ring-indigo-100">
+            <span className="tabular-clock inline-flex items-center gap-1.5 rounded-lg border border-brand-cyan/40 bg-brand-cyan/20 px-2.5 py-1 text-[11px] font-bold text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" />
               {formatTimeOnly(new Date(nowMs).toISOString())}
             </span>
 
@@ -288,17 +320,102 @@ export function HospitalApp() {
               type="button"
               onClick={refreshData}
               title={syncMode === "supabase" ? "Sincronizar desde Supabase" : "Restaurar datos demo"}
-              className="rounded-lg bg-sky-50 p-1.5 text-slate-500 ring-1 ring-sky-100 transition hover:bg-sky-100 hover:text-sky-800"
+              className="rounded-lg border border-white/20 bg-white/10 p-1.5 text-white/90 transition hover:bg-white/20 hover:text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
+
+        {/* Navegación intermedia para tablets (md..lg) */}
+        <div className="hidden border-t border-white/10 bg-brand-burgundy-dark/80 px-4 py-1.5 md:flex lg:hidden">
+          <div className="mx-auto flex w-full max-w-[1680px] items-center justify-center gap-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeScreen === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveScreen(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-heading text-xs font-semibold transition ${
+                    active
+                      ? "bg-white text-brand-burgundy"
+                      : "text-white/85 hover:bg-white/10"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{item.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </header>
 
-      {/* Contenido de la pantalla activa (se oculta al imprimir si el modal de Alta Médica está abierto para evitar 2 copias) */}
+      {/* Franja institucional de accesos rápidos (Blanco/Gris Neutro + Cian Diagnóstico + Azul Marino Clínico) */}
+      <div className="no-print border-b border-slate-200 bg-brand-neutral">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-accent font-normal tracking-wide text-brand-burgundy">
+              TU SALUD NOS IMPORTA
+            </span>
+            <span className="hidden text-brand-gold sm:inline">•</span>
+            <span className="hidden text-[11px] text-slate-500 sm:inline">
+              Arquidiócesis de Guayaquil
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveScreen("holter")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-burgundy px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-burgundy-dark"
+            >
+              <CalendarCheck className="h-3 w-3 text-brand-gold" />
+              Agendamiento Virtual
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveScreen("ingresos")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-navy-dark"
+            >
+              <FileText className="h-3 w-3 text-brand-cyan-border" />
+              Resultados Digitales
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveScreen("dashboard")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-cyan-border bg-brand-cyan-soft px-3 py-1 text-[11px] font-semibold text-brand-navy transition hover:bg-brand-cyan hover:text-white"
+            >
+              <Activity className="h-3 w-3" />
+              Urgencias 24/7
+            </button>
+            <a
+              href="tel:+59345120200"
+              className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-white px-3 py-1 text-[11px] font-semibold text-brand-navy transition hover:border-brand-navy"
+              title="Llamar al Call Center de Fundasen"
+            >
+              <Phone className="h-3 w-3 text-brand-gold-dark" />
+              <span>(04) 5 120 200</span>
+            </a>
+            <a
+              href="https://wa.me/59345120200"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-brand-cyan px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-cyan-dark"
+              title="Contactar por WhatsApp"
+            >
+              <MessageCircle className="h-3 w-3" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Contenido de la pantalla activa (amplio whitespace clínico) */}
       <main
-        className={`mx-auto w-full max-w-[1680px] px-4 py-5 print:max-w-none print:p-0 sm:px-6 lg:px-8 ${
+        className={`mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:py-8 ${
           dischargeAdmission ? "no-print" : ""
         }`}
       >
@@ -373,8 +490,28 @@ export function HospitalApp() {
         )}
       </main>
 
-      {/* Barra inferior móvil (5 pantallas) */}
-      <nav className="no-print fixed right-0 bottom-0 left-0 z-30 border-t border-sky-100 bg-white/95 px-1.5 py-1.5 backdrop-blur-md md:hidden">
+      {/* Pie institucional limpio */}
+      <footer className="no-print mt-8 hidden border-t border-slate-200 bg-brand-neutral py-4 md:block">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-6 text-xs text-slate-500 lg:px-8">
+          <div className="flex items-center gap-2">
+            <span className="font-heading font-bold text-brand-burgundy">Fundasen</span>
+            <span className="text-brand-gold">•</span>
+            <span>Centros Médicos – Hospital del Día · Arquidiócesis de Guayaquil</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="font-accent text-brand-burgundy">TU SALUD NOS IMPORTA</span>
+            <a
+              href="tel:+59345120200"
+              className="font-semibold text-brand-navy hover:text-brand-cyan hover:underline"
+            >
+              Call Center: (04) 5 120 200
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Barra inferior móvil */}
+      <nav className="no-print fixed right-0 bottom-0 left-0 z-30 border-t-2 border-brand-gold/60 bg-brand-white/95 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -384,11 +521,13 @@ export function HospitalApp() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveScreen(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-extrabold transition ${
-                  active ? "bg-sky-200/80 text-sky-950" : "text-slate-500 hover:bg-sky-50"
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
+                  active
+                    ? "bg-brand-burgundy text-white shadow-xs"
+                    : "text-slate-600 hover:bg-brand-neutral"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className={`h-4 w-4 ${active ? "text-brand-gold" : "text-brand-navy"}`} />
                 <span className="truncate">{item.shortLabel}</span>
               </button>
             );
@@ -396,16 +535,16 @@ export function HospitalApp() {
         </div>
       </nav>
 
-      {/* Toast flotante pastel */}
+      {/* Toast flotante institucional */}
       {toast && (
-        <div className="no-print fixed top-14 right-4 z-50 max-w-sm">
+        <div className="no-print fixed top-16 right-4 z-50 max-w-sm">
           <div
-            className={`rounded-2xl border px-4 py-3 text-xs font-extrabold shadow-lg ${
+            className={`rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg ${
               toast.tone === "error"
-                ? "border-rose-300 bg-rose-100 text-rose-900"
+                ? "border-brand-burgundy-border bg-brand-burgundy-soft text-brand-burgundy"
                 : toast.tone === "warn"
-                  ? "border-amber-300 bg-amber-100 text-amber-900"
-                  : "border-emerald-300 bg-emerald-100 text-emerald-900"
+                  ? "border-brand-gold-border bg-brand-gold-soft text-brand-gold-dark"
+                  : "border-brand-cyan-border bg-brand-white text-brand-navy ring-1 ring-brand-cyan/30"
             }`}
           >
             {toast.text}

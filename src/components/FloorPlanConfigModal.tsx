@@ -53,17 +53,19 @@ export function FloorPlanConfigModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
       <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-sky-100 bg-gradient-to-r from-sky-50 to-emerald-50 px-6 py-4">
+        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white">
           <div>
-            <h3 className="text-base font-extrabold text-slate-900 lg:text-lg">Configurar Plano de Habitaciones</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="font-heading text-base font-bold text-white lg:text-lg">
+              Configurar Plano de Habitaciones
+            </h3>
+            <p className="text-xs text-white/80">
               Define nombre, camas y valor automático de estancia (24h) por cada habitación.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
+            className="rounded-xl p-2 text-white/80 hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -132,9 +134,9 @@ export function FloorPlanConfigModal({
             <div className="mt-3 flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-300 bg-sky-200 px-4 py-2 text-xs font-extrabold text-sky-950 hover:bg-sky-300/80"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 text-brand-gold" />
                 Crear Habitación
               </button>
             </div>

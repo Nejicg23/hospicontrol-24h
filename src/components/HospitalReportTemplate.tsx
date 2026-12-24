@@ -51,10 +51,13 @@ export function HospitalReportTemplate({
     .join(" · ");
 
   return (
-    <div className="overflow-hidden rounded-xl border border-rose-200 bg-white text-slate-800 shadow-xs print:rounded-none print:border-slate-300 print:shadow-none">
-      {/* Banner superior pastel compacto */}
-      <div className="border-b border-rose-200 bg-[#F3D8E0] px-3 py-1.5 text-center">
-        <h4 className="text-xs font-black tracking-widest text-[#6B2D3E] uppercase sm:text-sm">
+    <div className="overflow-hidden rounded-xl border border-slate-300 bg-brand-white text-slate-800 shadow-xs print:rounded-none print:border-slate-300 print:shadow-none">
+      {/* Banner superior institucional Fundasen (Borgoña #6B1D1D + línea Dorada #C9A236) */}
+      <div className="border-b-2 border-brand-gold bg-brand-burgundy px-3 py-2 text-center text-white">
+        <p className="font-accent text-[9px] tracking-[0.2em] text-brand-gold-soft uppercase">
+          FUNDASEN · CENTROS MÉDICOS – HOSPITAL DEL DÍA · ARQUIDIÓCESIS DE GUAYAQUIL
+        </p>
+        <h4 className="mt-0.5 font-heading text-xs font-bold tracking-widest text-white uppercase sm:text-sm">
           INGRESO HOSPITALARIO
         </h4>
       </div>
@@ -139,16 +142,16 @@ export function HospitalReportTemplate({
 
       {/* MOTIVO DEL ALTA MÉDICA EN GRANDE (cuando es informe de alta) */}
       {(showDischargeMotive || admission.status === "discharged") && (
-        <div className="border-y-2 border-rose-300 bg-rose-50/90 px-3 py-2 text-center">
-          <p className="text-[9px] font-black tracking-[0.2em] text-rose-800/75 uppercase">
+        <div className="border-y-2 border-brand-gold bg-brand-burgundy-soft px-3 py-2.5 text-center">
+          <p className="text-[9px] font-bold tracking-[0.2em] text-brand-burgundy/80 uppercase">
             MOTIVO DEL ALTA MÉDICA
           </p>
           {report?.dischargeType?.trim() ? (
-            <p className="mt-0.5 text-xl font-black tracking-wide text-rose-950 uppercase sm:text-2xl">
+            <p className="mt-0.5 font-heading text-xl font-bold tracking-wide text-brand-burgundy uppercase sm:text-2xl">
               {report.dischargeType.trim()}
             </p>
           ) : (
-            <div className="mx-auto mt-4 mb-1 max-w-md border-b-2 border-dashed border-rose-300" />
+            <div className="mx-auto mt-4 mb-1 max-w-md border-b-2 border-dashed border-brand-burgundy/40" />
           )}
         </div>
       )}
@@ -157,7 +160,7 @@ export function HospitalReportTemplate({
       <div className="overflow-x-auto print:overflow-visible">
         <table className="w-full border-collapse text-center text-[11px]">
           <thead>
-            <tr className="bg-sky-100/80 font-black text-slate-800 uppercase">
+            <tr className="bg-brand-navy font-bold text-white uppercase">
               <th className="w-[17%] border border-slate-400 px-2 py-1.5">N° COMPROBANTE</th>
               <th className="w-[40%] border border-slate-400 px-2 py-1.5">DESCRIPCIÓN</th>
               <th className="w-[14%] border border-slate-400 px-2 py-1.5">VALOR</th>
@@ -214,10 +217,10 @@ export function HospitalReportTemplate({
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-emerald-100/80 font-black text-emerald-950">
+            <tr className="bg-brand-gold-soft font-bold text-brand-burgundy">
               <td className="border border-slate-400 px-2 py-1.5" />
               <td className="border border-slate-400 px-2 py-1.5 text-right uppercase">TOTAL</td>
-              <td className="tabular-clock border border-slate-400 px-2 py-1.5 text-xs font-black">
+              <td className="tabular-clock border border-slate-400 bg-brand-burgundy px-2 py-1.5 text-xs font-bold text-white">
                 {formatMoney(totalAmount)}
               </td>
               <td className="border border-slate-400 px-2 py-1.5" />
@@ -225,6 +228,12 @@ export function HospitalReportTemplate({
             </tr>
           </tfoot>
         </table>
+      </div>
+
+      {/* Pie institucional discreto */}
+      <div className="flex items-center justify-between border-t border-slate-200 bg-brand-neutral px-3 py-1 text-[9px] text-slate-500">
+        <span className="font-accent text-brand-burgundy">TU SALUD NOS IMPORTA</span>
+        <span>Fundasen · Call Center: (04) 5 120 200</span>
       </div>
     </div>
   );

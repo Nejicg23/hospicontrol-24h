@@ -143,27 +143,25 @@ export function MedicalDischargeModal({
   return (
     <div className="print-only-container fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-2 backdrop-blur-xs sm:p-5 lg:p-6">
       <div className="print-only-container flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-rose-100 bg-white shadow-2xl">
-        {/* Encabezado pastel */}
+        {/* Encabezado institucional Fundasen */}
         <div
-          className={`no-print flex items-center justify-between border-b px-5 py-4 ${
-            report
-              ? "border-emerald-200 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-950"
-              : "border-rose-200 bg-gradient-to-r from-rose-100 via-pink-50 to-amber-50 text-rose-950"
+          className={`no-print flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white ${
+            report ? "bg-brand-navy" : "bg-brand-burgundy"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {report ? (
-              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+              <CheckCircle2 className="h-5 w-5 text-brand-gold" />
             ) : (
-              <ClipboardCheck className="h-5 w-5 text-rose-700" />
+              <ClipboardCheck className="h-5 w-5 text-brand-gold" />
             )}
             <div>
-              <h3 className="text-base font-black">
+              <h3 className="font-heading text-base font-bold">
                 {report
                   ? `Informe Final de Alta Médica · ${report.reportNumber}`
                   : "Generar Alta Médica e Informe Final de Consumos"}
               </h3>
-              <p className="text-[11px] opacity-80">
+              <p className="text-[11px] text-white/80">
                 {activeTarget.patientName} · {roomName} ({bedCode})
               </p>
             </div>
@@ -171,7 +169,7 @@ export function MedicalDischargeModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 opacity-75 hover:bg-white/70"
+            className="rounded-xl p-1.5 text-white/80 hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -335,9 +333,9 @@ export function MedicalDischargeModal({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-rose-300 bg-rose-200 px-5 py-2.5 text-xs font-black uppercase text-rose-950 shadow-xs hover:bg-rose-300/80"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-5 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
                 >
-                  <FileText className="h-4 w-4 text-rose-800" />
+                  <FileText className="h-4 w-4 text-brand-gold" />
                   Confirmar Alta y Generar Informe Final
                 </button>
               </div>
@@ -361,17 +359,17 @@ export function MedicalDischargeModal({
                         vouchers,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-200 px-3.5 py-2 text-xs font-extrabold text-emerald-950 hover:bg-emerald-300/80"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-burgundy px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 text-brand-gold" />
                     Excel Final (.XLSX)
                   </button>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-100 px-3.5 py-2 text-xs font-extrabold text-indigo-950 hover:bg-indigo-200/80"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-navy px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-navy-dark"
                   >
-                    <Printer className="h-4 w-4" />
+                    <Printer className="h-4 w-4 text-brand-cyan-border" />
                     Imprimir / PDF
                   </button>
                 </div>

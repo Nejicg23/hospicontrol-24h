@@ -1,20 +1,42 @@
 import type { Metadata, Viewport } from "next";
+import { Montserrat, Open_Sans, Roboto_Slab } from "next/font/google";
 import "./globals.css";
 
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const robotoSlab = Roboto_Slab({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-accent",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "HospiControl 24H — Gestión de Pacientes Hospitalizados",
+  title: "Fundasen — Centros Médicos · Hospital del Día",
   description:
-    "Dashboard hospitalario para el control de estadías por tarifa de 24 horas, comprobantes de consumo, ficha médica intuitiva y reportes en formato Excel.",
+    "Sistema clínico institucional de Fundasen (Arquidiócesis de Guayaquil) para hospitalización 24 horas, agendamiento virtual de Holter/MAPA, vacunación, imagenología y reportes digitales.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "HospiControl 24H",
+    title: "Fundasen Hospital del Día",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f0f7ff",
+  themeColor: "#6B1D1D",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,8 +47,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className="min-h-screen antialiased selection:bg-emerald-100 selection:text-slate-900">
+    <html
+      lang="es"
+      className={`${montserrat.variable} ${openSans.variable} ${robotoSlab.variable}`}
+    >
+      <body className="min-h-screen bg-brand-white font-body text-slate-800 antialiased selection:bg-brand-gold-soft selection:text-brand-burgundy">
         {children}
       </body>
     </html>

@@ -265,51 +265,51 @@ export function HolterMapaScreen({
   return (
     <div className="space-y-4">
       {/* Cabecera + Resumen Contable + Acciones */}
-      <div className="rounded-3xl border border-sky-100 bg-white p-5 shadow-xs">
+      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-sky-600">
-              Préstamo de Dispositivos · 1 Día (24h)
+            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
+              Agendamiento Virtual · Préstamo de Dispositivos (24h)
             </span>
-            <h2 className="mt-0.5 text-lg font-black text-slate-800 sm:text-xl">
+            <h2 className="mt-0.5 font-heading text-lg font-bold text-slate-900 sm:text-xl">
               Agenda de Holters y MAPAs (Presión Arterial)
             </h2>
             <p className="text-xs text-slate-500">
-              Control de agenda por fecha, entrega/devolución de equipos y revisión contable de facturas.
+              Control de agenda por fecha, bloqueo automático de duplicados, entrega/devolución y revisión contable.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-right">
-              <p className="text-[10px] font-bold uppercase text-emerald-700">
+            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+              <p className="text-[10px] font-semibold uppercase text-brand-gold-dark">
                 Facturado ({summary.count}) · Holter {formatMoney(summary.holterUsd)} · MAPA {formatMoney(summary.mapaUsd)}
               </p>
-              <p className="tabular-clock text-lg font-black text-emerald-900">
+              <p className="tabular-clock font-heading text-lg font-bold text-brand-burgundy">
                 {formatMoney(summary.totalUsd)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => openNewBooking()}
-              className="inline-flex items-center gap-2 rounded-2xl border-2 border-sky-300 bg-sky-200/90 px-4 py-3 text-xs font-black uppercase text-sky-950 shadow-2xs transition hover:bg-sky-200"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 text-brand-gold" />
               Agendar Holter / MAPA
             </button>
             <button
               type="button"
               onClick={() => void exportDeviceBookingsXlsx(filteredBookings)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-emerald-100 px-3.5 py-3 text-xs font-extrabold text-emerald-950 hover:bg-emerald-200"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-navy px-3.5 py-3 text-xs font-bold text-white transition hover:bg-brand-navy-dark"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-brand-cyan-border" />
               Excel Contable
             </button>
             <button
               type="button"
               onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
             >
-              <Settings2 className="h-4 w-4" />
+              <Settings2 className="h-4 w-4 text-brand-gold-dark" />
               Equipos ({activeDevices.length})
             </button>
           </div>
@@ -318,15 +318,14 @@ export function HolterMapaScreen({
         {/* Barra de Vista Configurable (Lista por Fecha vs Tarjetas de Equipos) + Filtros */}
         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Switch de vista */}
-            <div className="inline-flex rounded-xl border border-sky-200 bg-sky-50 p-0.5">
+            <div className="inline-flex rounded-xl border border-brand-navy-border bg-brand-navy-soft p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("lista")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === "lista"
-                    ? "bg-sky-200 text-sky-950 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-brand-navy text-white shadow-2xs"
+                    : "text-brand-navy hover:bg-white/70"
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -335,10 +334,10 @@ export function HolterMapaScreen({
               <button
                 type="button"
                 onClick={() => setViewMode("equipos")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === "equipos"
-                    ? "bg-sky-200 text-sky-950 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-brand-navy text-white shadow-2xs"
+                    : "text-brand-navy hover:bg-white/70"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -346,9 +345,8 @@ export function HolterMapaScreen({
               </button>
             </div>
 
-            {/* Filtro de fecha */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5">
-              <Calendar className="h-4 w-4 text-indigo-600" />
+            <div className="flex items-center gap-1.5 rounded-xl border border-brand-navy-border bg-brand-neutral px-2.5 py-1.5">
+              <Calendar className="h-4 w-4 text-brand-navy" />
               <input
                 type="date"
                 value={selectedDate}
@@ -356,7 +354,7 @@ export function HolterMapaScreen({
                   setSelectedDate(e.target.value);
                   setDateScope("day");
                 }}
-                className="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none"
+                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none"
               />
             </div>
 
@@ -369,10 +367,10 @@ export function HolterMapaScreen({
                 key={sc.id}
                 type="button"
                 onClick={() => setDateScope(sc.id)}
-                className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
                   dateScope === sc.id
-                    ? "bg-indigo-200 text-indigo-950"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                    ? "bg-brand-navy text-white"
+                    : "bg-brand-neutral text-slate-600 hover:bg-slate-200/70"
                 }`}
               >
                 {sc.label}
@@ -388,7 +386,7 @@ export function HolterMapaScreen({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar paciente, equipo o #Comp..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-sky-300 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-brand-neutral py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-brand-cyan focus:bg-brand-white focus:outline-none"
               />
             </div>
 
@@ -401,10 +399,10 @@ export function HolterMapaScreen({
                 key={tf.id}
                 type="button"
                 onClick={() => setTypeFilter(tf.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   typeFilter === tf.id
-                    ? "bg-sky-200 text-sky-950"
-                    : "bg-sky-50 text-sky-800 hover:bg-sky-100"
+                    ? "bg-brand-cyan text-white"
+                    : "border border-slate-200 bg-brand-white text-brand-navy hover:bg-brand-cyan-soft"
                 }`}
               >
                 {tf.label}
@@ -718,13 +716,13 @@ export function HolterMapaScreen({
       {/* MODAL: NUEVO AGENDAMIENTO HOLTER / MAPA */}
       {bookingModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-0 backdrop-blur-xs sm:items-center sm:p-5">
-          <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-sky-100 bg-white shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-sky-200 bg-gradient-to-r from-sky-100 via-violet-50 to-cyan-100 px-6 py-4 text-slate-900">
+          <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white">
               <div className="flex items-center gap-2.5">
-                <Activity className="h-5 w-5 text-sky-700" />
+                <Activity className="h-5 w-5 text-brand-gold" />
                 <div>
-                  <h3 className="text-base font-black">Agendar Préstamo de Holter / MAPA</h3>
-                  <p className="text-xs text-slate-600">
+                  <h3 className="font-heading text-base font-bold">Agendar Préstamo de Holter / MAPA</h3>
+                  <p className="text-xs text-white/80">
                     Préstamo de 1 día con registro de paciente y comprobante contable
                   </p>
                 </div>
@@ -732,7 +730,7 @@ export function HolterMapaScreen({
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(false)}
-                className="rounded-xl p-2 text-slate-600 hover:bg-white/70"
+                className="rounded-xl p-2 text-white/80 hover:bg-white/15"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -962,7 +960,7 @@ export function HolterMapaScreen({
               <button
                 type="submit"
                 disabled={Boolean(conflictingBooking) || invalidDateRange}
-                className="w-full rounded-2xl border-2 border-sky-300 bg-sky-200 py-3.5 text-sm font-black uppercase text-sky-950 shadow-xs transition hover:bg-sky-300/80 disabled:cursor-not-allowed disabled:border-rose-200 disabled:bg-rose-100 disabled:text-rose-700"
+                className="w-full rounded-xl bg-brand-burgundy py-3.5 font-heading text-sm font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
               >
                 {conflictingBooking
                   ? "Bloqueado: Dispositivo ya agendado en ese rango de fechas"
@@ -979,19 +977,19 @@ export function HolterMapaScreen({
       {configOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-xs">
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sky-100 bg-gradient-to-r from-sky-50 to-violet-50 px-6 py-4">
+            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white">
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 className="font-heading text-base font-bold text-white">
                   Configurar Equipos Holter y MAPA
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-white/80">
                   Agrega o elimina dispositivos disponibles y define su valor sugerido por día.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setConfigOpen(false)}
-                className="rounded-xl p-2 text-slate-500 hover:bg-white/70"
+                className="rounded-xl p-2 text-white/80 hover:bg-white/15"
               >
                 <X className="h-5 w-5" />
               </button>

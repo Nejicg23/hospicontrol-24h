@@ -504,13 +504,13 @@ export function VaccinesScreen({
   return (
     <div className="space-y-4">
       {/* Cabecera + Resumen contable */}
-      <div className="rounded-3xl border border-violet-100 bg-white p-5 shadow-xs">
+      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-violet-600">
-              Inmunización, Tiempos Entre Dosis &amp; Próximos Pacientes
+            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-burgundy">
+              Vacunación Institucional · Tiempos entre Dosis &amp; Próximos Pacientes
             </span>
-            <h2 className="mt-0.5 text-lg font-black text-slate-800 sm:text-xl">
+            <h2 className="mt-0.5 font-heading text-lg font-bold text-slate-900 sm:text-xl">
               Asignación de Vacunas, Esquema de Dosis y Facturación
             </h2>
             <p className="text-xs text-slate-500">
@@ -519,36 +519,36 @@ export function VaccinesScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-right">
-              <p className="text-[10px] font-bold uppercase text-emerald-700">
+            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+              <p className="text-[10px] font-semibold uppercase text-brand-gold-dark">
                 Facturado ({summary.count}) · {summary.aplicadas} aplicadas · {summary.proximos} próximos
               </p>
-              <p className="tabular-clock text-lg font-black text-emerald-900">
+              <p className="tabular-clock font-heading text-lg font-bold text-brand-burgundy">
                 {formatMoney(summary.totalUsd)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => openNewModal()}
-              className="inline-flex items-center gap-2 rounded-2xl border-2 border-violet-300 bg-violet-200/90 px-4 py-3 text-xs font-black uppercase text-violet-950 shadow-2xs transition hover:bg-violet-200"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 text-brand-gold" />
               Asignar Vacuna
             </button>
             <button
               type="button"
               onClick={() => void exportVaccineAssignmentsXlsx(filtered)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-emerald-100 px-3.5 py-3 text-xs font-extrabold text-emerald-950 hover:bg-emerald-200"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-navy px-3.5 py-3 text-xs font-bold text-white transition hover:bg-brand-navy-dark"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-brand-cyan-border" />
               Excel Contable
             </button>
             <button
               type="button"
               onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
             >
-              <Settings2 className="h-4 w-4" />
+              <Settings2 className="h-4 w-4 text-brand-gold-dark" />
               Vacunas y Tiempos ({activeCatalog.length})
             </button>
           </div>
@@ -557,14 +557,14 @@ export function VaccinesScreen({
         {/* Controles de vista y filtros */}
         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap rounded-xl border border-violet-200 bg-violet-50 p-0.5">
+            <div className="inline-flex flex-wrap rounded-xl border border-brand-navy-border bg-brand-navy-soft p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("fecha")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === "fecha"
-                    ? "bg-violet-200 text-violet-950 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-brand-navy text-white shadow-2xs"
+                    : "text-brand-navy hover:bg-white/70"
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -573,10 +573,10 @@ export function VaccinesScreen({
               <button
                 type="button"
                 onClick={() => setViewMode("proximos")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === "proximos"
-                    ? "bg-amber-200 text-amber-950 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-brand-gold text-white shadow-2xs"
+                    : "text-brand-navy hover:bg-white/70"
                 }`}
               >
                 <BellRing className="h-3.5 w-3.5" />
@@ -585,10 +585,10 @@ export function VaccinesScreen({
               <button
                 type="button"
                 onClick={() => setViewMode("paciente")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === "paciente"
-                    ? "bg-violet-200 text-violet-950 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-brand-navy text-white shadow-2xs"
+                    : "text-brand-navy hover:bg-white/70"
                 }`}
               >
                 <Users className="h-3.5 w-3.5" />
@@ -596,8 +596,8 @@ export function VaccinesScreen({
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-2.5 py-1.5">
-              <Calendar className="h-4 w-4 text-sky-600" />
+            <div className="flex items-center gap-1.5 rounded-xl border border-brand-navy-border bg-brand-neutral px-2.5 py-1.5">
+              <Calendar className="h-4 w-4 text-brand-navy" />
               <input
                 type="date"
                 value={selectedDate}
@@ -605,7 +605,7 @@ export function VaccinesScreen({
                   setSelectedDate(e.target.value);
                   setDateScope("day");
                 }}
-                className="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none"
+                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none"
               />
             </div>
 
@@ -618,10 +618,10 @@ export function VaccinesScreen({
                 key={sc.id}
                 type="button"
                 onClick={() => setDateScope(sc.id)}
-                className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
                   dateScope === sc.id
-                    ? "bg-sky-200 text-sky-950"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                    ? "bg-brand-cyan text-white"
+                    : "bg-brand-neutral text-slate-600 hover:bg-slate-200/70"
                 }`}
               >
                 {sc.label}
@@ -633,7 +633,7 @@ export function VaccinesScreen({
             <select
               value={vaccineFilter}
               onChange={(e) => setVaccineFilter(e.target.value)}
-              className="rounded-xl border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-xs font-bold text-violet-950"
+              className="rounded-xl border border-brand-navy-border bg-brand-navy-soft px-3 py-1.5 text-xs font-bold text-brand-navy"
             >
               <option value="all">Todas las vacunas</option>
               {activeCatalog.map((v) => (
@@ -650,7 +650,7 @@ export function VaccinesScreen({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar paciente, vacuna o #Comp..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-violet-300 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-brand-neutral py-1.5 pr-3 pl-8 text-xs font-medium text-slate-800 focus:border-brand-cyan focus:bg-brand-white focus:outline-none"
               />
             </div>
           </div>
@@ -1147,13 +1147,13 @@ export function VaccinesScreen({
       {/* MODAL: ASIGNAR VACUNA CON TIEMPO ENTRE DOSIS */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-0 backdrop-blur-xs sm:items-center sm:p-5">
-          <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-violet-100 bg-white shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-violet-200 bg-gradient-to-r from-violet-100 via-pink-50 to-emerald-50 px-6 py-4 text-slate-900">
+          <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white">
               <div className="flex items-center gap-2.5">
-                <Syringe className="h-5 w-5 text-violet-700" />
+                <Syringe className="h-5 w-5 text-brand-gold" />
                 <div>
-                  <h3 className="text-base font-black">Asignar Vacuna, Tiempo entre Dosis y Comprobante</h3>
-                  <p className="text-xs text-slate-600">
+                  <h3 className="font-heading text-base font-bold">Asignar Vacuna, Tiempo entre Dosis y Comprobante</h3>
+                  <p className="text-xs text-white/80">
                     La fecha de próxima dosis alimenta automáticamente la lista de próximos a vacunarse
                   </p>
                 </div>
@@ -1161,7 +1161,7 @@ export function VaccinesScreen({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-xl p-2 text-slate-600 hover:bg-white/70"
+                className="rounded-xl p-2 text-white/80 hover:bg-white/15"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1465,7 +1465,7 @@ export function VaccinesScreen({
 
               <button
                 type="submit"
-                className="w-full rounded-2xl border-2 border-violet-300 bg-violet-200 py-3.5 text-sm font-black uppercase text-violet-950 shadow-xs hover:bg-violet-300/80"
+                className="w-full rounded-xl bg-brand-burgundy py-3.5 font-heading text-sm font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
               >
                 Guardar Asignación de Vacuna y Comprobante
               </button>
@@ -1478,19 +1478,19 @@ export function VaccinesScreen({
       {configOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-xs">
           <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-violet-100 bg-gradient-to-r from-violet-50 to-pink-50 px-6 py-4">
+            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white">
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 className="font-heading text-base font-bold text-white">
                   Configurar Vacunas y Tiempos entre Dosis
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-white/80">
                   Define el número de dosis, los días exactos entre cada dosis (ej. Dosis 1→2: 30 días, Dosis 2→3: 150 días) y el valor sugerido.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setConfigOpen(false)}
-                className="rounded-xl p-2 text-slate-500 hover:bg-white/70"
+                className="rounded-xl p-2 text-white/80 hover:bg-white/15"
               >
                 <X className="h-5 w-5" />
               </button>

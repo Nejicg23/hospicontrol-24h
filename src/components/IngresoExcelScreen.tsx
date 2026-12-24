@@ -104,47 +104,49 @@ export function IngresoExcelScreen({
       admissions,
       beds,
       rooms,
-      fileNamePrefix: "reporte-hospitalizacion-24h",
+      fileNamePrefix: "fundasen-reporte-hospitalizacion-24h",
     });
   };
 
   return (
     <div className="space-y-5">
-      {/* Cabecera fiel a la 3ra división del croquis: "Desglose" + píldora roja "INGRESO HOSPITALARIO" */}
-      <div className="no-print flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      {/* Cabecera institucional */}
+      <div className="no-print flex flex-col gap-4 rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-widest text-slate-400">
-            Desglose, Admisión &amp; Altas Médicas
+          <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
+            Desglose, Admisión, Altas Médicas &amp; Resultados Digitales
           </span>
-          <h2 className="mt-0.5 text-lg font-black text-slate-900 sm:text-xl">
+          <h2 className="mt-0.5 font-heading text-lg font-bold text-slate-900 sm:text-xl">
             Ingreso Hospitalario, Altas y Reporte Excel
           </h2>
           <p className="text-xs text-slate-500">
-            Admite nuevos pacientes asignando habitación, emite altas médicas con informe final y exporta a `.xlsx`.
+            Admite nuevos pacientes asignando habitación, emite altas médicas con informe oficial y exporta en formato Excel.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onOpenAdmissionModal}
-          className="inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-rose-300 bg-rose-200/90 px-6 py-3.5 text-sm font-black tracking-wide text-rose-950 uppercase shadow-xs transition hover:bg-rose-200 active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-burgundy px-6 py-3.5 font-heading text-sm font-bold tracking-wide text-white uppercase shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.98]"
         >
-          <UserPlus className="h-5 w-5 text-rose-800" />
+          <UserPlus className="h-5 w-5 text-brand-gold" />
           INGRESO HOSPITALARIO
         </button>
       </div>
 
-      {/* Contenedor estilo Hoja de Cálculo ("Formato Excel.") */}
-      <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-sm print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
-        <div className="no-print flex flex-col gap-3 border-b border-emerald-200 bg-gradient-to-r from-emerald-100 via-teal-50 to-sky-100 px-4 py-3 text-emerald-950 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80 text-emerald-700 ring-1 ring-emerald-200">
+      {/* Contenedor Hoja de Cálculo */}
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-xs print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
+        <div className="no-print flex flex-col gap-3 border-b-2 border-brand-gold bg-brand-navy px-5 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-brand-gold ring-1 ring-white/20">
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-black tracking-tight text-emerald-950">Formato Excel — Reporte Hospitalario</h3>
-              <p className="text-[11px] text-emerald-800/80">
-                Exportación `.xlsx` con hojas Resumen + Comprobantes (Estadía, Procedimientos/Ítems y Visitas) con fórmulas `=SUM()`
+              <h3 className="font-heading text-sm font-bold tracking-tight text-white">
+                Formato Excel — Reporte Hospitalario Fundasen
+              </h3>
+              <p className="text-[11px] text-white/80">
+                Exportación `.xlsx` consolidada y por paciente con fórmulas automáticas `=SUM()`
               </p>
             </div>
           </div>
@@ -153,15 +155,15 @@ export function IngresoExcelScreen({
             <button
               type="button"
               onClick={handleExportXlsx}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-extrabold text-emerald-900 shadow-2xs transition hover:bg-emerald-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-white px-3.5 py-2 text-xs font-bold text-brand-navy shadow-2xs transition hover:bg-brand-gold-soft"
             >
-              <Download className="h-4 w-4 text-emerald-700" />
+              <Download className="h-4 w-4 text-brand-burgundy" />
               Descargar .XLSX
             </button>
             <button
               type="button"
               onClick={() => exportCsvReport(patientRows)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-100/80 px-3 py-2 text-xs font-bold text-teal-900 hover:bg-teal-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
             >
               <Table className="h-3.5 w-3.5" />
               CSV
@@ -169,7 +171,7 @@ export function IngresoExcelScreen({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-cyan px-3 py-2 text-xs font-semibold text-white hover:bg-brand-cyan-dark"
             >
               <Printer className="h-3.5 w-3.5" />
               Imprimir
@@ -177,7 +179,7 @@ export function IngresoExcelScreen({
           </div>
         </div>
 
-        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2.5">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-brand-neutral px-5 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: "resumen" as const, label: "Hoja 1: Consolidado Pacientes" },
@@ -188,10 +190,10 @@ export function IngresoExcelScreen({
                 key={tab.id}
                 type="button"
                 onClick={() => setViewMode(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   viewMode === tab.id
-                    ? "bg-white text-emerald-800 shadow-xs ring-1 ring-emerald-600/30"
-                    : "text-slate-600 hover:bg-white/60"
+                    ? "bg-brand-burgundy text-white shadow-xs"
+                    : "text-slate-600 hover:bg-white"
                 }`}
               >
                 {tab.label}
@@ -206,7 +208,7 @@ export function IngresoExcelScreen({
                   type="checkbox"
                   checked={includeDischarged}
                   onChange={(e) => setIncludeDischarged(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded accent-emerald-600"
+                  className="h-3.5 w-3.5 rounded accent-brand-burgundy"
                 />
                 Mostrar altas médicas
               </label>
@@ -217,7 +219,7 @@ export function IngresoExcelScreen({
                 <select
                   value={effectivePatientId}
                   onChange={(e) => setSelectedPatientId(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
+                  className="rounded-lg border border-slate-300 bg-brand-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
                 >
                   {admissions.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -229,9 +231,9 @@ export function IngresoExcelScreen({
                   <button
                     type="button"
                     onClick={() => onOpenDischargeModal(effectivePatientId)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-200 px-2.5 py-1.5 text-xs font-extrabold text-rose-950 hover:bg-rose-300/80"
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand-burgundy px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
                   >
-                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    <ClipboardCheck className="h-3.5 w-3.5 text-brand-gold" />
                     Alta / Informe
                   </button>
                 )}
@@ -244,52 +246,52 @@ export function IngresoExcelScreen({
           {viewMode === "resumen" ? (
             <table className="w-full min-w-[940px] border-collapse text-left text-xs">
               <thead>
-                <tr className="bg-slate-200/80 text-center text-[10px] font-bold text-slate-500">
-                  <th className="w-10 border border-slate-300 py-1">#</th>
+                <tr className="bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
+                  <th className="w-10 border border-slate-200 py-1">#</th>
                   {["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"].map((col) => (
-                    <th key={col} className="border border-slate-300 py-1">
+                    <th key={col} className="border border-slate-200 py-1">
                       {col}
                     </th>
                   ))}
                 </tr>
-                <tr className="bg-emerald-50 font-extrabold text-emerald-950">
-                  <td className="border border-slate-300 bg-slate-200/70 text-center text-[10px] font-bold text-slate-500">
+                <tr className="bg-brand-navy-soft font-bold text-brand-navy">
+                  <td className="border border-slate-200 bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                     1
                   </td>
-                  <th className="border border-slate-300 px-2.5 py-2">Cama</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Paciente / Cliente</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Diagnóstico</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Ingreso</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-center">Estancia</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-center">Saldo 24h</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-center">Días</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Estadía ($)</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Proced./Ítems ($)</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Visitas ($)</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Imagenología ($)</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Total ($)</th>
-                  <th className="no-print border border-slate-300 px-2.5 py-2 text-center">Alta / Inf.</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Cama</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Paciente / Cliente</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Diagnóstico</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Ingreso</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-center">Estancia</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-center">Saldo 24h</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-center">Días</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Estadía ($)</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Proced./Ítems ($)</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Visitas ($)</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Imagenología ($)</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Total ($)</th>
+                  <th className="no-print border border-slate-200 px-2.5 py-2.5 text-center">Alta / Inf.</th>
                 </tr>
               </thead>
               <tbody>
                 {patientRows.map((row, idx) => (
-                  <tr key={row.admissionId} className="hover:bg-emerald-50/40">
-                    <td className="border border-slate-300 bg-slate-100 text-center text-[10px] font-bold text-slate-500">
+                  <tr key={row.admissionId} className="hover:bg-brand-neutral/60">
+                    <td className="border border-slate-200 bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                       {idx + 2}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 font-mono font-bold text-slate-900">
+                    <td className="border border-slate-200 px-2.5 py-2 font-mono font-bold text-brand-navy">
                       {row.cama}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 font-bold text-slate-900">
+                    <td className="border border-slate-200 px-2.5 py-2 font-bold text-slate-900">
                       <button
                         type="button"
                         onClick={() => onSelectAdmission(row.admissionId)}
-                        className="text-left hover:text-blue-700 hover:underline"
+                        className="text-left hover:text-brand-navy hover:underline"
                       >
                         {row.paciente}
                       </button>
                       {row.cliente !== row.paciente && (
-                        <p className="text-[10px] font-semibold text-amber-800">
+                        <p className="text-[10px] font-semibold text-brand-gold-dark">
                           Cliente: {row.cliente}
                         </p>
                       )}
@@ -299,52 +301,52 @@ export function IngresoExcelScreen({
                         </p>
                       )}
                     </td>
-                    <td className="max-w-[200px] truncate border border-slate-300 px-2.5 py-2 text-slate-600">
+                    <td className="max-w-[200px] truncate border border-slate-200 px-2.5 py-2 text-slate-600">
                       {row.diagnostico}
                     </td>
-                    <td className="whitespace-nowrap border border-slate-300 px-2.5 py-2 text-slate-600">
+                    <td className="whitespace-nowrap border border-slate-200 px-2.5 py-2 text-slate-600">
                       {row.ingreso}
                     </td>
-                    <td className="tabular-clock whitespace-nowrap border border-slate-300 px-2.5 py-2 text-center font-bold text-slate-700">
+                    <td className="tabular-clock whitespace-nowrap border border-slate-200 px-2.5 py-2 text-center font-bold text-slate-700">
                       {row.tiempoEstancia}
                     </td>
                     <td
-                      className={`tabular-clock border border-slate-300 px-2.5 py-2 text-center font-extrabold ${
+                      className={`tabular-clock border border-slate-200 px-2.5 py-2 text-center font-bold ${
                         row.estado === "VENCIDO"
-                          ? "bg-rose-50 text-rose-700"
+                          ? "bg-brand-burgundy-soft text-brand-burgundy"
                           : row.estado === "ALTA"
-                            ? "bg-slate-100 text-slate-500"
-                            : "bg-emerald-50/60 text-emerald-700"
+                            ? "bg-brand-neutral text-slate-500"
+                            : "bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       {row.tiempoRestante}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 text-center font-semibold text-slate-700">
+                    <td className="border border-slate-200 px-2.5 py-2 text-center font-semibold text-slate-700">
                       {row.bloques24h}
                     </td>
-                    <td className="tabular-clock border border-slate-300 px-2.5 py-2 text-right font-medium text-slate-700">
+                    <td className="tabular-clock border border-slate-200 px-2.5 py-2 text-right font-medium text-slate-700">
                       {formatMoney(row.estadiaUsd)}
                     </td>
-                    <td className="tabular-clock border border-slate-300 px-2.5 py-2 text-right font-medium text-slate-700">
+                    <td className="tabular-clock border border-slate-200 px-2.5 py-2 text-right font-medium text-slate-700">
                       {formatMoney(row.procedimientosUsd)}
                     </td>
-                    <td className="tabular-clock border border-slate-300 px-2.5 py-2 text-right font-medium text-indigo-800">
+                    <td className="tabular-clock border border-slate-200 px-2.5 py-2 text-right font-medium text-brand-navy">
                       {formatMoney(row.visitasUsd)}
                     </td>
-                    <td className="tabular-clock border border-slate-300 px-2.5 py-2 text-right font-medium text-cyan-800">
+                    <td className="tabular-clock border border-slate-200 px-2.5 py-2 text-right font-medium text-brand-cyan-dark">
                       {formatMoney(row.imagenologiaUsd)}
                     </td>
-                    <td className="tabular-clock border border-slate-300 bg-slate-50/80 px-2.5 py-2 text-right font-extrabold text-slate-900">
+                    <td className="tabular-clock border border-slate-200 bg-brand-neutral/50 px-2.5 py-2 text-right font-bold text-slate-900">
                       {formatMoney(row.totalUsd)}
                     </td>
-                    <td className="no-print border border-slate-300 px-2 py-1.5 text-center">
+                    <td className="no-print border border-slate-200 px-2 py-1.5 text-center">
                       <button
                         type="button"
                         onClick={() => onOpenDischargeModal(row.admissionId)}
-                        className={`rounded-lg px-2 py-1 text-[10px] font-extrabold ${
+                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
                           row.estado === "ALTA"
-                            ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                            : "bg-rose-100 text-rose-700 hover:bg-rose-200"
+                            ? "bg-brand-navy text-white hover:bg-brand-navy-dark"
+                            : "bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
                         }`}
                       >
                         {row.estado === "ALTA" ? "Ver Informe" : "Dar Alta"}
@@ -354,37 +356,37 @@ export function IngresoExcelScreen({
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-emerald-100 text-emerald-950">
-                  <td className="border border-emerald-200 bg-slate-100 text-center text-[10px] font-bold text-slate-500">
+                <tr className="bg-brand-gold-soft text-brand-burgundy">
+                  <td className="border border-brand-gold-border bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                     {patientRows.length + 2}
                   </td>
-                  <td colSpan={6} className="border border-emerald-200 px-3 py-2.5 text-right text-xs font-black tracking-wider uppercase">
+                  <td colSpan={6} className="border border-brand-gold-border px-3 py-2.5 text-right text-xs font-bold tracking-wider uppercase">
                     TOTAL GENERAL
                   </td>
-                  <td className="border border-emerald-200 px-2.5 py-2.5 text-center font-extrabold">
+                  <td className="border border-brand-gold-border px-2.5 py-2.5 text-center font-bold">
                     {summaryTotals.blocks}
                   </td>
-                  <td className="tabular-clock border border-emerald-200 px-2.5 py-2.5 text-right font-extrabold">
+                  <td className="tabular-clock border border-brand-gold-border px-2.5 py-2.5 text-right font-bold">
                     {formatMoney(summaryTotals.estadia)}
                   </td>
-                  <td className="tabular-clock border border-emerald-200 px-2.5 py-2.5 text-right font-extrabold">
+                  <td className="tabular-clock border border-brand-gold-border px-2.5 py-2.5 text-right font-bold">
                     {formatMoney(summaryTotals.procedimientos)}
                   </td>
-                  <td className="tabular-clock border border-emerald-200 px-2.5 py-2.5 text-right font-extrabold">
+                  <td className="tabular-clock border border-brand-gold-border px-2.5 py-2.5 text-right font-bold">
                     {formatMoney(summaryTotals.visitas)}
                   </td>
-                  <td className="tabular-clock border border-emerald-200 px-2.5 py-2.5 text-right font-extrabold">
+                  <td className="tabular-clock border border-brand-gold-border px-2.5 py-2.5 text-right font-bold">
                     {formatMoney(summaryTotals.imagenologia)}
                   </td>
-                  <td className="tabular-clock border-2 border-emerald-300 bg-emerald-200/80 px-3 py-2.5 text-right text-sm font-black text-emerald-950">
+                  <td className="tabular-clock border-2 border-brand-gold bg-brand-burgundy px-3 py-2.5 text-right text-sm font-bold text-white">
                     {formatMoney(summaryTotals.total)}
                   </td>
-                  <td className="no-print border border-emerald-200" />
+                  <td className="no-print border border-brand-gold-border" />
                 </tr>
               </tfoot>
             </table>
           ) : viewMode === "individual" && selectedAdmission ? (
-            <div className="p-4 print:p-0">
+            <div className="p-5 print:p-0">
               <HospitalReportTemplate
                 admission={selectedAdmission}
                 roomLabel={selectedRoomLabel}
@@ -395,66 +397,66 @@ export function IngresoExcelScreen({
           ) : (
             <table className="w-full min-w-[760px] border-collapse text-left text-xs">
               <thead>
-                <tr className="bg-slate-200/80 text-center text-[10px] font-bold text-slate-500">
-                  <th className="w-10 border border-slate-300 py-1">#</th>
+                <tr className="bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
+                  <th className="w-10 border border-slate-200 py-1">#</th>
                   {["A", "B", "C", "D", "E", "F"].map((col) => (
-                    <th key={col} className="border border-slate-300 py-1">
+                    <th key={col} className="border border-slate-200 py-1">
                       {col}
                     </th>
                   ))}
                 </tr>
-                <tr className="bg-emerald-50 font-extrabold text-emerald-950">
-                  <td className="border border-slate-300 bg-slate-200/70 text-center text-[10px] font-bold text-slate-500">
+                <tr className="bg-brand-navy-soft font-bold text-brand-navy">
+                  <td className="border border-slate-200 bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                     1
                   </td>
-                  <th className="border border-slate-300 px-2.5 py-2">N° Comprobante</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Paciente</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Descripción</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-right">Valor ($)</th>
-                  <th className="border border-slate-300 px-2.5 py-2">Usuario</th>
-                  <th className="border border-slate-300 px-2.5 py-2 text-center">Fecha</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">N° Comprobante</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Paciente</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Descripción</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-right">Valor ($)</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5">Usuario</th>
+                  <th className="border border-slate-200 px-2.5 py-2.5 text-center">Fecha</th>
                 </tr>
               </thead>
               <tbody>
                 {activeVouchers.map((v, idx) => (
-                  <tr key={v.id} className="hover:bg-emerald-50/40">
-                    <td className="border border-slate-300 bg-slate-100 text-center text-[10px] font-bold text-slate-500">
+                  <tr key={v.id} className="hover:bg-brand-neutral/60">
+                    <td className="border border-slate-200 bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                       {idx + 2}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 font-mono font-bold text-slate-900">
+                    <td className="border border-slate-200 px-2.5 py-2 font-mono font-bold text-slate-900">
                       {v.receiptNumber}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 font-bold text-slate-900">
+                    <td className="border border-slate-200 px-2.5 py-2 font-bold text-slate-900">
                       {v.patientName}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 uppercase text-slate-700">
+                    <td className="border border-slate-200 px-2.5 py-2 uppercase text-slate-700">
                       {v.description}
                       {v.doctorName ? ` — ${v.doctorName}` : ""}
                     </td>
-                    <td className="tabular-clock border border-slate-300 bg-slate-50/80 px-2.5 py-2 text-right font-extrabold text-slate-900">
+                    <td className="tabular-clock border border-slate-200 bg-brand-neutral/50 px-2.5 py-2 text-right font-bold text-slate-900">
                       {formatMoney(v.amount)}
                     </td>
-                    <td className="whitespace-nowrap border border-slate-300 px-2.5 py-2 font-bold uppercase text-slate-700">
+                    <td className="whitespace-nowrap border border-slate-200 px-2.5 py-2 font-bold uppercase text-slate-700">
                       {v.recordedByName}
                     </td>
-                    <td className="whitespace-nowrap border border-slate-300 px-2.5 py-2 text-center text-slate-600">
+                    <td className="whitespace-nowrap border border-slate-200 px-2.5 py-2 text-center text-slate-600">
                       {formatDateDDMMYY(v.createdAt)}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-emerald-100 text-emerald-950">
-                  <td className="border border-emerald-200 bg-slate-100 text-center text-[10px] font-bold text-slate-500">
+                <tr className="bg-brand-gold-soft text-brand-burgundy">
+                  <td className="border border-brand-gold-border bg-brand-neutral text-center text-[10px] font-bold text-slate-500">
                     {activeVouchers.length + 2}
                   </td>
-                  <td colSpan={3} className="border border-emerald-200 px-3 py-2.5 text-right text-xs font-black tracking-wider uppercase">
+                  <td colSpan={3} className="border border-brand-gold-border px-3 py-2.5 text-right text-xs font-bold tracking-wider uppercase">
                     TOTAL
                   </td>
-                  <td className="tabular-clock border-2 border-emerald-300 bg-emerald-200/80 px-3 py-2.5 text-right text-sm font-black text-emerald-950">
+                  <td className="tabular-clock border-2 border-brand-gold bg-brand-burgundy px-3 py-2.5 text-right text-sm font-bold text-white">
                     {formatMoney(detailItemsTotal)}
                   </td>
-                  <td colSpan={2} className="border border-emerald-200" />
+                  <td colSpan={2} className="border border-brand-gold-border" />
                 </tr>
               </tfoot>
             </table>

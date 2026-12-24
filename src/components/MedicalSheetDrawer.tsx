@@ -114,33 +114,35 @@ export function MedicalSheetDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-3xl flex-col bg-[#F6F8FC] shadow-2xl lg:max-w-4xl">
-        {/* Cabecera clínica pastel */}
-        <div className="border-b border-sky-200 bg-gradient-to-r from-teal-50 via-sky-50 to-indigo-50 px-6 py-5 text-slate-800">
+      <div className="flex h-full w-full max-w-3xl flex-col bg-brand-neutral shadow-2xl lg:max-w-4xl">
+        {/* Cabecera clínica Fundasen */}
+        <div className="border-b-2 border-brand-gold bg-brand-navy px-6 py-5 text-white">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-emerald-100 px-2 py-0.5 text-xs font-extrabold text-emerald-800 ring-1 ring-emerald-200">
+                <span className="rounded-lg border border-brand-gold/50 bg-brand-gold/20 px-2.5 py-0.5 text-xs font-bold text-brand-gold-soft">
                   {bed?.code ?? "Alta"} · {room?.name ?? "Egresado"}
                 </span>
-                <span className="rounded-lg bg-white/90 px-2 py-0.5 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                <span className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-semibold text-white">
                   Sangre {admission.bloodType}
                 </span>
                 {admission.age !== null && (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-white/80">
                     {admission.age} años · {admission.sex}
                   </span>
                 )}
               </div>
-              <h3 className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900">{admission.patientName}</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="mt-2 font-heading text-lg font-bold tracking-tight text-white">
+                {admission.patientName}
+              </h3>
+              <p className="text-xs text-white/75">
                 Cédula: {admission.documentId || "—"} · H.C. #: {admission.medicalRecordNumber || "—"}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-2 text-slate-500 hover:bg-white/80"
+              className="rounded-xl p-2 text-white/80 hover:bg-white/15"
             >
               <X className="h-5 w-5" />
             </button>
@@ -239,10 +241,10 @@ export function MedicalSheetDrawer({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`border-b-2 py-3 text-xs font-extrabold transition ${
+              className={`border-b-2 py-3 text-xs font-bold transition ${
                 tab === item.id
-                  ? "border-blue-600 text-blue-700"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-brand-burgundy text-brand-burgundy"
+                  : "border-transparent text-slate-500 hover:text-brand-navy"
               }`}
             >
               {item.label}
@@ -565,9 +567,9 @@ export function MedicalSheetDrawer({
                 onClose();
                 onOpenDischargeModal(admission.id);
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-rose-300 bg-rose-200/90 py-3 text-xs font-black uppercase tracking-wide text-rose-950 shadow-2xs transition hover:bg-rose-200"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-burgundy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark"
             >
-              <ClipboardCheck className="h-4 w-4 text-rose-800" />
+              <ClipboardCheck className="h-4 w-4 text-brand-gold" />
               Generar Alta Médica e Informe Final
             </button>
           ) : (
@@ -577,9 +579,9 @@ export function MedicalSheetDrawer({
                 onClose();
                 onOpenDischargeModal(admission.id);
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-emerald-300 bg-emerald-200/90 py-3 text-xs font-black uppercase tracking-wide text-emerald-950 shadow-2xs transition hover:bg-emerald-200"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-navy-dark"
             >
-              <ClipboardCheck className="h-4 w-4 text-emerald-800" />
+              <ClipboardCheck className="h-4 w-4 text-brand-gold" />
               Ver Informe Final de Alta Médica
             </button>
           )}

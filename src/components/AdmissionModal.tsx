@@ -282,15 +282,15 @@ export function AdmissionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-0 backdrop-blur-xs sm:items-center sm:p-5 lg:p-6">
-      <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-rose-100 bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b border-rose-200 bg-gradient-to-r from-rose-100 via-pink-50 to-amber-50 px-6 py-4 text-rose-950 lg:px-7">
+      <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white lg:px-7">
           <div className="flex items-center gap-3">
-            <UserPlus className="h-6 w-6 text-rose-700" />
+            <UserPlus className="h-6 w-6 text-brand-gold" />
             <div>
-              <h3 className="text-base font-black tracking-tight uppercase lg:text-lg">
+              <h3 className="font-heading text-base font-bold tracking-tight uppercase lg:text-lg">
                 Nuevo Paciente — Ingreso Hospitalario
               </h3>
-              <p className="text-xs text-rose-800/80">
+              <p className="text-xs text-white/80">
                 1. Datos del paciente · 2. Asignación de habitación · 3. Ingreso de médicos
               </p>
             </div>
@@ -298,7 +298,7 @@ export function AdmissionModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-rose-800 hover:bg-white/70"
+            className="rounded-xl p-2 text-white/80 hover:bg-white/15"
           >
             <X className="h-5 w-5" />
           </button>
@@ -868,7 +868,7 @@ export function AdmissionModal({
           <button
             type="submit"
             disabled={!bedId}
-            className="w-full rounded-2xl border-2 border-rose-300 bg-rose-200 py-3.5 text-sm font-black uppercase tracking-wide text-rose-950 shadow-xs transition hover:bg-rose-300/80 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-brand-burgundy py-3.5 font-heading text-sm font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {bedId ? "Confirmar Ingreso Hospitalario" : "Selecciona o agrega una cama disponible"}
           </button>

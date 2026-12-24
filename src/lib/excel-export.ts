@@ -145,22 +145,23 @@ const THIN_BORDER: Partial<ExcelJS.Borders> = {
   right: { style: "thin", color: { argb: "FF475569" } },
 };
 
+// Paleta institucional Fundasen (Borgoña #6B1D1D, Dorado #C9A236, Azul Marino Clínico #0C468D)
 const PASTEL_ROSE_FILL: ExcelJS.Fill = {
   type: "pattern",
   pattern: "solid",
-  fgColor: { argb: "FFF3D8E0" },
+  fgColor: { argb: "FF6B1D1D" },
 };
 
 const HEADER_PASTEL_FILL: ExcelJS.Fill = {
   type: "pattern",
   pattern: "solid",
-  fgColor: { argb: "FFE6F2FA" },
+  fgColor: { argb: "FFEEF4FB" },
 };
 
 const SOFT_ROSE_FILL: ExcelJS.Fill = {
   type: "pattern",
   pattern: "solid",
-  fgColor: { argb: "FFFDF2F4" },
+  fgColor: { argb: "FFFCF8EB" },
 };
 
 /**
@@ -197,14 +198,14 @@ function addPatientReportWorksheet(params: {
     { width: 14 }, // E: FECHA
   ];
 
-  // Fila 1: Banner pastel compacto INGRESO HOSPITALARIO (A1:E1)
+  // Fila 1: Banner institucional Fundasen (A1:E1)
   ws.mergeCells("A1:E1");
   const titleCell = ws.getCell("A1");
-  titleCell.value = "INGRESO HOSPITALARIO";
+  titleCell.value = "FUNDASEN — INGRESO HOSPITALARIO";
   titleCell.fill = PASTEL_ROSE_FILL;
-  titleCell.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FF6B2D3E" } };
+  titleCell.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
   titleCell.alignment = { horizontal: "center", vertical: "middle" };
-  ws.getRow(1).height = 22;
+  ws.getRow(1).height = 24;
 
   const ingresoResumen = `${formatDateDDMMYY(admission.admittedAt)} ${formatTimeHMS(admission.admittedAt).slice(0, 5)}${
     admissionUser ? ` · ${admissionUser}` : ""
@@ -512,7 +513,7 @@ export async function exportHospitalWorkbookXlsx(params: {
   pHeaderRow.height = 24;
   pHeaderRow.eachCell((cell) => {
     cell.fill = PASTEL_ROSE_FILL;
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF6B2D3E" } };
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = THIN_BORDER;
   });
@@ -623,7 +624,7 @@ export async function exportHospitalWorkbookXlsx(params: {
   vHead.height = 24;
   vHead.eachCell((cell) => {
     cell.fill = PASTEL_ROSE_FILL;
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF6B2D3E" } };
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = THIN_BORDER;
   });
@@ -805,7 +806,7 @@ export async function exportDeviceBookingsXlsx(bookings: DeviceBooking[]) {
   head.height = 24;
   head.eachCell((cell) => {
     cell.fill = PASTEL_ROSE_FILL;
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF6B2D3E" } };
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = THIN_BORDER;
   });
@@ -899,7 +900,7 @@ export async function exportVaccineAssignmentsXlsx(assignments: VaccineAssignmen
   head.height = 24;
   head.eachCell((cell) => {
     cell.fill = PASTEL_ROSE_FILL;
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF6B2D3E" } };
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = THIN_BORDER;
   });
@@ -984,7 +985,7 @@ export async function exportVaccineAssignmentsXlsx(assignments: VaccineAssignmen
   nHead.height = 24;
   nHead.eachCell((cell) => {
     cell.fill = PASTEL_ROSE_FILL;
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF6B2D3E" } };
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
     cell.alignment = { horizontal: "center", vertical: "middle" };
     cell.border = THIN_BORDER;
   });
