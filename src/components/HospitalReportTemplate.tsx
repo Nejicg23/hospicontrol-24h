@@ -233,7 +233,7 @@ export function HospitalReportTemplate({
       {/* Pie institucional discreto */}
       <div className="flex items-center justify-between border-t border-slate-200 bg-brand-neutral px-3 py-1 text-[9px] text-slate-500">
         <span className="font-accent text-brand-burgundy">TU SALUD NOS IMPORTA</span>
-        <span>Fundasen · Call Center: (04) 5 120 200</span>
+        <span>Fundasen · Centros Médicos – Hospital del Día</span>
       </div>
     </div>
   );

@@ -3,20 +3,15 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
-  CalendarCheck,
   Cloud,
   FileSpreadsheet,
-  FileText,
   HardDrive,
   HeartPulse,
   LayoutGrid,
   Lock,
   Mail,
-  MessageCircle,
-  Phone,
   Receipt,
   RefreshCw,
-  ShieldCheck,
   Syringe,
 } from "lucide-react";
 import type { ScreenTab, VoucherKind } from "@/types/hospital";
@@ -204,22 +199,8 @@ export function HospitalApp() {
               disabled={gateSubmitting}
               className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-sm font-bold tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:opacity-60"
             >
-              {gateSubmitting ? "Conectando..." : "Ingresar al Sistema Clínico"}
+              {gateSubmitting ? "Conectando..." : "Ingresar como Admin"}
             </button>
-
-            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1 font-semibold text-brand-navy">
-                <ShieldCheck className="h-3.5 w-3.5 text-brand-gold" />
-                Urgencias 24/7
-              </span>
-              <a
-                href="tel:+59345120200"
-                className="inline-flex items-center gap-1 font-semibold text-brand-cyan hover:text-brand-navy hover:underline"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                Call Center (04) 5 120 200
-              </a>
-            </div>
           </form>
         </div>
       </div>
@@ -235,11 +216,11 @@ export function HospitalApp() {
     : null;
 
   const navItems: { id: ScreenTab; label: string; shortLabel: string; icon: typeof LayoutGrid }[] = [
-    { id: "dashboard", label: "Hospitalización 24/7", shortLabel: "Hospitalización", icon: LayoutGrid },
-    { id: "consumos", label: "Procedimientos e Imágenes", shortLabel: "Proced./Img.", icon: Receipt },
-    { id: "ingresos", label: "Resultados y Excel", shortLabel: "Resultados", icon: FileSpreadsheet },
-    { id: "holter", label: "Agendamiento Holter/MAPA", shortLabel: "Holter/MAPA", icon: HeartPulse },
-    { id: "vacunas", label: "Vacunación", shortLabel: "Vacunación", icon: Syringe },
+    { id: "dashboard", label: "1. Dashboard Principal", shortLabel: "Dashboard", icon: LayoutGrid },
+    { id: "consumos", label: "2. Procedimientos / Ítems", shortLabel: "Proced./Ítems", icon: Receipt },
+    { id: "ingresos", label: "3. Ingreso / Excel", shortLabel: "Excel / Alta", icon: FileSpreadsheet },
+    { id: "holter", label: "4. Holter / MAPA", shortLabel: "Holter/MAPA", icon: HeartPulse },
+    { id: "vacunas", label: "5. Vacunas", shortLabel: "Vacunas", icon: Syringe },
   ];
 
   return (
@@ -353,69 +334,9 @@ export function HospitalApp() {
         </div>
       </header>
 
-      {/* Franja institucional de accesos rápidos (Blanco/Gris Neutro + Cian Diagnóstico + Azul Marino Clínico) */}
-      <div className="no-print border-b border-slate-200 bg-brand-neutral">
-        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-accent font-normal tracking-wide text-brand-burgundy">
-              TU SALUD NOS IMPORTA
-            </span>
-            <span className="hidden text-brand-gold sm:inline">•</span>
-            <span className="hidden text-[11px] text-slate-500 sm:inline">
-              Arquidiócesis de Guayaquil
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveScreen("holter")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-burgundy px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-burgundy-dark"
-            >
-              <CalendarCheck className="h-3 w-3 text-brand-gold" />
-              Agendamiento Virtual
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveScreen("ingresos")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-navy-dark"
-            >
-              <FileText className="h-3 w-3 text-brand-cyan-border" />
-              Resultados Digitales
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveScreen("dashboard")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-brand-cyan-border bg-brand-cyan-soft px-3 py-1 text-[11px] font-semibold text-brand-navy transition hover:bg-brand-cyan hover:text-white"
-            >
-              <Activity className="h-3 w-3" />
-              Urgencias 24/7
-            </button>
-            <a
-              href="tel:+59345120200"
-              className="inline-flex items-center gap-1 rounded-full border border-brand-gold-border bg-brand-white px-3 py-1 text-[11px] font-semibold text-brand-navy transition hover:border-brand-navy"
-              title="Llamar al Call Center de Fundasen"
-            >
-              <Phone className="h-3 w-3 text-brand-gold-dark" />
-              <span>(04) 5 120 200</span>
-            </a>
-            <a
-              href="https://wa.me/59345120200"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-brand-cyan px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-cyan-dark"
-              title="Contactar por WhatsApp"
-            >
-              <MessageCircle className="h-3 w-3" />
-              <span className="hidden sm:inline">WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Contenido de la pantalla activa (amplio whitespace clínico) */}
+      {/* Contenido de la pantalla activa */}
       <main
-        className={`mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:py-8 ${
+        className={`mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 print:max-w-none print:p-0 sm:px-6 lg:px-8 ${
           dischargeAdmission ? "no-print" : ""
         }`}
       >
@@ -489,26 +410,6 @@ export function HospitalApp() {
           />
         )}
       </main>
-
-      {/* Pie institucional limpio */}
-      <footer className="no-print mt-8 hidden border-t border-slate-200 bg-brand-neutral py-4 md:block">
-        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 px-6 text-xs text-slate-500 lg:px-8">
-          <div className="flex items-center gap-2">
-            <span className="font-heading font-bold text-brand-burgundy">Fundasen</span>
-            <span className="text-brand-gold">•</span>
-            <span>Centros Médicos – Hospital del Día · Arquidiócesis de Guayaquil</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="font-accent text-brand-burgundy">TU SALUD NOS IMPORTA</span>
-            <a
-              href="tel:+59345120200"
-              className="font-semibold text-brand-navy hover:text-brand-cyan hover:underline"
-            >
-              Call Center: (04) 5 120 200
-            </a>
-          </div>
-        </div>
-      </footer>
 
       {/* Barra inferior móvil */}
       <nav className="no-print fixed right-0 bottom-0 left-0 z-30 border-t-2 border-brand-gold/60 bg-brand-white/95 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:hidden">
