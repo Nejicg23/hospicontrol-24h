@@ -1,0 +1,33 @@
+====================================================================
+FUNDASEN — HOSPITAL DEL DÍA (VERSIÓN DEMO OFFLINE SIN INSTALADORES)
+====================================================================
+
+CÓMO USARLA EN LA PC DE TU EMPRESA (3 PASOS):
+1. Copia el archivo "fundasen-demo-offline.html" a cualquier carpeta
+   o memoria USB (NO necesita instaladores, Node.js, servidor ni internet).
+2. Haz DOBLE CLIC sobre "fundasen-demo-offline.html".
+3. Se abrirá directamente en Microsoft Edge, Google Chrome o Firefox,
+   funcionando 100% offline aunque el firewall bloquee servicios web.
+
+QUÉ INCLUYE LA DEMOSTRACIÓN:
+- 1. Dashboard Principal (Hospitalización 24h): habitaciones por ala,
+     reloj regresivo en vivo, cálculo de estancia (días/horas/minutos),
+     nuevo paciente asignando habitación y configuración de tarifas 24h.
+- 2. Procedimientos / Ítems e Imagenología Multi-Concepto: comprobantes
+     agrupados por paciente con filtro por día, visitas médicas y
+     facturas de imagenología combinando varios estudios (TAC, IRM, RX,
+     Ecografía, Densitometría, Contraste) con valores ajustables.
+- 3. Excel / Alta Médica: formato oficial "INGRESO HOSPITALARIO" con
+     motivo de alta en grande, impresión en 1 hoja y descarga directa
+     a Excel (.XLS) y CSV 100% offline.
+- 4. Holter / MAPA: vista lista por fecha y vista equipos, bloqueo
+     automático de doble agendamiento en el mismo rango de fechas con
+     cambio en 1 clic a equipo libre, y Excel contable.
+- 5. Vacunas: tiempos entre dosis, vista "Próximos a Vacunarse"
+     integrada en el registro por fecha, catálogo editable y Excel.
+- Botón "Reiniciar Demo" en la barra superior para volver a los datos
+  iniciales ficticios antes de cada presentación.
+
+NOTA DE PRIVACIDAD:
+Esta versión de demostración utiliza únicamente datos ficticios de
+ejemplo (sin tarifarios privados ni nómina real de la empresa).

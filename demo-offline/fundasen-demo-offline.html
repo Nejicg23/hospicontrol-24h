@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundasen — Hospital del Día (Demo Offline Sin Instaladores)</title>
+<style>
+  :root {
+    --brand-burgundy: #6B1D1D;
+    --brand-burgundy-dark: #541616;
+    --brand-burgundy-soft: #FAF2F2;
+    --brand-burgundy-border: #E7CACA;
+    --brand-gold: #C9A236;
+    --brand-gold-dark: #9E7C20;
+    --brand-gold-soft: #FCF8EB;
+    --brand-gold-border: #EBD89E;
+    --brand-white: #FFFFFF;
+    --brand-neutral: #F5F5F5;
+    --brand-navy: #0C468D;
+    --brand-navy-dark: #09356B;
+    --brand-navy-soft: #EEF4FB;
+    --brand-navy-border: #C4D7EE;
+    --brand-cyan: #008FD5;
+    --brand-cyan-dark: #0074AD;
+    --brand-cyan-soft: #E8F6FD;
+    --brand-cyan-border: #B4E0F5;
+    --text-main: #1F2937;
+    --text-muted: #64748B;
+    --border-light: #E2E8F0;
+    --ok-bg: #ECFDF5;
+    --ok-border: #A7F3D0;
+    --ok-text: #065F46;
+    --font-heading: "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Open Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --font-accent: "Roboto Slab", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--brand-white);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5 { font-family: var(--font-heading); margin: 0; }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .font-accent { font-family: var(--font-accent); }
+  .hidden { display: none !important; }
+
+  /* Header institucional Borgoña + Dorado */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--brand-burgundy);
+    color: #fff;
+    border-bottom: 3px solid var(--brand-gold);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .topbar-inner {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0;
+    text-align: left;
+  }
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(201,162,54,0.7);
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-sub { font-size: 10px; color: rgba(255,255,255,0.82); font-weight: 600; }
+  .badge-demo {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(201,162,54,0.7);
+    background: rgba(201,162,54,0.2);
+    color: var(--brand-gold-soft);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0,0,0,0.18);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.9);
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-tab.active { background: #fff; color: var(--brand-burgundy); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    border: 1px solid rgba(201,162,54,0.6);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.2); }
+  .clock-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(0,143,213,0.25);
+    border: 1px solid rgba(0,143,213,0.55);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .clock-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-cyan); display: inline-block; }
+
+  /* Layout contenedor principal */
+  .container {
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Botones institucionales */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn-burgundy { background: var(--brand-burgundy); color: #fff; font-family: var(--font-heading); }
+  .btn-burgundy:hover { background: var(--brand-burgundy-dark); }
+  .btn-navy { background: var(--brand-navy); color: #fff; font-family: var(--font-heading); }
+  .btn-navy:hover { background: var(--brand-navy-dark); }
+  .btn-cyan { background: var(--brand-cyan); color: #fff; }
+  .btn-cyan:hover { background: var(--brand-cyan-dark); }
+  .btn-outline { background: #fff; color: var(--brand-navy); border-color: var(--brand-gold-border); }
+  .btn-outline:hover { background: var(--brand-gold-soft); }
+  .btn-soft-gray { background: var(--brand-neutral); color: #334155; border-color: var(--border-light); }
+  .btn-soft-gray:hover { background: #E5E7EB; }
+  .btn-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .btn-ok:hover { background: #D1FAE5; }
+  .btn-danger-soft { background: var(--brand-burgundy-soft); color: var(--brand-burgundy); border-color: var(--brand-burgundy-border); }
+  .btn-danger-soft:hover { background: #F5DFDF; }
+  .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+  .btn-lg { padding: 13px 20px; font-size: 14px; border-radius: 14px; width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Tarjetas y paneles */
+  .card {
+    background: var(--brand-white);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card-pad { padding: 20px; }
+  .surface-neutral {
+    background: var(--brand-neutral);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 22px;
+  }
+
+  /* Dashboard 3 columnas */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .dash-col { grid-column: span 4; display: flex; flex-direction: column; gap: 14px; }
+  @media (max-width: 1024px) {
+    .dash-col { grid-column: span 12; }
+  }
+  .room-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .room-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--brand-neutral);
+    border-bottom: 1px solid rgba(201,162,54,0.4);
+  }
+  .room-title {
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .room-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand-navy);
+    background: #fff;
+    border: 1px solid var(--brand-navy-border);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .bed-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-top: 1px solid #F1F5F9;
+    transition: background 0.15s;
+  }
+  .bed-row:first-child { border-top: none; }
+  .bed-row:hover { background: #F8FAFC; }
+  .bed-row.overdue { background: rgba(250,242,242,0.65); }
+  .bed-row.overdue:hover { background: var(--brand-burgundy-soft); }
+  .bed-free {
+    width: 100%;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-top: 1px solid #F1F5F9;
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .bed-free:hover { background: var(--brand-navy-soft); color: var(--brand-navy); }
+  .bed-code {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--brand-navy-soft);
+    color: var(--brand-navy);
+    border: 1px solid var(--brand-navy-border);
+    flex-shrink: 0;
+  }
+  .bed-code.free {
+    background: var(--brand-neutral);
+    color: #64748B;
+    border: 1px dashed #CBD5E1;
+  }
+  .bed-main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 0;
+    text-align: left;
+  }
+  .patient-name { font-size: 14px; font-weight: 600; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .patient-name:hover { color: var(--brand-navy); }
+  .stay-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .timer-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .timer-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .timer-warn { background: var(--brand-gold-soft); color: var(--brand-gold-dark); border-color: var(--brand-gold); }
+  .timer-over { background: var(--brand-burgundy); color: #fff; border-color: var(--brand-burgundy); }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--brand-cyan-border);
+    background: var(--brand-cyan-soft);
+    color: var(--brand-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--brand-cyan); color: #fff; }
+
+  .center-action-card {
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--brand-navy-border);
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(12,70,141,0.06);
+  }
+  .center-action-head {
+    background: var(--brand-navy);
+    color: #fff;
+    padding: 16px 20px;
+    text-align: center;
+    border-bottom: 3px solid var(--brand-gold);
+  }
+  .center-action-body { padding: 20px; text-align: center; }
+
+  /* Tablas */
+  .table-wrap { overflow-x: auto; }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data-table th {
+    background: var(--brand-navy-soft);
+    color: var(--brand-navy);
+    font-weight: 700;
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--brand-navy-border);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: top;
+  }
+  table.data-table tr:hover td { background: #FAFAFA; }
+  table.grid-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.grid-table th, table.grid-table td { border: 1px solid #CBD5E1; padding: 7px 10px; }
+  table.grid-table thead th { background: var(--brand-navy-soft); color: var(--brand-navy); font-weight: 700; }
+
+  /* Badges */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tag-navy { background: var(--brand-navy-soft); color: var(--brand-navy); border-color: var(--brand-navy-border); }
+  .tag-cyan { background: var(--brand-cyan-soft); color: var(--brand-navy); border-color: var(--brand-cyan-border); }
+  .tag-gold { background: var(--brand-gold-soft); color: var(--brand-gold-dark); border-color: var(--brand-gold-border); }
+  .tag-burgundy { background: var(--brand-burgundy-soft); color: var(--brand-burgundy); border-color: var(--brand-burgundy-border); }
+  .tag-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+
+  /* Formularios */
+  .form-label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    background: #fff;
+    color: #0F172A;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--brand-navy);
+    box-shadow: 0 0 0 3px rgba(0,143,213,0.15);
+  }
+  .form-section {
+    background: var(--brand-neutral);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Modales y Drawer */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.drawer { justify-content: flex-end; padding: 0; }
+  .modal {
+    background: #fff;
+    border-radius: 22px;
+    width: 100%;
+    max-width: 820px;
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgba(0,0,0,0.22);
+  }
+  .modal.wide { max-width: 1020px; }
+  .modal.drawer-panel { max-width: 780px; height: 100vh; max-height: 100vh; border-radius: 0; }
+  .modal-head {
+    padding: 16px 22px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--brand-gold);
+  }
+  .modal-head.burgundy { background: var(--brand-burgundy); }
+  .modal-head.navy { background: var(--brand-navy); }
+  .modal-close {
+    border: none;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.25); }
+  .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .modal-foot { padding: 14px 22px; border-top: 1px solid var(--border-light); background: #fff; }
+
+  /* Plantilla oficial INGRESO HOSPITALARIO */
+  .report-box { border: 1px solid #94A3B8; border-radius: 10px; overflow: hidden; background: #fff; }
+  .report-banner { background: var(--brand-burgundy); color: #fff; border-bottom: 3px solid var(--brand-gold); text-align: center; padding: 8px 12px; }
+  .report-banner .sub { font-family: var(--font-accent); font-size: 9px; letter-spacing: 0.16em; color: var(--brand-gold-soft); text-transform: uppercase; }
+  .report-banner h4 { font-size: 14px; letter-spacing: 0.12em; margin-top: 2px; }
+  .report-motive { background: var(--brand-burgundy-soft); border-top: 2px solid var(--brand-gold); border-bottom: 2px solid var(--brand-gold); text-align: center; padding: 10px 14px; }
+  .report-motive .lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: var(--brand-burgundy); text-transform: uppercase; }
+  .report-motive .val { font-family: var(--font-heading); font-size: 22px; font-weight: 700; color: var(--brand-burgundy); text-transform: uppercase; margin-top: 2px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    z-index: 80;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.14);
+    border: 1px solid var(--brand-cyan-border);
+    background: #fff;
+    color: var(--brand-navy);
+    max-width: 380px;
+  }
+  .toast.error { background: var(--brand-burgundy-soft); color: var(--brand-burgundy); border-color: var(--brand-burgundy-border); }
+  .toast.warn { background: var(--brand-gold-soft); color: var(--brand-gold-dark); border-color: var(--brand-gold-border); }
+
+  /* Filter pills */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border-light);
+    background: #fff;
+    color: #334155;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .chip:hover { border-color: var(--brand-cyan); background: var(--brand-cyan-soft); color: var(--brand-navy); }
+  .chip.active { background: var(--brand-navy); color: #fff; border-color: var(--brand-navy); }
+  .chip.active-cyan { background: var(--brand-cyan); color: #fff; border-color: var(--brand-cyan); }
+  .chip.active-gold { background: var(--brand-gold); color: #fff; border-color: var(--brand-gold); }
+  .chip.active-burgundy { background: var(--brand-burgundy); color: #fff; border-color: var(--brand-burgundy); }
+
+  .summary-box {
+    border: 1px solid var(--brand-gold-border);
+    background: var(--brand-gold-soft);
+    border-radius: 14px;
+    padding: 8px 14px;
+    text-align: right;
+  }
+  .summary-box .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--brand-gold-dark); }
+  .summary-box .val { font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: var(--brand-burgundy); }
+
+  .alert-block {
+    border: 2px solid #DC2626;
+    background: #FEF2F2;
+    color: #991B1B;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  .tariff-list {
+    max-height: 210px;
+    overflow-y: auto;
+    border: 1px solid var(--brand-cyan-border);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .tariff-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 12px;
+  }
+  .tariff-row:last-child { border-bottom: none; }
+  .tariff-row:hover { background: var(--brand-cyan-soft); }
+
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .container { padding: 0 !important; max-width: none !important; }
+    .overlay { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+    .modal { max-width: none !important; max-height: none !important; box-shadow: none !important; border-radius: 0 !important; }
+    .modal-body { overflow: visible !important; padding: 0 !important; }
+  }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "fundasen_hospicontrol_demo_offline_v1";
+  const HOUR_MS = 3600000;
+  const STAY_BLOCK_HOURS = 24;
+
+  // ==================== UTILIDADES ====================
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function uid(prefix) {
+    return (prefix || "id") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function normSearch(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function formatMoney(v) {
+    return "$" + (Number(v) || 0).toFixed(2);
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function toYmd(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+  }
+
+  function addDaysYmd(ymd, days) {
+    const parts = String(ymd || "").split("-").map(Number);
+    if (parts.length !== 3 || !parts[0]) return ymd;
+    return toYmd(new Date(parts[0], parts[1] - 1, parts[2] + days));
+  }
+
+  function diffDaysYmd(fromYmd, toDateYmd) {
+    const a = String(fromYmd || "").split("-").map(Number);
+    const b = String(toDateYmd || "").split("-").map(Number);
+    if (a.length !== 3 || b.length !== 3) return 0;
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function doDateRangesOverlap(startA, endA, startB, endB) {
+    if (!startA || !startB) return false;
+    const effEndA = endA && endA > startA ? endA : addDaysYmd(startA, 1);
+    const effEndB = endB && endB > startB ? endB : addDaysYmd(startB, 1);
+    return startA < effEndB && startB < effEndA;
+  }
+
+  function formatDateDDMMYY(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2);
+  }
+
+  function formatTimeOnly(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function formatDateTimeShort(iso) {
+    return formatDateDDMMYY(iso) + " " + formatTimeOnly(iso);
+  }
+
+  function toLocalDateTimeInput(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    return toYmd(dt) + "T" + pad2(dt.getHours()) + ":" + pad2(dt.getMinutes());
+  }
+
+  function formatYmdFriendly(ymd) {
+    const parts = String(ymd || "").split("-").map(Number);
+    if (parts.length !== 3 || !parts[0]) return ymd;
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    return days[dt.getDay()] + " " + pad2(dt.getDate()) + " " + months[dt.getMonth()] + " " + dt.getFullYear();
+  }
+
+  function getRemainingTime(paidUntilIso, nowMs) {
+    const diffMs = new Date(paidUntilIso).getTime() - nowMs;
+    const isOverdue = diffMs < 0;
+    const absMin = Math.floor(Math.abs(diffMs) / 60000);
+    const h = Math.floor(absMin / 60);
+    const m = absMin % 60;
+    const sign = isOverdue ? "-" : "";
+    const formatted = sign + h + ":" + pad2(m);
+    const urgency = isOverdue ? "overdue" : diffMs <= 2 * HOUR_MS ? "warning" : "ok";
+    return { isOverdue, formatted, urgency };
+  }
+
+  function getElapsedStay(admittedAtIso, endMs) {
+    const diffMs = Math.max(0, endMs - new Date(admittedAtIso).getTime());
+    const totalMin = Math.floor(diffMs / 60000);
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const minutes = totalMin % 60;
+    const partsShort = [];
+    if (days > 0) partsShort.push(days + "d");
+    partsShort.push(hours + "h", minutes + "m");
+    const partsLong = [];
+    if (days > 0) partsLong.push(days + (days === 1 ? " día" : " días"));
+    partsLong.push(hours + (hours === 1 ? " hora" : " horas"));
+    partsLong.push(minutes + (minutes === 1 ? " minuto" : " minutos"));
+    return { totalMinutes: totalMin, formatted: partsShort.join(" "), formattedLong: partsLong.join(", ") };
+  }
+
+  function addStayHours(currentPaidUntilIso, hoursToAdd, nowMs) {
+    const baseMs = Math.max(new Date(currentPaidUntilIso).getTime(), nowMs);
+    return new Date(baseMs + hoursToAdd * HOUR_MS).toISOString();
+  }
+
+  // ==================== DATOS DEMO FICTICIOS (SIN DATOS PRIVADOS) ====================
+  function createDemoState() {
+    const now = Date.now();
+    const today = toYmd(new Date(now));
+    const tomorrow = addDaysYmd(today, 1);
+    const in2Days = addDaysYmd(today, 2);
+    const in5Days = addDaysYmd(today, 5);
+    const agoH = (h) => new Date(now - h * HOUR_MS).toISOString();
+    const offM = (m) => new Date(now + m * 60000).toISOString();
+
+    return {
+      activeUser: "OP01",
+      default24hRate: 35,
+      doctors: [
+        { id: "doc-1", fullName: "Dr. Javier Solís", specialty: "Medicina Interna", defaultVisitFee: 50 },
+        { id: "doc-2", fullName: "Dra. Patricia Zambrano", specialty: "Cirugía General", defaultVisitFee: 50 },
+        { id: "doc-3", fullName: "Dr. Andrés Cedeño", specialty: "Urgencias", defaultVisitFee: 30 },
+        { id: "doc-4", fullName: "Dra. Lucía Ortega", specialty: "Cardiología", defaultVisitFee: 50 }
+      ],
+      operators: [
+        { id: "op-1", username: "OP01", fullName: "Operador Admisión 1", area: "ADM" },
+        { id: "op-2", username: "OP02", fullName: "Operador Facturación 2", area: "FAC" },
+        { id: "op-3", username: "OP03", fullName: "Operador Enfermería 3", area: "ENF" }
+      ],
+      // Tarifario DEMO genérico (no contiene precios reales privados)
+      imagingTypes: [
+        { id: "img-1", modality: "ECOGRAFIA", subcategory: "ABDOMINAL", name: "ECO ABDOMINAL (DEMO)", defaultPrice: 20.00 },
+        { id: "img-2", modality: "ECOGRAFIA", subcategory: "DOPPLER", name: "ECO DOPPLER RENAL (DEMO)", defaultPrice: 35.00 },
+        { id: "img-3", modality: "ECOGRAFIA", subcategory: "PELVICA", name: "ECO PELVICO (DEMO)", defaultPrice: 20.00 },
+        { id: "img-4", modality: "RAYOS X", subcategory: "TORAX", name: "RX TORAX ESTANDAR (DEMO)", defaultPrice: 15.00 },
+        { id: "img-5", modality: "RAYOS X", subcategory: "COLUMNA", name: "RX COLUMNA LUMBOSACRA AP Y LAT (DEMO)", defaultPrice: 25.00 },
+        { id: "img-6", modality: "RAYOS X", subcategory: "EXTREMIDADES", name: "RX RODILLA AP Y LATERAL (DEMO)", defaultPrice: 25.00 },
+        { id: "img-7", modality: "TAC", subcategory: "CRANEO", name: "TAC DE CEREBRO SIMPLE (DEMO)", defaultPrice: 65.00 },
+        { id: "img-8", modality: "TAC", subcategory: "TORAX", name: "TAC DE TORAX ALTA RESOLUCION (DEMO)", defaultPrice: 70.00 },
+        { id: "img-9", modality: "TAC", subcategory: "ABDOMEN", name: "TAC DE ABDOMEN SUPERIOR (DEMO)", defaultPrice: 70.00 },
+        { id: "img-10", modality: "IRM / RMN", subcategory: "CRANEO", name: "IRM CEREBRO SIMPLE (DEMO)", defaultPrice: 175.00 },
+        { id: "img-11", modality: "IRM / RMN", subcategory: "COLUMNA", name: "IRM COLUMNA CERVICAL (DEMO)", defaultPrice: 175.00 },
+        { id: "img-12", modality: "IRM / RMN", subcategory: "EXTREMIDADES", name: "IRM RODILLA (DEMO)", defaultPrice: 175.00 },
+        { id: "img-13", modality: "DENSITOMETRIA", subcategory: "DENSITOMETRIA", name: "DENSITOMETRIA COLUMNA (DEMO)", defaultPrice: 30.00 },
+        { id: "img-14", modality: "CONTRASTE / OTROS", subcategory: "OTROS", name: "CONTRASTE INTRAVENOSO (DEMO)", defaultPrice: 40.00 }
+      ],
+      rooms: [
+        { id: "r-101", code: "HAB-101", name: "Habitación 101", wing: "left", displayOrder: 1, rate24h: 35 },
+        { id: "r-102", code: "HAB-102", name: "Habitación 102", wing: "left", displayOrder: 2, rate24h: 35 },
+        { id: "r-103", code: "HAB-103", name: "Habitación 103", wing: "left", displayOrder: 3, rate24h: 35 },
+        { id: "r-201", code: "HAB-201", name: "Habitación 201", wing: "right", displayOrder: 1, rate24h: 45 },
+        { id: "r-202", code: "HAB-202", name: "Habitación 202", wing: "right", displayOrder: 2, rate24h: 45 },
+        { id: "r-203", code: "HAB-203", name: "Habitación 203", wing: "right", displayOrder: 3, rate24h: 45 }
+      ],
+      beds: [
+        { id: "b-101a", roomId: "r-101", code: "101-A", label: "Cama A", displayOrder: 1 },
+        { id: "b-101b", roomId: "r-101", code: "101-B", label: "Cama B", displayOrder: 2 },
+        { id: "b-102a", roomId: "r-102", code: "102-A", label: "Cama A", displayOrder: 1 },
+        { id: "b-102b", roomId: "r-102", code: "102-B", label: "Cama B", displayOrder: 2 },
+        { id: "b-103a", roomId: "r-103", code: "103-A", label: "Cama A", displayOrder: 1 },
+        { id: "b-201a", roomId: "r-201", code: "201-A", label: "Cama A", displayOrder: 1 },
+        { id: "b-202a", roomId: "r-202", code: "202-A", label: "Cama A", displayOrder: 1 },
+        { id: "b-203a", roomId: "r-203", code: "203-A", label: "Cama A", displayOrder: 1 }
+      ],
+      admissions: [
+        {
+          id: "adm-1", bedId: "b-101a", status: "active",
+          patientName: "Carlos Mendoza Ruiz", billingClientName: "Carlos Mendoza Ruiz",
+          documentId: "0924183721", medicalRecordNumber: "HC-2026-0101",
+          age: 62, sex: "M", bloodType: "O+",
+          diagnosis: "Neumonía adquirida en comunidad — observación respiratoria",
+          admittingDoctor: "Dr. Andrés Cedeño", attendingDoctor: "Dr. Javier Solís",
+          emergencyContactName: "Rosa Mendoza (Hija)", emergencyContactPhone: "0994128831",
+          admittedAt: agoH(26.5), admittedByUser: "OP01",
+          paidUntil: offM(-90), stayBlocksPaid: 1, blockRate: 35,
+          dischargedAt: null, dischargeReport: null
+        },
+        {
+          id: "adm-2", bedId: "b-101b", status: "active",
+          patientName: "Elena Vargas León", billingClientName: "Luis Vargas (Esposo)",
+          documentId: "0918824405", medicalRecordNumber: "HC-2026-0102",
+          age: 45, sex: "F", bloodType: "A+",
+          diagnosis: "Postoperatorio colecistectomía laparoscópica",
+          admittingDoctor: "Dra. Patricia Zambrano", attendingDoctor: "Dra. Patricia Zambrano",
+          emergencyContactName: "Luis Vargas (Esposo)", emergencyContactPhone: "0987651102",
+          admittedAt: agoH(17.2), admittedByUser: "OP01",
+          paidUntil: offM(410), stayBlocksPaid: 1, blockRate: 35,
+          dischargedAt: null, dischargeReport: null
+        },
+        {
+          id: "adm-3", bedId: "b-201a", status: "active",
+          patientName: "Roberto Salazar Peña", billingClientName: "Roberto Salazar Peña",
+          documentId: "0914552098", medicalRecordNumber: "HC-2026-0107",
+          age: 58, sex: "M", bloodType: "O+",
+          diagnosis: "Recuperación postquirúrgica ambulatoria",
+          admittingDoctor: "Dr. Andrés Cedeño", attendingDoctor: "Dra. Patricia Zambrano",
+          emergencyContactName: "Mónica Salazar (Esposa)", emergencyContactPhone: "0985549011",
+          admittedAt: agoH(23.1), admittedByUser: "OP02",
+          paidUntil: offM(50), stayBlocksPaid: 1, blockRate: 45,
+          dischargedAt: null, dischargeReport: null
+        },
+        {
+          id: "adm-4", bedId: "b-202a", status: "active",
+          patientName: "Valeria Castillo Cruz", billingClientName: "Valeria Castillo Cruz",
+          documentId: "0948810345", medicalRecordNumber: "HC-2026-0108",
+          age: 38, sex: "F", bloodType: "A-",
+          diagnosis: "Hidratación y observación clínica",
+          admittingDoctor: "Dra. Lucía Ortega", attendingDoctor: "Dr. Javier Solís",
+          emergencyContactName: "Esteban Cruz (Esposo)", emergencyContactPhone: "0997014488",
+          admittedAt: agoH(11.5), admittedByUser: "OP02",
+          paidUntil: offM(750), stayBlocksPaid: 1, blockRate: 45,
+          dischargedAt: null, dischargeReport: null
+        }
+      ],
+      vouchers: [
+        {
+          id: "v-1", receiptNumber: "001-0451", admissionId: "adm-1", patientName: "Carlos Mendoza Ruiz",
+          kind: "stay", description: "Ingreso hospitalario — Estancia completa (24h)",
+          amount: 35, hoursAdded: 24, recordedByName: "OP01", voided: false, createdAt: agoH(26.5)
+        },
+        {
+          id: "v-2", receiptNumber: "001-0452", admissionId: "adm-1", patientName: "Carlos Mendoza Ruiz",
+          kind: "visit", description: "Honorario Médico de Ingreso", doctorName: "Dr. Andrés Cedeño",
+          amount: 30, hoursAdded: 0, recordedByName: "OP01", voided: false, createdAt: agoH(26.4)
+        },
+        {
+          id: "v-3", receiptNumber: "001-0453", admissionId: "adm-1", patientName: "Carlos Mendoza Ruiz",
+          kind: "imaging", description: "RX TORAX ESTANDAR (DEMO) ($15.00) + TAC DE TORAX ALTA RESOLUCION (DEMO) ($70.00)",
+          items: [
+            { id: "li-1", modality: "RAYOS X", name: "RX TORAX ESTANDAR (DEMO)", quantity: 1, unitPrice: 15, originalPrice: 15, subtotal: 15 },
+            { id: "li-2", modality: "TAC", name: "TAC DE TORAX ALTA RESOLUCION (DEMO)", quantity: 1, unitPrice: 70, originalPrice: 70, subtotal: 70 }
+          ],
+          amount: 85, hoursAdded: 0, recordedByName: "OP02", voided: false, createdAt: agoH(4)
+        },
+        {
+          id: "v-4", receiptNumber: "001-0454", admissionId: "adm-2", patientName: "Elena Vargas León",
+          kind: "stay", description: "Ingreso hospitalario — Estancia completa (24h)",
+          amount: 35, hoursAdded: 24, recordedByName: "OP01", voided: false, createdAt: agoH(17.2)
+        },
+        {
+          id: "v-5", receiptNumber: "001-0455", admissionId: "adm-2", patientName: "Elena Vargas León",
+          kind: "consumption", description: "Nebulización + Insumos + Analgésico IV",
+          amount: 22, hoursAdded: 0, recordedByName: "OP03", voided: false, createdAt: agoH(3)
+        },
+        {
+          id: "v-6", receiptNumber: "001-0456", admissionId: "adm-3", patientName: "Roberto Salazar Peña",
+          kind: "stay", description: "Habitación privada — Estancia completa (24h)",
+          amount: 45, hoursAdded: 24, recordedByName: "OP02", voided: false, createdAt: agoH(23.1)
+        },
+        {
+          id: "v-7", receiptNumber: "001-0457", admissionId: "adm-4", patientName: "Valeria Castillo Cruz",
+          kind: "stay", description: "Habitación privada — Estancia completa (24h)",
+          amount: 45, hoursAdded: 24, recordedByName: "OP02", voided: false, createdAt: agoH(11.5)
+        }
+      ],
+      monitoringDevices: [
+        { id: "dev-h1", code: "HOLTER-01", name: "Holter ECG #1", deviceType: "holter", defaultPrice: 60 },
+        { id: "dev-h2", code: "HOLTER-02", name: "Holter ECG #2", deviceType: "holter", defaultPrice: 60 },
+        { id: "dev-m1", code: "MAPA-01", name: "MAPA Presión #1", deviceType: "mapa", defaultPrice: 45 },
+        { id: "dev-m2", code: "MAPA-02", name: "MAPA Presión #2", deviceType: "mapa", defaultPrice: 45 }
+      ],
+      deviceBookings: [
+        {
+          id: "bk-1", deviceId: "dev-h1", deviceCode: "HOLTER-01", deviceName: "Holter ECG #1", deviceType: "holter",
+          patientName: "Mario Cevallos Torres", documentId: "0912004512", phone: "0993112200",
+          requestingDoctor: "Dra. Lucía Ortega", scheduledDate: today, scheduledTime: "08:30",
+          returnDate: tomorrow, status: "entregado", receiptNumber: "001-0480", amount: 60,
+          recordedByName: "OP01", notes: "Préstamo 24h con instrucciones"
+        },
+        {
+          id: "bk-2", deviceId: "dev-h1", deviceCode: "HOLTER-01", deviceName: "Holter ECG #1", deviceType: "holter",
+          patientName: "Patricia Loor Méndez", documentId: "0923445511", phone: "0984412399",
+          requestingDoctor: "Dra. Lucía Ortega", scheduledDate: tomorrow, scheduledTime: "09:00",
+          returnDate: in2Days, status: "agendado", receiptNumber: "001-0481", amount: 60,
+          recordedByName: "OP02", notes: "Entrega consecutiva tras devolución"
+        },
+        {
+          id: "bk-3", deviceId: "dev-m1", deviceCode: "MAPA-01", deviceName: "MAPA Presión #1", deviceType: "mapa",
+          patientName: "Héctor Jiménez Paredes", documentId: "0908871122", phone: "0997765412",
+          requestingDoctor: "Dr. Javier Solís", scheduledDate: today, scheduledTime: "10:00",
+          returnDate: tomorrow, status: "agendado", receiptNumber: "001-0482", amount: 45,
+          recordedByName: "OP01", notes: ""
+        }
+      ],
+      vaccineCatalog: [
+        { id: "vac-1", name: "Influenza Estacional", defaultDoses: 1, doseIntervalsDays: [], defaultPrice: 25 },
+        { id: "vac-2", name: "Hepatitis B", defaultDoses: 3, doseIntervalsDays: [30, 150], defaultPrice: 30 },
+        { id: "vac-3", name: "Tétanos / Td", defaultDoses: 3, doseIntervalsDays: [30, 180], defaultPrice: 20 },
+        { id: "vac-4", name: "VPH (Virus Papiloma)", defaultDoses: 3, doseIntervalsDays: [60, 120], defaultPrice: 120 }
+      ],
+      vaccineAssignments: [
+        {
+          id: "va-1", vaccineId: "vac-2", vaccineName: "Hepatitis B",
+          patientName: "Andrea Morales Cruz", documentId: "0934128890", phone: "0998811223",
+          doseNumber: 1, totalDoses: 3, scheduledDate: addDaysYmd(today, -25), scheduledTime: "09:00",
+          nextDoseDate: in5Days, status: "aplicada", lotNumber: "HB-2026-01",
+          receiptNumber: "001-0490", amount: 30, recordedByName: "OP03", notes: "Brazo izquierdo"
+        },
+        {
+          id: "va-2", vaccineId: "vac-1", vaccineName: "Influenza Estacional",
+          patientName: "Luis Fernando Vega", documentId: "0911223344", phone: "0981122334",
+          doseNumber: 1, totalDoses: 1, scheduledDate: today, scheduledTime: "11:00",
+          nextDoseDate: null, status: "agendada", lotNumber: "",
+          receiptNumber: "001-0491", amount: 25, recordedByName: "OP01", notes: ""
+        }
+      ]
+    };
+  }
+
+  // ==================== ESTADO GLOBAL + UI ====================
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.admissions)) return parsed;
+      }
+    } catch (e) {}
+    return createDemoState();
+  }
+
+  let state = loadState();
+  let nowMs = Date.now();
+  let ui = {
+    screen: "dashboard",
+    // Consumos filters
+    consumosDate: toYmd(new Date()),
+    consumosDateMode: "all",
+    consumosKind: "all",
+    consumosQuery: "",
+    // Excel filters
+    excelView: "resumen",
+    excelIncludeDischarged: true,
+    excelPatientId: "",
+    // Holter filters
+    holterView: "lista",
+    holterType: "all",
+    holterScope: "all",
+    holterDate: toYmd(new Date()),
+    holterQuery: "",
+    // Vacunas filters
+    vacView: "fecha",
+    vacScope: "all",
+    vacDate: toYmd(new Date()),
+    vacFilter: "all",
+    vacQuery: "",
+    // Modal activo
+    modal: null
+  };
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(text, tone) {
+    const root = document.getElementById("toast-root");
+    root.innerHTML = '<div class="toast ' + (tone || "") + '">' + esc(text) + "</div>";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { root.innerHTML = ""; }, 3800);
+  }
+
+  function nextReceipt() {
+    let max = 499;
+    state.vouchers.forEach((v) => {
+      const m = String(v.receiptNumber || "").match(/(\d+)$/);
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return "001-" + String(max + 1).padStart(4, "0");
+  }
+
+  function activeAdmByBed() {
+    const map = {};
+    state.admissions.forEach((a) => { if (a.status === "active" && a.bedId) map[a.bedId] = a; });
+    return map;
+  }
+
+  // ==================== EXPORTACIÓN EXCEL OFFLINE (.XLS / .CSV) ====================
+  function downloadBlob(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportHtmlExcel(title, headers, rows, totalRow, filename) {
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>' +
+      'table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;}' +
+      'th,td{border:1px solid #475569;padding:6px 10px;}' +
+      '.banner{background:#6B1D1D;color:#FFFFFF;font-weight:bold;font-size:13pt;text-align:center;}' +
+      '.head{background:#0C468D;color:#FFFFFF;font-weight:bold;text-align:center;}' +
+      '.tot{background:#FCF8EB;color:#6B1D1D;font-weight:bold;}' +
+      '</style></head><body><table>';
+    html += '<tr><td class="banner" colspan="' + headers.length + '">' + esc(title) + '</td></tr>';
+    html += '<tr>' + headers.map((h) => '<th class="head">' + esc(h) + '</th>').join("") + '</tr>';
+    rows.forEach((r) => {
+      html += '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join("") + '</tr>';
+    });
+    if (totalRow) {
+      html += '<tr>' + totalRow.map((c) => '<td class="tot">' + esc(c) + '</td>').join("") + '</tr>';
+    }
+    html += '</table></body></html>';
+    downloadBlob("\uFEFF" + html, "application/vnd.ms-excel;charset=utf-8;", filename + "-" + toYmd(new Date()) + ".xls");
+    showToast("Archivo Excel descargado (compatible 100% offline)");
+  }
+
+  function exportCsv(headers, rows, filename) {
+    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = [headers.map(q).join(",")].concat(rows.map((r) => r.map(q).join(","))).join("\n");
+    downloadBlob("\uFEFF" + csv, "text/csv;charset=utf-8;", filename + "-" + toYmd(new Date()) + ".csv");
+    showToast("Archivo CSV descargado");
+  }
+
+  // ==================== RENDER PRINCIPAL ====================
+  function render() {
+    const app = document.getElementById("app");
+    const tabs = [
+      { id: "dashboard", label: "Dashboard" },
+      { id: "consumos", label: "Proced./Ítems" },
+      { id: "ingresos", label: "Excel / Alta" },
+      { id: "holter", label: "Holter/MAPA" },
+      { id: "vacunas", label: "Vacunas" }
+    ];
+
+    const headerHtml =
+      '<header class="topbar no-print">' +
+        '<div class="topbar-inner">' +
+          '<button class="brand" data-action="go-tab" data-tab="dashboard">' +
+            '<div class="brand-emblem">' +
+              '<svg viewBox="0 0 40 40" width="24" height="24" fill="none">' +
+                '<path d="M20 3.5L33 8.5V19.5C33 27.6 27.4 34 20 36.5C12.6 34 7 27.6 7 19.5V8.5L20 3.5Z" stroke="#C9A236" stroke-width="1.8" fill="rgba(201,162,54,0.14)"/>' +
+                '<path d="M17.5 11.5H22.5V17H28V22H22.5V27.5H17.5V22H12V17H17.5V11.5Z" fill="#FFFFFF"/>' +
+                '<circle cx="20" cy="19.5" r="2.1" fill="#C9A236"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div>' +
+              '<div class="brand-title">FUNDASEN <span class="badge-demo">Demo Offline</span></div>' +
+              '<div class="brand-sub">Centros Médicos · Hospital del Día</div>' +
+            '</div>' +
+          '</button>' +
+          '<nav class="nav-tabs">' +
+            tabs.map((t) =>
+              '<button class="nav-tab ' + (ui.screen === t.id ? "active" : "") + '" data-action="go-tab" data-tab="' + t.id + '">' + esc(t.label) + '</button>'
+            ).join("") +
+          '</nav>' +
+          '<div class="topbar-actions">' +
+            '<button class="pill-btn" data-action="open-admin">Admin Catálogos</button>' +
+            '<span class="clock-badge tabular"><span class="clock-dot"></span>' + formatTimeOnly(new Date(nowMs).toISOString()) + '</span>' +
+            '<button class="pill-btn" data-action="reset-demo" title="Restaurar datos iniciales de demostración">Reiniciar Demo</button>' +
+          '</div>' +
+        '</div>' +
+      '</header>';
+
+    let bodyHtml = "";
+    if (ui.screen === "dashboard") bodyHtml = renderDashboard();
+    else if (ui.screen === "consumos") bodyHtml = renderConsumos();
+    else if (ui.screen === "ingresos") bodyHtml = renderExcelScreen();
+    else if (ui.screen === "holter") bodyHtml = renderHolterScreen();
+    else if (ui.screen === "vacunas") bodyHtml = renderVaccinesScreen();
+
+    const hideMainOnPrint = ui.modal && ui.modal.type === "discharge" ? " no-print" : "";
+    app.innerHTML = headerHtml + '<main class="container' + hideMainOnPrint + '">' + bodyHtml + '</main>';
+    renderModal();
+  }
+
+  // ==================== PANTALLA 1: DASHBOARD ====================
+  function renderDashboard() {
+    const byBed = activeAdmByBed();
+    const bedsByRoom = {};
+    state.beds.forEach((b) => {
+      if (!bedsByRoom[b.roomId]) bedsByRoom[b.roomId] = [];
+      bedsByRoom[b.roomId].push(b);
+    });
+    const leftRooms = state.rooms.filter((r) => r.wing === "left").sort((a, b) => a.displayOrder - b.displayOrder);
+    const rightRooms = state.rooms.filter((r) => r.wing === "right").sort((a, b) => a.displayOrder - b.displayOrder);
+
+    const renderRoom = (room) => {
+      const rBeds = (bedsByRoom[room.id] || []).sort((a, b) => a.displayOrder - b.displayOrder);
+      const occ = rBeds.filter((b) => byBed[b.id]).length;
+      const rows = rBeds.map((b) => {
+        const adm = byBed[b.id];
+        if (!adm) {
+          return '<button class="bed-free" data-action="open-admission" data-bed="' + esc(b.id) + '">' +
+            '<span class="flex-row"><span class="bed-code free">' + esc(b.code) + '</span><span>Disponible — asignar paciente</span></span>' +
+            '<strong>+</strong>' +
+          '</button>';
+        }
+        const rem = getRemainingTime(adm.paidUntil, nowMs);
+        const elap = getElapsedStay(adm.admittedAt, nowMs);
+        const pCls = rem.urgency === "overdue" ? "timer-over" : rem.urgency === "warning" ? "timer-warn" : "timer-ok";
+        return '<div class="bed-row ' + (rem.isOverdue ? "overdue" : "") + '">' +
+          '<button class="bed-main" data-action="open-sheet" data-id="' + esc(adm.id) + '">' +
+            '<span class="bed-code">' + esc(b.code) + '</span>' +
+            '<div style="min-width:0">' +
+              '<div class="patient-name">' + esc(adm.patientName) + '</div>' +
+              '<div class="stay-sub tabular">Estancia: ' + esc(elap.formatted) + '</div>' +
+            '</div>' +
+          '</button>' +
+          '<div class="flex-row" style="flex-shrink:0">' +
+            '<button class="timer-pill tabular ' + pCls + '" data-action="open-sheet" data-id="' + esc(adm.id) + '" title="Saldo: ' + esc(rem.formatted) + '">' + esc(rem.formatted) + '</button>' +
+            '<button class="icon-btn" data-action="open-voucher" data-id="' + esc(adm.id) + '" title="Ingresar comprobante">$</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+      return '<div class="room-card">' +
+        '<div class="room-head"><span class="room-title">' + esc(room.name) + ' · ' + formatMoney(room.rate24h) + '/24h</span><span class="room-count">' + occ + '/' + rBeds.length + '</span></div>' +
+        '<div>' + rows + '</div>' +
+      '</div>';
+    };
+
+    return '<div class="surface-neutral">' +
+      '<div class="dash-grid">' +
+        '<div class="dash-col">' + leftRooms.map(renderRoom).join("") + '</div>' +
+        '<div class="dash-col" style="padding-top:10px">' +
+          '<div class="center-action-card">' +
+            '<div class="center-action-head">' +
+              '<div class="font-accent" style="font-size:10px;letter-spacing:0.14em;color:#FCF8EB;text-transform:uppercase">Atención Clínica 24/7</div>' +
+              '<h2 style="font-size:19px;margin-top:4px">Ingreso de Comprobante</h2>' +
+            '</div>' +
+            '<div class="center-action-body">' +
+              '<p class="muted" style="margin:0 0 16px">Registra estancia (12h, 24h o manual), procedimientos, visitas médicas o imagenología multi-concepto.</p>' +
+              '<button class="btn btn-navy btn-lg" data-action="open-voucher">+ Ingresar Comprobante</button>' +
+            '</div>' +
+          '</div>' +
+          '<button class="btn btn-burgundy btn-lg" data-action="open-admission" style="text-transform:uppercase;letter-spacing:0.04em">+ Nuevo Paciente · Asignar Habitación</button>' +
+          '<div class="text-center"><button class="btn btn-outline" data-action="open-floor-config">Configurar habitaciones y tarifas 24h</button></div>' +
+        '</div>' +
+        '<div class="dash-col">' + rightRooms.map(renderRoom).join("") + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ==================== PANTALLA 2: PROCEDIMIENTOS / ÍTEMS ====================
+  function renderConsumos() {
+    const q = normSearch(ui.consumosQuery.trim());
+    const filtered = state.vouchers.filter((v) => {
+      if (ui.consumosDateMode === "day" && toYmd(new Date(v.createdAt)) !== ui.consumosDate) return false;
+      if (ui.consumosKind !== "all" && v.kind !== ui.consumosKind) return false;
+      if (q) {
+        const hay = normSearch(v.receiptNumber + " " + v.patientName + " " + v.description + " " + (v.doctorName || "") + " " + v.recordedByName);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const groupsMap = {};
+    filtered.forEach((v) => {
+      if (!groupsMap[v.admissionId]) {
+        groupsMap[v.admissionId] = { admissionId: v.admissionId, patientName: v.patientName, items: [], total: 0, validCount: 0 };
+      }
+      groupsMap[v.admissionId].items.push(v);
+      if (!v.voided) {
+        groupsMap[v.admissionId].total += v.amount;
+        groupsMap[v.admissionId].validCount += 1;
+      }
+    });
+    const groups = Object.values(groupsMap).sort((a, b) => b.total - a.total);
+    const grandTotal = filtered.filter((v) => !v.voided).reduce((s, v) => s + v.amount, 0);
+
+    const kindBadge = (v) => {
+      if (v.kind === "stay") return '<span class="tag tag-ok">+' + v.hoursAdded + 'h Estadía</span>';
+      if (v.kind === "consumption") return '<span class="tag tag-navy">Proced./Ítem</span>';
+      if (v.kind === "visit") return '<span class="tag tag-gold">Visita' + (v.doctorName ? " · " + esc(v.doctorName) : "") + '</span>';
+      if (v.kind === "imaging") return '<span class="tag tag-cyan">Imagenología</span>';
+      return '<span class="tag tag-burgundy">Mixto</span>';
+    };
+
+    const groupsHtml = groups.length === 0
+      ? '<div class="card card-pad text-center muted">No hay comprobantes con este filtro.</div>'
+      : groups.map((g) =>
+          '<div class="card" style="overflow:hidden;margin-top:14px">' +
+            '<div class="flex-between" style="padding:12px 18px;background:var(--brand-neutral);border-bottom:1px solid rgba(201,162,54,0.4)">' +
+              '<div>' +
+                '<button data-action="open-sheet" data-id="' + esc(g.admissionId) + '" style="border:none;background:none;padding:0;font-family:var(--font-heading);font-size:14px;font-weight:700;color:var(--brand-navy)">' + esc(g.patientName) + '</button>' +
+                '<div class="muted">' + g.validCount + ' comprobante(s)</div>' +
+              '</div>' +
+              '<div class="flex-row">' +
+                '<span class="tag tag-gold tabular" style="font-size:13px;padding:5px 12px">' + formatMoney(g.total) + '</span>' +
+                '<button class="btn btn-navy btn-sm" data-action="open-voucher" data-id="' + esc(g.admissionId) + '">+ Agregar</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="table-wrap"><table class="data-table"><thead><tr><th>N° Comp.</th><th>Descripción</th><th class="text-right">Valor</th><th>Usuario</th><th>Fecha</th><th>An.</th></tr></thead><tbody>' +
+              g.items.map((v) => {
+                const subItems = v.kind === "imaging" && Array.isArray(v.items) && v.items.length > 0
+                  ? '<div class="chip-row mt-2">' + v.items.map((it) =>
+                      '<span class="tag tag-cyan">' + esc(it.modality) + ' · ' + (it.quantity > 1 ? it.quantity + '× ' : '') + esc(it.name) + ' (' + formatMoney(it.subtotal) + ')</span>'
+                    ).join("") + '</div>'
+                  : '';
+                return '<tr style="' + (v.voided ? "opacity:0.45;text-decoration:line-through" : "") + '">' +
+                  '<td class="tabular" style="font-weight:700;white-space:nowrap">' + esc(v.receiptNumber) + '</td>' +
+                  '<td><div class="flex-row">' + kindBadge(v) + '<span>' + esc(v.description) + '</span></div>' + subItems + '</td>' +
+                  '<td class="text-right tabular" style="font-weight:700;white-space:nowrap">' + formatMoney(v.amount) + '</td>' +
+                  '<td style="font-weight:700;text-transform:uppercase">' + esc(v.recordedByName) + '</td>' +
+                  '<td style="white-space:nowrap">' + formatDateDDMMYY(v.createdAt) + ' <span class="muted">' + formatTimeOnly(v.createdAt) + '</span></td>' +
+                  '<td>' + (!v.voided ? '<button class="btn btn-danger-soft btn-sm" data-action="void-voucher" data-id="' + esc(v.id) + '" title="Anular">✕</button>' : '') + '</td>' +
+                '</tr>';
+              }).join("") +
+            '</tbody></table></div>' +
+          '</div>'
+        ).join("");
+
+    return '<div class="card card-pad">' +
+      '<div class="flex-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--brand-navy)">Módulo Clínico y Diagnóstico</div>' +
+          '<h2 style="font-size:20px;margin-top:2px">Procedimientos, Ítems, Visitas e Imagenología</h2>' +
+        '</div>' +
+        '<div class="flex-row">' +
+          '<div class="summary-box"><div class="lbl">Total filtrado · ' + groups.length + ' pcte(s)</div><div class="val tabular">' + formatMoney(grandTotal) + '</div></div>' +
+          '<button class="btn btn-burgundy" data-action="open-voucher" data-kind="' + (ui.consumosKind === "imaging" ? "imaging" : "consumption") + '">+ Nuevo Comprobante</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex-between mt-4" style="padding-top:14px;border-top:1px solid #F1F5F9">' +
+        '<div class="flex-row">' +
+          '<input type="date" class="form-input" style="width:auto" value="' + esc(ui.consumosDate) + '" data-bind="consumosDate">' +
+          '<button class="chip ' + (ui.consumosDateMode === "day" ? "active" : "") + '" data-action="set-consumos-mode" data-val="day">Por día</button>' +
+          '<button class="chip ' + (ui.consumosDateMode === "all" ? "active" : "") + '" data-action="set-consumos-mode" data-val="all">Todos los días</button>' +
+          '<input type="text" class="form-input" style="width:220px" placeholder="Buscar paciente o #Comp..." value="' + esc(ui.consumosQuery) + '" data-bind="consumosQuery">' +
+        '</div>' +
+        '<div class="chip-row">' +
+          [
+            { id: "all", label: "Todo" },
+            { id: "stay", label: "Estadía" },
+            { id: "consumption", label: "Proced./Ítems" },
+            { id: "visit", label: "Visitas" },
+            { id: "imaging", label: "Imagenología" }
+          ].map((k) =>
+            '<button class="chip ' + (ui.consumosKind === k.id ? "active-cyan" : "") + '" data-action="set-consumos-kind" data-val="' + k.id + '">' + k.label + '</button>'
+          ).join("") +
+        '</div>' +
+      '</div>' +
+    '</div>' + groupsHtml;
+  }
+
+  // ==================== PANTALLA 3: EXCEL / ALTA ====================
+  function buildPatientSummaryRows() {
+    const bedMap = {};
+    state.beds.forEach((b) => { bedMap[b.id] = b; });
+    const roomMap = {};
+    state.rooms.forEach((r) => { roomMap[r.id] = r; });
+
+    return state.admissions
+      .filter((a) => ui.excelIncludeDischarged || a.status === "active")
+      .map((adm) => {
+        const bed = adm.bedId ? bedMap[adm.bedId] : null;
+        const room = bed ? roomMap[bed.roomId] : null;
+        const vs = state.vouchers.filter((v) => v.admissionId === adm.id && !v.voided);
+        const stay = vs.filter((v) => v.kind === "stay" || v.kind === "mixed").reduce((s, v) => s + v.amount, 0);
+        const proc = vs.filter((v) => v.kind === "consumption").reduce((s, v) => s + v.amount, 0);
+        const vis = vs.filter((v) => v.kind === "visit").reduce((s, v) => s + v.amount, 0);
+        const img = vs.filter((v) => v.kind === "imaging").reduce((s, v) => s + v.amount, 0);
+        const rem = getRemainingTime(adm.paidUntil, nowMs);
+        const endMs = adm.status === "discharged" && adm.dischargedAt ? new Date(adm.dischargedAt).getTime() : nowMs;
+        const elap = getElapsedStay(adm.admittedAt, endMs);
+        return {
+          adm,
+          cama: bed ? bed.code : "Alta",
+          habitacion: room ? room.name : "Egresado",
+          estancia: elap.formatted,
+          saldo: adm.status === "active" ? rem.formatted : "Alta",
+          stay, proc, vis, img,
+          total: stay + proc + vis + img,
+          estado: adm.status === "active" ? (rem.isOverdue ? "VENCIDO" : "AL DÍA") : "ALTA"
+        };
+      });
+  }
+
+  function renderOfficialReportHtml(adm, showMotive) {
+    const bed = state.beds.find((b) => b.id === adm.bedId);
+    const room = bed ? state.rooms.find((r) => r.id === bed.roomId) : null;
+    const roomLabel = room ? room.name + (bed ? " (" + bed.code + ")" : "") : "Egresado";
+    const rep = adm.dischargeReport;
+    const vs = state.vouchers
+      .filter((v) => v.admissionId === adm.id && !v.voided)
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const endMs = rep && rep.dischargedAt ? new Date(rep.dischargedAt).getTime() : nowMs;
+    const elap = getElapsedStay(adm.admittedAt, endMs);
+    const total = vs.reduce((s, v) => s + v.amount, 0);
+    const hcCi = [adm.medicalRecordNumber ? "HC: " + adm.medicalRecordNumber : "", adm.documentId ? "CI: " + adm.documentId : ""].filter(Boolean).join(" · ") || "—";
+
+    const rows = vs.map((v) => {
+      let descHtml = esc(v.description + (v.doctorName ? " — " + v.doctorName : "")).toUpperCase();
+      if (v.kind === "imaging" && Array.isArray(v.items) && v.items.length > 1) {
+        descHtml = '<div style="text-align:left"><strong>IMAGENOLOGÍA (' + v.items.length + ' CONCEPTOS):</strong>' +
+          v.items.map((it) => '<div style="font-size:10px">• [' + esc(it.modality) + '] ' + (it.quantity > 1 ? it.quantity + '× ' : '') + esc(it.name) + ' (' + formatMoney(it.subtotal) + ')</div>').join("") +
+        '</div>';
+      }
+      return '<tr>' +
+        '<td class="text-center" style="font-family:monospace;font-weight:700">' + esc(v.receiptNumber) + '</td>' +
+        '<td>' + descHtml + '</td>' +
+        '<td class="text-center tabular" style="font-weight:700">' + formatMoney(v.amount) + '</td>' +
+        '<td class="text-center" style="font-weight:700;text-transform:uppercase">' + esc(v.recordedByName) + '</td>' +
+        '<td class="text-center">' + formatDateDDMMYY(v.createdAt) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    const motiveHtml = (showMotive || adm.status === "discharged")
+      ? '<div class="report-motive">' +
+          '<div class="lbl">MOTIVO DEL ALTA MÉDICA</div>' +
+          (rep && rep.dischargeType ? '<div class="val">' + esc(rep.dischargeType) + '</div>' : '<div style="max-width:340px;margin:16px auto 4px;border-bottom:2px dashed rgba(107,29,29,0.4)"></div>') +
+        '</div>'
+      : "";
+
+    return '<div class="report-box">' +
+      '<div class="report-banner">' +
+        '<div class="sub">FUNDASEN · CENTROS MÉDICOS – HOSPITAL DEL DÍA · ARQUIDIÓCESIS DE GUAYAQUIL</div>' +
+        '<h4>INGRESO HOSPITALARIO</h4>' +
+      '</div>' +
+      '<table class="grid-table" style="font-size:11px">' +
+        '<tr><td style="background:#F8FAFC;font-weight:700;width:16%">PACIENTE:</td><td style="width:34%;font-weight:700">' + esc(adm.patientName) + '</td><td style="background:#F8FAFC;font-weight:700;width:16%">DIAGNÓSTICO:</td><td style="width:34%">' + esc((rep && rep.finalDiagnosis) || adm.diagnosis) + '</td></tr>' +
+        '<tr><td style="background:#F8FAFC;font-weight:700">CLIENTE:</td><td>' + esc(adm.billingClientName || adm.patientName) + '</td><td style="background:#F8FAFC;font-weight:700">HABITACIÓN:</td><td style="font-weight:700">' + esc(roomLabel) + '</td></tr>' +
+        '<tr><td style="background:#F8FAFC;font-weight:700">H.C. / CÉDULA:</td><td>' + esc(hcCi) + '</td><td style="background:#F8FAFC;font-weight:700">INGRESO:</td><td>' + formatDateTimeShort(adm.admittedAt) + ' · ' + esc(adm.admittedByUser || "") + '</td></tr>' +
+        '<tr><td style="background:#F8FAFC;font-weight:700">MÉD. TRATANTE:</td><td>' + esc(adm.attendingDoctor || "—") + '</td><td style="background:#F8FAFC;font-weight:700">ALTA:</td><td>' + (rep ? formatDateTimeShort(rep.dischargedAt) + " · " + esc(rep.dischargedByUser) : "—") + '</td></tr>' +
+        '<tr><td style="background:#F8FAFC;font-weight:700">MÉD. URGENCIAS:</td><td>' + esc(adm.admittingDoctor || "—") + '</td><td style="background:#F8FAFC;font-weight:700">ESTANCIA:</td><td style="font-weight:700;color:#065F46">' + esc(elap.formattedLong) + '</td></tr>' +
+      '</table>' +
+      motiveHtml +
+      '<table class="grid-table" style="font-size:11px">' +
+        '<thead><tr><th style="background:#0C468D;color:#fff;text-align:center">N° COMPROBANTE</th><th style="background:#0C468D;color:#fff;text-align:center">DESCRIPCIÓN</th><th style="background:#0C468D;color:#fff;text-align:center">VALOR</th><th style="background:#0C468D;color:#fff;text-align:center">USUARIO</th><th style="background:#0C468D;color:#fff;text-align:center">FECHA</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="5" class="text-center muted">Sin comprobantes registrados</td></tr>') + '</tbody>' +
+        '<tfoot><tr style="background:#FCF8EB;font-weight:700"><td></td><td class="text-right" style="color:#6B1D1D">TOTAL</td><td class="text-center tabular" style="background:#6B1D1D;color:#fff">' + formatMoney(total) + '</td><td></td><td></td></tr></tfoot>' +
+      '</table>' +
+      '<div class="flex-between" style="padding:6px 12px;background:#F5F5F5;font-size:10px;color:#64748B">' +
+        '<span class="font-accent" style="color:#6B1D1D">TU SALUD NOS IMPORTA</span>' +
+        '<span>Fundasen · Centros Médicos – Hospital del Día</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderExcelScreen() {
+    const rows = buildPatientSummaryRows();
+    const selId = state.admissions.some((a) => a.id === ui.excelPatientId) ? ui.excelPatientId : (state.admissions[0] ? state.admissions[0].id : "");
+    const selAdm = state.admissions.find((a) => a.id === selId);
+
+    const sumStay = rows.reduce((s, r) => s + r.stay, 0);
+    const sumProc = rows.reduce((s, r) => s + r.proc, 0);
+    const sumVis = rows.reduce((s, r) => s + r.vis, 0);
+    const sumImg = rows.reduce((s, r) => s + r.img, 0);
+    const sumTot = rows.reduce((s, r) => s + r.total, 0);
+
+    let contentHtml = "";
+    if (ui.excelView === "resumen") {
+      contentHtml = '<div class="table-wrap"><table class="grid-table"><thead><tr>' +
+        '<th>Cama</th><th>Paciente / Cliente</th><th>Diagnóstico</th><th>Estancia</th><th>Saldo 24h</th><th class="text-right">Estadía</th><th class="text-right">Proced.</th><th class="text-right">Visitas</th><th class="text-right">Imagen.</th><th class="text-right">Total</th><th class="no-print text-center">Alta</th>' +
+      '</tr></thead><tbody>' +
+        rows.map((r) =>
+          '<tr>' +
+            '<td style="font-family:monospace;font-weight:700;color:var(--brand-navy)">' + esc(r.cama) + '</td>' +
+            '<td><strong>' + esc(r.adm.patientName) + '</strong>' + (r.adm.billingClientName !== r.adm.patientName ? '<div style="font-size:10px;color:var(--brand-gold-dark)">Cliente: ' + esc(r.adm.billingClientName) + '</div>' : '') + '</td>' +
+            '<td>' + esc(r.adm.diagnosis) + '</td>' +
+            '<td class="tabular">' + esc(r.estancia) + '</td>' +
+            '<td class="tabular text-center" style="font-weight:700">' + esc(r.saldo) + '</td>' +
+            '<td class="text-right tabular">' + formatMoney(r.stay) + '</td>' +
+            '<td class="text-right tabular">' + formatMoney(r.proc) + '</td>' +
+            '<td class="text-right tabular">' + formatMoney(r.vis) + '</td>' +
+            '<td class="text-right tabular">' + formatMoney(r.img) + '</td>' +
+            '<td class="text-right tabular" style="font-weight:700">' + formatMoney(r.total) + '</td>' +
+            '<td class="no-print text-center"><button class="btn btn-sm ' + (r.estado === "ALTA" ? "btn-navy" : "btn-burgundy") + '" data-action="open-discharge" data-id="' + esc(r.adm.id) + '">' + (r.estado === "ALTA" ? "Ver Informe" : "Dar Alta") + '</button></td>' +
+          '</tr>'
+        ).join("") +
+      '</tbody><tfoot><tr style="background:#FCF8EB;font-weight:700;color:#6B1D1D">' +
+        '<td colspan="5" class="text-right">TOTAL GENERAL</td>' +
+        '<td class="text-right tabular">' + formatMoney(sumStay) + '</td>' +
+        '<td class="text-right tabular">' + formatMoney(sumProc) + '</td>' +
+        '<td class="text-right tabular">' + formatMoney(sumVis) + '</td>' +
+        '<td class="text-right tabular">' + formatMoney(sumImg) + '</td>' +
+        '<td class="text-right tabular" style="background:#6B1D1D;color:#fff">' + formatMoney(sumTot) + '</td>' +
+        '<td class="no-print"></td>' +
+      '</tr></tfoot></table></div>';
+    } else if (ui.excelView === "detalle") {
+      const actV = state.vouchers.filter((v) => !v.voided);
+      const totV = actV.reduce((s, v) => s + v.amount, 0);
+      contentHtml = '<div class="table-wrap"><table class="grid-table"><thead><tr><th>N° Comprobante</th><th>Paciente</th><th>Descripción</th><th class="text-right">Valor</th><th>Usuario</th><th>Fecha</th></tr></thead><tbody>' +
+        actV.map((v) =>
+          '<tr><td style="font-family:monospace;font-weight:700">' + esc(v.receiptNumber) + '</td><td><strong>' + esc(v.patientName) + '</strong></td><td>' + esc(v.description) + '</td><td class="text-right tabular" style="font-weight:700">' + formatMoney(v.amount) + '</td><td style="font-weight:700;text-transform:uppercase">' + esc(v.recordedByName) + '</td><td>' + formatDateDDMMYY(v.createdAt) + '</td></tr>'
+        ).join("") +
+      '</tbody><tfoot><tr style="background:#FCF8EB;font-weight:700;color:#6B1D1D"><td colspan="3" class="text-right">TOTAL</td><td class="text-right tabular" style="background:#6B1D1D;color:#fff">' + formatMoney(totV) + '</td><td colspan="2"></td></tr></tfoot></table></div>';
+    } else if (selAdm) {
+      contentHtml = '<div style="padding:18px">' + renderOfficialReportHtml(selAdm, selAdm.status === "discharged") + '</div>';
+    }
+
+    return '<div class="card card-pad no-print">' +
+      '<div class="flex-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--brand-navy)">Admisión, Altas y Reportes</div>' +
+          '<h2 style="font-size:20px;margin-top:2px">Ingreso Hospitalario, Altas y Formato Excel</h2>' +
+        '</div>' +
+        '<button class="btn btn-burgundy" data-action="open-admission" style="border-radius:999px;padding:11px 22px">+ INGRESO HOSPITALARIO</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card mt-4" style="overflow:hidden">' +
+      '<div class="flex-between no-print" style="padding:13px 18px;background:var(--brand-navy);color:#fff;border-bottom:3px solid var(--brand-gold)">' +
+        '<div><h3 style="font-size:14px">Formato Excel — Reporte Hospitalario Fundasen</h3><div style="font-size:11px;opacity:0.82">Exportación directa offline a .XLS y .CSV (sin internet ni plugins)</div></div>' +
+        '<div class="flex-row">' +
+          '<button class="btn btn-outline btn-sm" data-action="export-hospital-xls">Descargar .XLS</button>' +
+          '<button class="btn btn-soft-gray btn-sm" data-action="export-hospital-csv">CSV</button>' +
+          '<button class="btn btn-cyan btn-sm" data-action="print-page">Imprimir / PDF</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex-between no-print" style="padding:10px 18px;background:var(--brand-neutral);border-bottom:1px solid var(--border-light)">' +
+        '<div class="chip-row">' +
+          '<button class="chip ' + (ui.excelView === "resumen" ? "active-burgundy" : "") + '" data-action="set-excel-view" data-val="resumen">Hoja 1: Consolidado</button>' +
+          '<button class="chip ' + (ui.excelView === "detalle" ? "active-burgundy" : "") + '" data-action="set-excel-view" data-val="detalle">Hoja 2: Comprobantes</button>' +
+          '<button class="chip ' + (ui.excelView === "individual" ? "active-burgundy" : "") + '" data-action="set-excel-view" data-val="individual">Estado de Cuenta Individual</button>' +
+        '</div>' +
+        (ui.excelView === "individual"
+          ? '<div class="flex-row"><select class="form-select" style="width:auto;padding:5px 10px;font-size:12px" data-bind="excelPatientId">' +
+              state.admissions.map((a) => '<option value="' + esc(a.id) + '" ' + (a.id === selId ? "selected" : "") + '>' + esc(a.patientName) + ' (' + (a.status === "active" ? "Activo" : "Alta") + ')</option>').join("") +
+            '</select>' +
+            (selAdm ? '<button class="btn btn-burgundy btn-sm" data-action="open-discharge" data-id="' + esc(selAdm.id) + '">Alta / Informe</button>' : '') +
+            '</div>'
+          : '') +
+      '</div>' +
+      contentHtml +
+    '</div>';
+  }
+
+  // ==================== PANTALLA 4: HOLTER / MAPA ====================
+  function renderHolterScreen() {
+    const today = toYmd(new Date());
+    const limit7 = addDaysYmd(today, 7);
+    const q = normSearch(ui.holterQuery.trim());
+    const filtered = state.deviceBookings.filter((b) => {
+      if (ui.holterType !== "all" && b.deviceType !== ui.holterType) return false;
+      if (ui.holterScope === "today" && b.scheduledDate !== today) return false;
+      if (ui.holterScope === "day" && b.scheduledDate !== ui.holterDate) return false;
+      if (ui.holterScope === "next7" && (b.scheduledDate < today || b.scheduledDate > limit7)) return false;
+      if (q && !normSearch(b.patientName + " " + b.deviceCode + " " + b.receiptNumber + " " + b.recordedByName).includes(q)) return false;
+      return true;
+    }).sort((a, b) => (a.scheduledDate + a.scheduledTime).localeCompare(b.scheduledDate + b.scheduledTime));
+
+    const valid = filtered.filter((b) => b.status !== "cancelado");
+    const totalUsd = valid.reduce((s, b) => s + b.amount, 0);
+
+    let body = "";
+    if (ui.holterView === "lista") {
+      const byDate = {};
+      filtered.forEach((b) => {
+        if (!byDate[b.scheduledDate]) byDate[b.scheduledDate] = [];
+        byDate[b.scheduledDate].push(b);
+      });
+      const entries = Object.entries(byDate).sort(([a], [b]) => a.localeCompare(b));
+      body = entries.length === 0
+        ? '<div class="card card-pad mt-4 text-center muted">No hay agendamientos con este filtro.</div>'
+        : entries.map(([dateStr, items]) => {
+            const dTot = items.filter((i) => i.status !== "cancelado").reduce((s, i) => s + i.amount, 0);
+            return '<div class="card mt-4" style="overflow:hidden">' +
+              '<div class="flex-between" style="padding:11px 18px;background:var(--brand-neutral);border-bottom:1px solid rgba(201,162,54,0.4)">' +
+                '<div class="flex-row"><strong>' + esc(formatYmdFriendly(dateStr)) + '</strong>' + (dateStr === today ? '<span class="tag tag-ok">HOY</span>' : '') + '<span class="muted">· ' + items.length + ' cita(s)</span></div>' +
+                '<div class="flex-row"><span class="tag tag-gold tabular">Total día: ' + formatMoney(dTot) + '</span><button class="btn btn-outline btn-sm" data-action="open-holter-booking" data-date="' + esc(dateStr) + '">+ Agendar este día</button></div>' +
+              '</div>' +
+              '<div class="table-wrap"><table class="data-table"><thead><tr><th>Hora / Equipo</th><th>Paciente</th><th>Devolución (+1d)</th><th>N° Comp.</th><th class="text-right">Valor</th><th>Usuario</th><th class="text-center">Estado / Acción</th></tr></thead><tbody>' +
+                items.map((b) => {
+                  const sTag = b.status === "entregado" ? "tag-gold" : b.status === "devuelto" ? "tag-ok" : b.status === "cancelado" ? "tag-burgundy" : "tag-cyan";
+                  return '<tr style="' + (b.status === "cancelado" ? "opacity:0.5" : "") + '">' +
+                    '<td><strong>' + esc(b.scheduledTime) + '</strong><div class="mt-2"><span class="tag ' + (b.deviceType === "holter" ? "tag-navy" : "tag-cyan") + '">' + esc(b.deviceCode) + '</span></div></td>' +
+                    '<td><strong>' + esc(b.patientName) + '</strong><div class="muted">' + esc(b.documentId || "Sin CI") + (b.phone ? " · " + esc(b.phone) : "") + '</div></td>' +
+                    '<td>' + esc(b.returnDate) + '</td>' +
+                    '<td style="font-family:monospace;font-weight:700">' + esc(b.receiptNumber) + '</td>' +
+                    '<td class="text-right tabular" style="font-weight:700">' + formatMoney(b.amount) + '</td>' +
+                    '<td style="font-weight:700;text-transform:uppercase">' + esc(b.recordedByName) + '</td>' +
+                    '<td class="text-center"><div class="flex-row" style="justify-content:center">' +
+                      '<span class="tag ' + sTag + '">' + esc(b.status) + '</span>' +
+                      (b.status === "agendado" ? '<button class="btn btn-outline btn-sm" data-action="holter-status" data-id="' + esc(b.id) + '" data-status="entregado">Entregar</button>' : '') +
+                      ((b.status === "agendado" || b.status === "entregado") ? '<button class="btn btn-ok btn-sm" data-action="holter-status" data-id="' + esc(b.id) + '" data-status="devuelto">Devuelto</button><button class="btn btn-danger-soft btn-sm" data-action="holter-status" data-id="' + esc(b.id) + '" data-status="cancelado">✕</button>' : '') +
+                    '</div></td>' +
+                  '</tr>';
+                }).join("") +
+              '</tbody></table></div>' +
+            '</div>';
+          }).join("");
+    } else {
+      const devs = state.monitoringDevices.filter((d) => ui.holterType === "all" || d.deviceType === ui.holterType);
+      body = '<div class="grid-4 mt-4">' + devs.map((d) => {
+        const dBooks = state.deviceBookings.filter((b) => b.deviceId === d.id && b.status !== "cancelado");
+        const activeLoan = dBooks.find((b) => b.status === "entregado");
+        const upcoming = dBooks.filter((b) => b.status === "agendado" && b.scheduledDate >= today);
+        return '<div class="card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">' +
+          '<div>' +
+            '<div class="flex-between"><span class="tag ' + (d.deviceType === "holter" ? "tag-navy" : "tag-cyan") + '">' + esc(d.code) + '</span><strong style="color:var(--brand-burgundy)">' + formatMoney(d.defaultPrice) + '/día</strong></div>' +
+            '<h3 style="font-size:15px;margin-top:8px">' + esc(d.name) + '</h3>' +
+            (activeLoan
+              ? '<div class="form-section mt-3" style="background:var(--brand-gold-soft);border-color:var(--brand-gold-border);padding:10px">' +
+                  '<div style="font-size:10px;font-weight:700;color:var(--brand-gold-dark)">PRESTADO ACTUALMENTE</div>' +
+                  '<div style="font-weight:700;margin-top:2px">' + esc(activeLoan.patientName) + '</div>' +
+                  '<div class="muted">Devolver: ' + esc(activeLoan.returnDate) + '</div>' +
+                  '<button class="btn btn-ok btn-sm mt-2" data-action="holter-status" data-id="' + esc(activeLoan.id) + '" data-status="devuelto">Marcar devuelto</button>' +
+                '</div>'
+              : '<div class="tag tag-ok mt-3" style="display:block;text-align:center;padding:8px">Disponible en estación</div>') +
+            '<div class="mt-3"><div class="muted" style="font-size:10px;font-weight:700;text-transform:uppercase">Próximas citas (' + upcoming.length + ')</div>' +
+              (upcoming.length === 0 ? '<div class="muted mt-2">Sin agenda pendiente.</div>' : upcoming.slice(0, 3).map((u) =>
+                '<div class="flex-between mt-2" style="background:var(--brand-neutral);padding:6px 9px;border-radius:8px;font-size:11px">' +
+                  '<div><strong>' + esc(u.patientName) + '</strong><div class="muted">' + esc(u.scheduledDate) + ' ' + esc(u.scheduledTime) + '</div></div>' +
+                  '<button class="btn btn-navy btn-sm" data-action="holter-status" data-id="' + esc(u.id) + '" data-status="entregado">Entregar</button>' +
+                '</div>'
+              ).join("")) +
+            '</div>' +
+          '</div>' +
+          '<button class="btn btn-burgundy btn-sm" data-action="open-holter-booking" data-device="' + esc(d.id) + '">+ Agendar ' + esc(d.code) + '</button>' +
+        '</div>';
+      }).join("") + '</div>';
+    }
+
+    return '<div class="card card-pad">' +
+      '<div class="flex-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--brand-navy)">Préstamo de Dispositivos · 1 Día (24h) · Bloqueo de Solapes</div>' +
+          '<h2 style="font-size:20px;margin-top:2px">Agenda de Holters y MAPAs</h2>' +
+        '</div>' +
+        '<div class="flex-row">' +
+          '<div class="summary-box"><div class="lbl">Facturado (' + valid.length + ')</div><div class="val tabular">' + formatMoney(totalUsd) + '</div></div>' +
+          '<button class="btn btn-burgundy" data-action="open-holter-booking">+ Agendar Holter / MAPA</button>' +
+          '<button class="btn btn-navy" data-action="export-holter-xls">Excel Contable</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex-between mt-4" style="padding-top:14px;border-top:1px solid #F1F5F9">' +
+        '<div class="chip-row">' +
+          '<button class="chip ' + (ui.holterView === "lista" ? "active" : "") + '" data-action="set-holter-view" data-val="lista">Vista Lista por Fecha</button>' +
+          '<button class="chip ' + (ui.holterView === "equipos" ? "active" : "") + '" data-action="set-holter-view" data-val="equipos">Vista Equipos</button>' +
+          '<button class="chip ' + (ui.holterScope === "all" ? "active-cyan" : "") + '" data-action="set-holter-scope" data-val="all">Todas</button>' +
+          '<button class="chip ' + (ui.holterScope === "today" ? "active-cyan" : "") + '" data-action="set-holter-scope" data-val="today">Hoy</button>' +
+          '<button class="chip ' + (ui.holterScope === "next7" ? "active-cyan" : "") + '" data-action="set-holter-scope" data-val="next7">Próx. 7 días</button>' +
+        '</div>' +
+        '<div class="flex-row">' +
+          '<input type="text" class="form-input" style="width:200px" placeholder="Buscar paciente o equipo..." value="' + esc(ui.holterQuery) + '" data-bind="holterQuery">' +
+          '<button class="chip ' + (ui.holterType === "all" ? "active" : "") + '" data-action="set-holter-type" data-val="all">Todos</button>' +
+          '<button class="chip ' + (ui.holterType === "holter" ? "active" : "") + '" data-action="set-holter-type" data-val="holter">Holter</button>' +
+          '<button class="chip ' + (ui.holterType === "mapa" ? "active" : "") + '" data-action="set-holter-type" data-val="mapa">MAPA</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' + body;
+  }
+
+  // ==================== PANTALLA 5: VACUNAS ====================
+  function computeVaccineReminders() {
+    const today = toYmd(new Date());
+    const valid = state.vaccineAssignments.filter((a) => a.status !== "cancelada");
+    const keys = {};
+    valid.forEach((a) => { keys[a.patientName.trim().toUpperCase() + "|" + a.vaccineName.trim().toUpperCase() + "|" + a.doseNumber] = true; });
+    const list = [];
+    valid.forEach((a) => {
+      if (a.status === "agendada") {
+        list.push({
+          id: "sch-" + a.id, sourceId: a.id, kind: "scheduled",
+          vaccineId: a.vaccineId, vaccineName: a.vaccineName,
+          patientName: a.patientName, documentId: a.documentId, phone: a.phone,
+          doseNumber: a.doseNumber, totalDoses: a.totalDoses,
+          dueDate: a.scheduledDate, dueTime: a.scheduledTime,
+          receiptNumber: a.receiptNumber, amount: a.amount,
+          daysUntilDue: diffDaysYmd(today, a.scheduledDate)
+        });
+      }
+      if (a.nextDoseDate && a.doseNumber < a.totalDoses) {
+        const nextN = a.doseNumber + 1;
+        const k = a.patientName.trim().toUpperCase() + "|" + a.vaccineName.trim().toUpperCase() + "|" + nextN;
+        if (!keys[k]) {
+          list.push({
+            id: "nxt-" + a.id, sourceId: a.id, kind: "pending_next",
+            vaccineId: a.vaccineId, vaccineName: a.vaccineName,
+            patientName: a.patientName, documentId: a.documentId, phone: a.phone,
+            doseNumber: nextN, totalDoses: a.totalDoses,
+            dueDate: a.nextDoseDate, dueTime: a.scheduledTime || "09:00",
+            daysUntilDue: diffDaysYmd(today, a.nextDoseDate)
+          });
+        }
+      }
+    });
+    return list.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }
+
+  function renderVaccinesScreen() {
+    const today = toYmd(new Date());
+    const reminders = computeVaccineReminders();
+    const q = normSearch(ui.vacQuery.trim());
+    const filtered = state.vaccineAssignments.filter((a) => {
+      if (ui.vacFilter !== "all" && a.vaccineName !== ui.vacFilter) return false;
+      if (q && !normSearch(a.patientName + " " + a.vaccineName + " " + a.receiptNumber).includes(q)) return false;
+      return true;
+    });
+    const filtRem = reminders.filter((r) => {
+      if (ui.vacFilter !== "all" && r.vaccineName !== ui.vacFilter) return false;
+      if (q && !normSearch(r.patientName + " " + r.vaccineName).includes(q)) return false;
+      return true;
+    });
+
+    const valid = filtered.filter((a) => a.status !== "cancelada");
+    const totalUsd = valid.reduce((s, a) => s + a.amount, 0);
+
+    const dueTag = (d) => d < 0
+      ? '<span class="tag tag-burgundy">Atrasada ' + Math.abs(d) + 'd</span>'
+      : d === 0 ? '<span class="tag tag-gold">Le toca HOY</span>'
+      : '<span class="tag tag-cyan">En ' + d + ' días</span>';
+
+    let body = "";
+    if (ui.vacView === "proximos") {
+      body = '<div class="card mt-4" style="overflow:hidden">' +
+        '<div style="padding:12px 18px;background:var(--brand-gold-soft);border-bottom:1px solid var(--brand-gold-border)"><strong>Pacientes Próximos a Vacunarse (' + filtRem.length + ')</strong> <span class="muted">— Incluye citas agendadas y próximas dosis calculadas por intervalo</span></div>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha Programada</th><th>Paciente</th><th>Vacuna y Dosis</th><th>Situación</th><th>Comprobante</th><th class="text-center">Acción</th></tr></thead><tbody>' +
+          (filtRem.length === 0 ? '<tr><td colspan="6" class="text-center muted">No hay pacientes próximos con este filtro.</td></tr>' : filtRem.map((r) =>
+            '<tr>' +
+              '<td><strong>' + esc(formatYmdFriendly(r.dueDate)) + '</strong><div class="muted">' + esc(r.dueDate) + ' · ' + esc(r.dueTime) + '</div></td>' +
+              '<td><strong>' + esc(r.patientName) + '</strong><div class="muted">' + esc(r.documentId || "Sin CI") + (r.phone ? " · " + esc(r.phone) : "") + '</div></td>' +
+              '<td><span class="tag tag-navy">' + esc(r.vaccineName) + '</span> <span class="tag tag-gold">Dosis ' + r.doseNumber + '/' + r.totalDoses + '</span></td>' +
+              '<td>' + dueTag(r.daysUntilDue) + '</td>' +
+              '<td>' + (r.kind === "scheduled" ? '<strong>#' + esc(r.receiptNumber) + '</strong> (' + formatMoney(r.amount) + ')' : '<span class="tag tag-gold">Pendiente factura</span>') + '</td>' +
+              '<td class="text-center">' +
+                (r.kind === "scheduled"
+                  ? '<button class="btn btn-ok btn-sm" data-action="vac-status" data-id="' + esc(r.sourceId) + '" data-status="aplicada">Marcar Aplicada</button>'
+                  : '<button class="btn btn-burgundy btn-sm" data-action="open-vac-prefill" data-rem="' + esc(r.id) + '">+ Registrar Dosis ' + r.doseNumber + '</button>') +
+              '</td>' +
+            '</tr>'
+          ).join("")) +
+        '</tbody></table></div></div>';
+    } else {
+      // Registro por fecha incluyendo filas de próximos a vacunarse
+      const buckets = {};
+      const ensure = (d) => { if (!buckets[d]) buckets[d] = { rec: [], next: [] }; return buckets[d]; };
+      filtered.forEach((a) => ensure(a.scheduledDate).rec.push(a));
+      filtRem.forEach((r) => { if (r.kind === "pending_next") ensure(r.dueDate).next.push(r); });
+      const entries = Object.entries(buckets).sort(([a], [b]) => a.localeCompare(b));
+
+      body = entries.length === 0
+        ? '<div class="card card-pad mt-4 text-center muted">No hay registros de vacunas.</div>'
+        : entries.map(([dateStr, bk]) =>
+            '<div class="card mt-4" style="overflow:hidden">' +
+              '<div class="flex-between" style="padding:11px 18px;background:var(--brand-neutral);border-bottom:1px solid rgba(201,162,54,0.4)">' +
+                '<div class="flex-row"><strong>' + esc(formatYmdFriendly(dateStr)) + '</strong>' + (dateStr === today ? '<span class="tag tag-ok">HOY</span>' : '') + (bk.next.length ? '<span class="tag tag-gold">' + bk.next.length + ' próximo(s)</span>' : '') + '</div>' +
+                '<span class="tag tag-gold tabular">Facturado día: ' + formatMoney(bk.rec.filter((x) => x.status !== "cancelada").reduce((s, x) => s + x.amount, 0)) + '</span>' +
+              '</div>' +
+              '<div class="table-wrap"><table class="data-table"><thead><tr><th>Atención</th><th>Paciente</th><th>Vacuna / Dosis</th><th>Próx. Dosis</th><th>N° Comp.</th><th class="text-right">Valor</th><th>Usuario</th><th class="text-center">Estado / Acción</th></tr></thead><tbody>' +
+                bk.rec.map((a) =>
+                  '<tr style="' + (a.status === "cancelada" ? "opacity:0.5" : "") + '">' +
+                    '<td><strong>' + esc(a.scheduledDate) + '</strong><div class="muted">' + esc(a.scheduledTime) + '</div></td>' +
+                    '<td><strong>' + esc(a.patientName) + '</strong><div class="muted">' + esc(a.documentId || "") + '</div></td>' +
+                    '<td><span class="tag tag-navy">' + esc(a.vaccineName) + '</span> <span class="tag tag-gold">Dosis ' + a.doseNumber + '/' + a.totalDoses + '</span></td>' +
+                    '<td>' + esc(a.nextDoseDate || "Esquema completo") + '</td>' +
+                    '<td style="font-family:monospace;font-weight:700">' + esc(a.receiptNumber) + '</td>' +
+                    '<td class="text-right tabular" style="font-weight:700">' + formatMoney(a.amount) + '</td>' +
+                    '<td style="font-weight:700">' + esc(a.recordedByName) + '</td>' +
+                    '<td class="text-center"><div class="flex-row" style="justify-content:center">' +
+                      '<span class="tag ' + (a.status === "aplicada" ? "tag-ok" : a.status === "cancelada" ? "tag-burgundy" : "tag-cyan") + '">' + esc(a.status) + '</span>' +
+                      (a.status === "agendada" ? '<button class="btn btn-ok btn-sm" data-action="vac-status" data-id="' + esc(a.id) + '" data-status="aplicada">Aplicada</button>' : '') +
+                    '</div></td>' +
+                  '</tr>'
+                ).join("") +
+                bk.next.map((r) =>
+                  '<tr style="background:#FCF8EB">' +
+                    '<td><strong style="color:var(--brand-gold-dark)">' + esc(r.dueDate) + '</strong><div style="font-size:10px;font-weight:700;color:var(--brand-gold-dark)">PRÓXIMA DOSIS</div></td>' +
+                    '<td><strong>' + esc(r.patientName) + '</strong><div class="muted">' + esc(r.phone || "") + '</div></td>' +
+                    '<td><span class="tag tag-navy">' + esc(r.vaccineName) + '</span> <span class="tag tag-gold">Dosis ' + r.doseNumber + '/' + r.totalDoses + '</span></td>' +
+                    '<td>' + dueTag(r.daysUntilDue) + '</td>' +
+                    '<td><span class="tag tag-gold">Pendiente</span></td>' +
+                    '<td class="text-right muted">—</td><td class="muted">—</td>' +
+                    '<td class="text-center"><button class="btn btn-burgundy btn-sm" data-action="open-vac-prefill" data-rem="' + esc(r.id) + '">+ Registrar Dosis ' + r.doseNumber + '</button></td>' +
+                  '</tr>'
+                ).join("") +
+              '</tbody></table></div>' +
+            '</div>'
+          ).join("");
+    }
+
+    return '<div class="card card-pad">' +
+      '<div class="flex-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--brand-burgundy)">Inmunización · Tiempos entre Dosis &amp; Próximos Pacientes</div>' +
+          '<h2 style="font-size:20px;margin-top:2px">Asignación de Vacunas, Esquema de Dosis y Facturación</h2>' +
+        '</div>' +
+        '<div class="flex-row">' +
+          '<div class="summary-box"><div class="lbl">Facturado (' + valid.length + ') · ' + reminders.length + ' próximos</div><div class="val tabular">' + formatMoney(totalUsd) + '</div></div>' +
+          '<button class="btn btn-burgundy" data-action="open-vac-modal">+ Asignar Vacuna</button>' +
+          '<button class="btn btn-navy" data-action="export-vac-xls">Excel Contable</button>' +
+          '<button class="btn btn-outline" data-action="open-vac-config">Vacunas y Tiempos</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex-between mt-4" style="padding-top:14px;border-top:1px solid #F1F5F9">' +
+        '<div class="chip-row">' +
+          '<button class="chip ' + (ui.vacView === "fecha" ? "active" : "") + '" data-action="set-vac-view" data-val="fecha">Registro por Fecha</button>' +
+          '<button class="chip ' + (ui.vacView === "proximos" ? "active-gold" : "") + '" data-action="set-vac-view" data-val="proximos">Próximos a Vacunarse (' + reminders.length + ')</button>' +
+        '</div>' +
+        '<div class="flex-row">' +
+          '<select class="form-select" style="width:auto;padding:6px 10px;font-size:12px" data-bind="vacFilter">' +
+            '<option value="all">Todas las vacunas</option>' +
+            state.vaccineCatalog.map((v) => '<option value="' + esc(v.name) + '" ' + (ui.vacFilter === v.name ? "selected" : "") + '>' + esc(v.name) + '</option>').join("") +
+          '</select>' +
+          '<input type="text" class="form-input" style="width:200px" placeholder="Buscar paciente o vacuna..." value="' + esc(ui.vacQuery) + '" data-bind="vacQuery">' +
+        '</div>' +
+      '</div>' +
+    '</div>' + body;
+  }
+
+  // ==================== MODALES ====================
+  function renderModal() {
+    const root = document.getElementById("modal-root");
+    if (!ui.modal) { root.innerHTML = ""; return; }
+    const m = ui.modal;
+    if (m.type === "voucher") root.innerHTML = renderVoucherModal(m);
+    else if (m.type === "admission") root.innerHTML = renderAdmissionModal(m);
+    else if (m.type === "sheet") root.innerHTML = renderSheetDrawer(m);
+    else if (m.type === "discharge") root.innerHTML = renderDischargeModal(m);
+    else if (m.type === "floor") root.innerHTML = renderFloorConfigModal();
+    else if (m.type === "holter") root.innerHTML = renderHolterModal(m);
+    else if (m.type === "vaccine") root.innerHTML = renderVaccineModal(m);
+    else if (m.type === "vac-config") root.innerHTML = renderVacConfigModal();
+    else if (m.type === "admin") root.innerHTML = renderAdminModal(m);
+  }
+
+  function operatorOptionsHtml(selected) {
+    return '<option value="">— Selecciona usuario operador —</option>' +
+      state.operators.map((op) => '<option value="' + esc(op.username) + '" ' + (op.username === selected ? "selected" : "") + '>' + esc(op.username) + '</option>').join("");
+  }
+
+  // ---- MODAL COMPROBANTE (CON IMAGENOLOGÍA MULTI-CONCEPTO) ----
+  function renderVoucherModal(m) {
+    const activeAdms = state.admissions.filter((a) => a.status === "active");
+    const bedMap = {};
+    state.beds.forEach((b) => { bedMap[b.id] = b; });
+
+    const imgTotal = m.imagingItems.reduce((s, it) => s + (Number(it.unitPrice) || 0) * Math.max(1, it.quantity), 0);
+    const modalities = ["ALL", "ECOGRAFIA", "RAYOS X", "TAC", "IRM / RMN", "DENSITOMETRIA", "CONTRASTE / OTROS"];
+    const qImg = normSearch(m.imgSearch || "");
+    const filtTariff = state.imagingTypes.filter((t) => {
+      if (m.imgMod !== "ALL" && t.modality !== m.imgMod) return false;
+      if (qImg && !normSearch(t.modality + " " + t.subcategory + " " + t.name).includes(qImg)) return false;
+      return true;
+    });
+
+    return '<div class="overlay" data-overlay-close="1"><div class="modal ' + (m.kind === "imaging" ? "wide" : "") + '">' +
+      '<div class="modal-head navy"><div><h3 style="font-size:16px">Ingreso de Comprobante</h3><div style="font-size:11px;opacity:0.85">Estadía, Procedimientos/Ítems, Visita Médica o Imagenología multi-concepto</div></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<form class="modal-body" data-form="voucher">' +
+        '<div><label class="form-label">Paciente / Cama</label><select class="form-select" data-mbind="admissionId" required>' +
+          activeAdms.map((a) => '<option value="' + esc(a.id) + '" ' + (a.id === m.admissionId ? "selected" : "") + '>[' + esc(bedMap[a.bedId] ? bedMap[a.bedId].code : "Sin cama") + '] ' + esc(a.patientName) + '</option>').join("") +
+        '</select></div>' +
+        '<div><label class="form-label">Tipo de Comprobante</label><div class="chip-row">' +
+          [
+            { id: "stay", label: "Estadía" },
+            { id: "consumption", label: "Proced./Ítem" },
+            { id: "visit", label: "Visita Médica" },
+            { id: "imaging", label: "Imagenología (Multi)" },
+            { id: "mixed", label: "Mixto" }
+          ].map((k) => '<button type="button" class="chip ' + (m.kind === k.id ? "active" : "") + '" data-action="vm-kind" data-val="' + k.id + '">' + k.label + '</button>').join("") +
+        '</div></div>' +
+
+        (m.kind === "stay" || m.kind === "mixed"
+          ? '<div class="form-section"><label class="form-label">Tiempo de estadía a sumar</label><div class="chip-row">' +
+              ["12", "24", "48"].map((h) => '<button type="button" class="chip ' + (String(m.hours) === h ? "active-cyan" : "") + '" data-action="vm-hours" data-val="' + h + '">' + (h === "12" ? "Media (12h)" : h === "24" ? "1 día (24h)" : "2 días (48h)") + '</button>').join("") +
+              '<input type="number" min="1" max="720" class="form-input" style="width:95px" value="' + esc(m.hours) + '" data-mbind="hours" title="Horas manuales">' +
+            '</div></div>'
+          : '') +
+
+        (m.kind === "visit"
+          ? '<div class="form-section"><label class="form-label">Médico de la Visita</label><select class="form-select" data-mbind="doctorName">' +
+              state.doctors.map((d) => '<option value="' + esc(d.fullName) + '" ' + (d.fullName === m.doctorName ? "selected" : "") + '>' + esc(d.fullName) + ' — ' + esc(d.specialty) + ' (' + formatMoney(d.defaultVisitFee) + ')</option>').join("") +
+            '</select></div>'
+          : '') +
+
+        (m.kind === "imaging"
+          ? '<div class="form-section" style="background:var(--brand-cyan-soft);border-color:var(--brand-cyan-border)">' +
+              '<div class="flex-between"><strong>Tarifario Demo de Imagenología — Varios conceptos en un solo comprobante</strong><button type="button" class="btn btn-navy btn-sm" data-action="vm-add-custom-img">+ Concepto manual</button></div>' +
+              '<div class="chip-row mt-2">' +
+                modalities.map((mod) => '<button type="button" class="chip ' + (m.imgMod === mod ? "active" : "") + '" data-action="vm-img-mod" data-val="' + esc(mod) + '">' + (mod === "ALL" ? "Todas" : esc(mod)) + '</button>').join("") +
+              '</div>' +
+              '<input type="text" class="form-input mt-2" placeholder="Buscar estudio (TAC, IRM, RX, ECO, Densitometría, Contraste)..." value="' + esc(m.imgSearch || "") + '" data-mbind="imgSearch">' +
+              '<div class="tariff-list mt-2">' +
+                filtTariff.map((t) =>
+                  '<div class="tariff-row">' +
+                    '<div><span class="tag tag-navy">' + esc(t.modality) + '</span> <strong>' + esc(t.name) + '</strong></div>' +
+                    '<div class="flex-row"><strong class="tabular">' + formatMoney(t.defaultPrice) + '</strong><button type="button" class="btn btn-cyan btn-sm" data-action="vm-add-tariff" data-id="' + esc(t.id) + '">+ Agregar</button></div>' +
+                  '</div>'
+                ).join("") +
+              '</div>' +
+              '<div class="card card-pad mt-3" style="padding:12px">' +
+                '<div class="flex-between"><strong>Conceptos en este comprobante (' + m.imagingItems.length + ')</strong><span class="tag tag-gold tabular" style="font-size:12px">Total: ' + formatMoney(imgTotal) + '</span></div>' +
+                (m.imagingItems.length === 0
+                  ? '<div class="muted text-center mt-2">Selecciona uno o varios estudios arriba (ej. TAC + IRM + RX) y ajusta el valor si es necesario.</div>'
+                  : m.imagingItems.map((it) => {
+                      const sub = (Number(it.unitPrice) || 0) * Math.max(1, it.quantity);
+                      const adj = it.originalPrice != null && Math.abs((Number(it.unitPrice) || 0) - it.originalPrice) >= 0.005;
+                      return '<div class="flex-between mt-2" style="background:var(--brand-neutral);padding:8px 10px;border-radius:10px">' +
+                        '<div style="flex:1;min-width:180px">' +
+                          (it.isCustom
+                            ? '<input type="text" class="form-input" value="' + esc(it.name) + '" placeholder="Nombre del estudio..." data-img-name="' + esc(it.id) + '">'
+                            : '<div><span class="tag tag-navy">' + esc(it.modality) + '</span> <strong>' + esc(it.name) + '</strong></div>' +
+                              (adj ? '<div class="mt-2"><span class="tag tag-gold">Ajustado (tarifa: ' + formatMoney(it.originalPrice) + ')</span></div>' : '')) +
+                        '</div>' +
+                        '<div class="flex-row">' +
+                          '<button type="button" class="btn btn-soft-gray btn-sm" data-action="vm-qty" data-id="' + esc(it.id) + '" data-delta="-1">−</button>' +
+                          '<strong class="tabular">' + it.quantity + '</strong>' +
+                          '<button type="button" class="btn btn-soft-gray btn-sm" data-action="vm-qty" data-id="' + esc(it.id) + '" data-delta="1">+</button>' +
+                          '<input type="number" step="0.01" min="0" class="form-input tabular" style="width:90px;text-align:right;font-weight:700" value="' + esc(it.unitPrice) + '" data-img-price="' + esc(it.id) + '">' +
+                          '<strong class="tabular" style="min-width:64px;text-align:right;color:var(--brand-burgundy)">' + formatMoney(sub) + '</strong>' +
+                          '<button type="button" class="btn btn-danger-soft btn-sm" data-action="vm-rm-img" data-id="' + esc(it.id) + '">✕</button>' +
+                        '</div>' +
+                      '</div>';
+                    }).join("")) +
+              '</div>' +
+              '<div class="grid-2 mt-3">' +
+                '<div><label class="form-label"># Factura / Comprobante *</label><input type="text" class="form-input" required value="' + esc(m.receiptNumber) + '" data-mbind="receiptNumber"></div>' +
+                '<div><label class="form-label">Observación adicional (opcional)</label><input type="text" class="form-input" value="' + esc(m.imagingNotes || "") + '" data-mbind="imagingNotes" placeholder="Ej. Ajuste por convenio"></div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="grid-2">' +
+              '<div><label class="form-label"># Comprobante *</label><input type="text" class="form-input" required value="' + esc(m.receiptNumber) + '" data-mbind="receiptNumber"></div>' +
+              '<div><label class="form-label">Valor ($ USD) *</label><input type="number" step="0.01" min="0" class="form-input tabular" required value="' + esc(m.amount) + '" data-mbind="amount"></div>' +
+            '</div>' +
+            '<div><label class="form-label">Descripción *</label><input type="text" class="form-input" required value="' + esc(m.description) + '" data-mbind="description"></div>') +
+
+        '<div class="form-section"><label class="form-label">Registrado por (Usuario) *</label><select class="form-select" required data-mbind="recordedByName">' + operatorOptionsHtml(m.recordedByName) + '</select></div>' +
+        '<button type="submit" class="btn btn-burgundy btn-lg" ' + (m.kind === "imaging" && m.imagingItems.length === 0 ? "disabled" : "") + '>' +
+          (m.kind === "imaging" ? 'Guardar Factura de Imagenología (' + m.imagingItems.length + ' concepto(s) · ' + formatMoney(imgTotal) + ')' : 'Guardar Comprobante') +
+        '</button>' +
+      '</form>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL NUEVO PACIENTE (ADMISIÓN) ----
+  function renderAdmissionModal(m) {
+    const byBed = activeAdmByBed();
+    const freeBeds = state.beds.filter((b) => !byBed[b.id]);
+    const roomMap = {};
+    state.rooms.forEach((r) => { roomMap[r.id] = r; });
+
+    return '<div class="overlay" data-overlay-close="1"><div class="modal wide">' +
+      '<div class="modal-head burgundy"><div><h3 style="font-size:16px">NUEVO PACIENTE — INGRESO HOSPITALARIO</h3><div style="font-size:11px;opacity:0.85">1. Datos del paciente · 2. Asignación de habitación · 3. Médicos ($30/$50)</div></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<form class="modal-body" data-form="admission">' +
+        '<div class="form-section">' +
+          '<h4 style="font-size:12px;color:var(--brand-navy);text-transform:uppercase;margin-bottom:10px">1. Datos del Paciente</h4>' +
+          '<div class="grid-2">' +
+            '<div><label class="form-label">Nombre completo del paciente *</label><input type="text" class="form-input" required value="' + esc(m.patientName) + '" data-mbind="patientName" placeholder="Ej. María Fernanda López"></div>' +
+            '<div><label class="form-label">Cliente (A nombre de quien factura)</label><input type="text" class="form-input" value="' + esc(m.billingClientName) + '" data-mbind="billingClientName" placeholder="Vacío = mismo paciente"></div>' +
+            '<div><label class="form-label">Familiar responsable</label><input type="text" class="form-input" value="' + esc(m.emergencyContactName) + '" data-mbind="emergencyContactName" placeholder="Nombre y parentesco"></div>' +
+            '<div><label class="form-label">Teléfono familiar</label><input type="text" class="form-input" value="' + esc(m.emergencyContactPhone) + '" data-mbind="emergencyContactPhone" placeholder="099..."></div>' +
+            '<div><label class="form-label">Cédula</label><input type="text" class="form-input" value="' + esc(m.documentId) + '" data-mbind="documentId" placeholder="09..."></div>' +
+            '<div><label class="form-label"># Historia Clínica</label><input type="text" class="form-input" value="' + esc(m.medicalRecordNumber) + '" data-mbind="medicalRecordNumber" placeholder="HC-2026-0110"></div>' +
+          '</div>' +
+          '<div class="mt-3"><label class="form-label">Diagnóstico de ingreso *</label><input type="text" class="form-input" required value="' + esc(m.diagnosis) + '" data-mbind="diagnosis" placeholder="Ej. Observación postquirúrgica / Hidratación IV"></div>' +
+        '</div>' +
+
+        '<div class="form-section">' +
+          '<h4 style="font-size:12px;color:var(--brand-navy);text-transform:uppercase;margin-bottom:10px">2. Asignación de Habitación, Hora Manual y Estancia</h4>' +
+          '<div class="grid-3">' +
+            '<div><label class="form-label">Cama disponible *</label><select class="form-select" required data-mbind="bedId">' +
+              (freeBeds.length === 0 ? '<option value="">Sin camas libres</option>' : freeBeds.map((b) => {
+                const rm = roomMap[b.roomId];
+                return '<option value="' + esc(b.id) + '" ' + (b.id === m.bedId ? "selected" : "") + '>' + esc(rm ? rm.name : "") + ' [' + esc(b.code) + '] — ' + formatMoney(rm ? rm.rate24h : 35) + '/24h</option>';
+              }).join("")) +
+            '</select></div>' +
+            '<div><label class="form-label">Fecha y Hora de Ingreso *</label><input type="datetime-local" class="form-input" required value="' + esc(m.admittedAtInput) + '" data-mbind="admittedAtInput"></div>' +
+            '<div><label class="form-label">Estancia Inicial (horas)</label><select class="form-select" data-mbind="initialHours">' +
+              '<option value="0" ' + (String(m.initialHours) === "0" ? "selected" : "") + '>Pendiente (0h)</option>' +
+              '<option value="12" ' + (String(m.initialHours) === "12" ? "selected" : "") + '>Media estancia (12h)</option>' +
+              '<option value="24" ' + (String(m.initialHours) === "24" ? "selected" : "") + '>1 día (24h)</option>' +
+              '<option value="48" ' + (String(m.initialHours) === "48" ? "selected" : "") + '>2 días (48h)</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div class="grid-2 mt-3">' +
+            '<div><label class="form-label"># Comprobante Estancia</label><input type="text" class="form-input" value="' + esc(m.initialReceiptNumber) + '" data-mbind="initialReceiptNumber"></div>' +
+            '<div><label class="form-label">Valor Estancia ($ USD)</label><input type="number" step="0.01" class="form-input tabular" value="' + esc(m.initialAmount) + '" data-mbind="initialAmount"></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="form-section">' +
+          '<h4 style="font-size:12px;color:var(--brand-navy);text-transform:uppercase;margin-bottom:10px">3. Ingreso de Médicos (opcional con check)</h4>' +
+          '<div class="grid-2">' +
+            '<div class="card card-pad" style="padding:12px">' +
+              '<label class="flex-row" style="font-weight:700;font-size:12px"><input type="checkbox" ' + (m.billAdmitting ? "checked" : "") + ' data-mcheck="billAdmitting"> Facturar Médico de Ingreso ($30)</label>' +
+              (m.billAdmitting ? '<div class="mt-2"><input type="text" class="form-input" placeholder="Nombre médico de ingreso" value="' + esc(m.admittingDoctor) + '" data-mbind="admittingDoctor"><input type="number" step="0.01" class="form-input mt-2" value="' + esc(m.admittingFee) + '" data-mbind="admittingFee"></div>' : '') +
+            '</div>' +
+            '<div class="card card-pad" style="padding:12px">' +
+              '<label class="flex-row" style="font-weight:700;font-size:12px"><input type="checkbox" ' + (m.billAttending ? "checked" : "") + ' data-mcheck="billAttending"> Facturar Médico Tratante ($50)</label>' +
+              (m.billAttending ? '<div class="mt-2"><input type="text" class="form-input" placeholder="Nombre médico tratante" value="' + esc(m.attendingDoctor) + '" data-mbind="attendingDoctor"><input type="number" step="0.01" class="form-input mt-2" value="' + esc(m.attendingFee) + '" data-mbind="attendingFee"></div>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="form-section"><label class="form-label">4. Usuario que registra *</label><select class="form-select" required data-mbind="recordedByName">' + operatorOptionsHtml(m.recordedByName) + '</select></div>' +
+        '<button type="submit" class="btn btn-burgundy btn-lg" ' + (freeBeds.length === 0 ? "disabled" : "") + '>Confirmar Ingreso Hospitalario</button>' +
+      '</form>' +
+    '</div></div>';
+  }
+
+  // ---- DRAWER FICHA MÉDICA ----
+  function renderSheetDrawer(m) {
+    const adm = state.admissions.find((a) => a.id === m.admissionId);
+    if (!adm) return "";
+    const bed = state.beds.find((b) => b.id === adm.bedId);
+    const room = bed ? state.rooms.find((r) => r.id === bed.roomId) : null;
+    const rem = getRemainingTime(adm.paidUntil, nowMs);
+    const elap = getElapsedStay(adm.admittedAt, adm.dischargedAt ? new Date(adm.dischargedAt).getTime() : nowMs);
+    const vs = state.vouchers.filter((v) => v.admissionId === adm.id);
+    const total = vs.filter((v) => !v.voided).reduce((s, v) => s + v.amount, 0);
+
+    return '<div class="overlay drawer" data-overlay-close="1"><div class="modal drawer-panel">' +
+      '<div class="modal-head navy"><div>' +
+        '<div class="flex-row"><span class="tag tag-gold">' + esc(bed ? bed.code : "Alta") + ' · ' + esc(room ? room.name : "Egresado") + '</span><span class="tag" style="background:rgba(255,255,255,0.16);color:#fff">Sangre ' + esc(adm.bloodType) + '</span></div>' +
+        '<h3 style="font-size:18px;margin-top:6px">' + esc(adm.patientName) + '</h3>' +
+        '<div style="font-size:11px;opacity:0.8">Cédula: ' + esc(adm.documentId || "—") + ' · H.C.: ' + esc(adm.medicalRecordNumber || "—") + '</div>' +
+      '</div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<div class="modal-body" style="background:var(--brand-neutral)">' +
+        '<div class="card card-pad flex-between">' +
+          '<div class="flex-row">' +
+            '<span class="timer-pill tabular ' + (rem.urgency === "overdue" ? "timer-over" : rem.urgency === "warning" ? "timer-warn" : "timer-ok") + '" style="font-size:15px;padding:10px 14px">' + esc(rem.formatted) + '</span>' +
+            '<div><div style="font-weight:700">Estancia: <span style="color:#065F46">' + esc(elap.formattedLong) + '</span></div><div class="muted">Cuenta acumulada: <strong style="color:var(--brand-navy)">' + formatMoney(total) + '</strong></div></div>' +
+          '</div>' +
+          (adm.status === "active"
+            ? '<div class="flex-row">' +
+                '<button class="btn btn-ok btn-sm" data-action="open-voucher" data-id="' + esc(adm.id) + '" data-kind="stay" data-hours="12">+12h</button>' +
+                '<button class="btn btn-ok btn-sm" data-action="open-voucher" data-id="' + esc(adm.id) + '" data-kind="stay" data-hours="24">+24h</button>' +
+                '<button class="btn btn-cyan btn-sm" data-action="open-voucher" data-id="' + esc(adm.id) + '" data-kind="imaging">+Imagen.</button>' +
+              '</div>'
+            : '') +
+        '</div>' +
+        '<div class="card card-pad">' +
+          '<div class="grid-2">' +
+            '<div><div class="muted">Cliente (Facturación)</div><strong>' + esc(adm.billingClientName || adm.patientName) + '</strong></div>' +
+            '<div><div class="muted">Diagnóstico</div><strong>' + esc(adm.diagnosis) + '</strong></div>' +
+            '<div><div class="muted">Médico de Ingreso</div><strong>' + esc(adm.admittingDoctor || "—") + '</strong></div>' +
+            '<div><div class="muted">Médico Tratante</div><strong>' + esc(adm.attendingDoctor || "—") + '</strong></div>' +
+            '<div><div class="muted">Familiar Responsable</div><strong>' + esc(adm.emergencyContactName || "—") + '</strong></div>' +
+            '<div><div class="muted">Teléfono</div><strong>' + esc(adm.emergencyContactPhone || "—") + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card" style="overflow:hidden">' +
+          '<div class="flex-between" style="padding:10px 14px;background:#fff;border-bottom:1px solid #F1F5F9"><strong>Comprobantes del Paciente (' + vs.length + ')</strong><strong class="tabular">' + formatMoney(total) + '</strong></div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>N° Comp.</th><th>Descripción</th><th class="text-right">Valor</th><th>Usuario</th><th>Fecha</th></tr></thead><tbody>' +
+            vs.map((v) => '<tr><td style="font-family:monospace;font-weight:700">' + esc(v.receiptNumber) + '</td><td>' + esc(v.description) + '</td><td class="text-right tabular" style="font-weight:700">' + formatMoney(v.amount) + '</td><td>' + esc(v.recordedByName) + '</td><td>' + formatDateDDMMYY(v.createdAt) + '</td></tr>').join("") +
+          '</tbody></table></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-foot"><button class="btn ' + (adm.status === "active" ? "btn-burgundy" : "btn-navy") + ' btn-lg" data-action="open-discharge" data-id="' + esc(adm.id) + '">' + (adm.status === "active" ? "Generar Alta Médica e Informe Final" : "Ver Informe Final de Alta Médica") + '</button></div>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL ALTA MÉDICA ----
+  function renderDischargeModal(m) {
+    const adm = state.admissions.find((a) => a.id === m.admissionId);
+    if (!adm) return "";
+    const rep = adm.dischargeReport;
+    return '<div class="overlay" data-overlay-close="1"><div class="modal wide">' +
+      '<div class="modal-head ' + (rep ? "navy" : "burgundy") + ' no-print"><div><h3 style="font-size:16px">' + (rep ? "Informe Final de Alta Médica · " + esc(rep.reportNumber) : "Generar Alta Médica e Informe Final") + '</h3><div style="font-size:11px;opacity:0.85">' + esc(adm.patientName) + '</div></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<div class="modal-body">' +
+        (!rep
+          ? '<form data-form="discharge" style="display:flex;flex-direction:column;gap:14px">' +
+              '<div class="form-section" style="background:var(--brand-burgundy-soft);border-color:var(--brand-burgundy-border)">' +
+                '<label class="form-label" style="color:var(--brand-burgundy)">Motivo del Alta Médica (aparece en grande en el informe)</label>' +
+                '<div class="chip-row mt-2">' +
+                  ["", "Alta médica a petición", "Alta médica", "Transferencia"].map((v) =>
+                    '<button type="button" class="chip ' + (m.dischargeType === v ? "active-burgundy" : "") + '" data-action="dm-motive" data-val="' + esc(v) + '">' + (v || "En blanco") + '</button>'
+                  ).join("") +
+                '</div>' +
+                '<input type="text" class="form-input mt-2" style="font-weight:700" value="' + esc(m.dischargeType) + '" data-mbind="dischargeType" placeholder="En blanco o escribe el motivo...">' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div><label class="form-label">Médico que Autoriza *</label><input type="text" class="form-input" required value="' + esc(m.authorizingDoctor) + '" data-mbind="authorizingDoctor"></div>' +
+                '<div><label class="form-label">Usuario de Alta *</label><select class="form-select" required data-mbind="dischargedByUser">' + operatorOptionsHtml(m.dischargedByUser) + '</select></div>' +
+              '</div>' +
+              '<div><label class="form-label">Diagnóstico Final *</label><input type="text" class="form-input" required value="' + esc(m.finalDiagnosis) + '" data-mbind="finalDiagnosis"></div>' +
+              '<button type="submit" class="btn btn-burgundy btn-lg">Confirmar Alta Médica y Generar Informe Final</button>' +
+            '</form>'
+          : '<div class="flex-between no-print" style="padding:10px 14px;background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:12px">' +
+              '<strong style="color:var(--ok-text);font-size:12px">Alta médica registrada y cama liberada.</strong>' +
+              '<div class="flex-row">' +
+                '<button class="btn btn-burgundy btn-sm" data-action="export-single-xls" data-id="' + esc(adm.id) + '">Excel Final (.XLS)</button>' +
+                '<button class="btn btn-navy btn-sm" data-action="print-page">Imprimir / PDF</button>' +
+              '</div>' +
+            '</div>' +
+            renderOfficialReportHtml(adm, true)) +
+      '</div>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL CONFIGURACIÓN HABITACIONES ----
+  function renderFloorConfigModal() {
+    return '<div class="overlay" data-overlay-close="1"><div class="modal">' +
+      '<div class="modal-head navy"><div><h3 style="font-size:16px">Configurar Habitaciones y Tarifa 24h</h3></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<div class="modal-body">' +
+        '<form class="form-section" data-form="add-room">' +
+          '<div class="grid-4">' +
+            '<div><label class="form-label">Nombre</label><input name="name" class="form-input" required placeholder="Habitación 104"></div>' +
+            '<div><label class="form-label">Ala</label><select name="wing" class="form-select"><option value="left">Izquierda</option><option value="right">Derecha</option></select></div>' +
+            '<div><label class="form-label">Camas</label><input name="beds" type="number" min="1" max="6" value="1" class="form-input"></div>' +
+            '<div><label class="form-label">Tarifa 24h ($)</label><input name="rate" type="number" step="0.01" value="35" class="form-input"></div>' +
+          '</div>' +
+          '<div class="text-right mt-3"><button type="submit" class="btn btn-burgundy btn-sm">+ Crear Habitación</button></div>' +
+        '</form>' +
+        '<div class="grid-2">' +
+          state.rooms.map((r) => {
+            const rBeds = state.beds.filter((b) => b.roomId === r.id);
+            return '<div class="card card-pad" style="padding:12px">' +
+              '<div class="flex-between"><strong>' + esc(r.name) + '</strong><span class="tag tag-gold">' + formatMoney(r.rate24h) + '/24h</span></div>' +
+              '<div class="chip-row mt-2">' +
+                rBeds.map((b) => '<span class="tag tag-navy">' + esc(b.code) + '</span>').join("") +
+                '<button class="btn btn-ok btn-sm" data-action="add-bed" data-room="' + esc(r.id) + '">+ Cama</button>' +
+              '</div>' +
+            '</div>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL AGENDAR HOLTER / MAPA (CON BLOQUEO DE SOLAPES) ----
+  function renderHolterModal(m) {
+    const effRet = m.returnDate || addDaysYmd(m.scheduledDate, 1);
+    const invalidRange = Boolean(m.scheduledDate && effRet < m.scheduledDate);
+    const findConflict = (devId) => state.deviceBookings.find((b) =>
+      b.deviceId === devId && (b.status === "agendado" || b.status === "entregado") &&
+      doDateRangesOverlap(b.scheduledDate, b.returnDate, m.scheduledDate, effRet)
+    );
+    const conflict = m.deviceId ? findConflict(m.deviceId) : null;
+    const selDev = state.monitoringDevices.find((d) => d.id === m.deviceId);
+    const alts = conflict ? state.monitoringDevices.filter((d) => d.id !== m.deviceId && (!selDev || d.deviceType === selDev.deviceType) && !findConflict(d.id)) : [];
+
+    return '<div class="overlay" data-overlay-close="1"><div class="modal">' +
+      '<div class="modal-head navy"><div><h3 style="font-size:16px">Agendar Préstamo de Holter / MAPA</h3><div style="font-size:11px;opacity:0.85">Bloquea automáticamente si el equipo ya está ocupado en el mismo rango de fechas</div></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<form class="modal-body" data-form="holter">' +
+        '<div class="grid-3">' +
+          '<div><label class="form-label">Paciente *</label><input class="form-input" required value="' + esc(m.patientName) + '" data-mbind="patientName" placeholder="Nombre completo"></div>' +
+          '<div><label class="form-label">Cédula</label><input class="form-input" value="' + esc(m.documentId) + '" data-mbind="documentId"></div>' +
+          '<div><label class="form-label">Teléfono</label><input class="form-input" value="' + esc(m.phone) + '" data-mbind="phone"></div>' +
+        '</div>' +
+        '<div class="form-section">' +
+          '<div class="grid-4">' +
+            '<div><label class="form-label">Dispositivo *</label><select class="form-select" required data-mbind="deviceId">' +
+              state.monitoringDevices.map((d) => {
+                const busy = findConflict(d.id);
+                return '<option value="' + esc(d.id) + '" ' + (d.id === m.deviceId ? "selected" : "") + '>' + esc(d.code) + ' (' + formatMoney(d.defaultPrice) + ')' + (busy ? " [OCUPADO]" : " · Libre") + '</option>';
+              }).join("") +
+            '</select></div>' +
+            '<div><label class="form-label">Fecha entrega *</label><input type="date" class="form-input" required value="' + esc(m.scheduledDate) + '" data-mbind="scheduledDate"></div>' +
+            '<div><label class="form-label">Hora</label><input type="time" class="form-input" value="' + esc(m.scheduledTime) + '" data-mbind="scheduledTime"></div>' +
+            '<div><label class="form-label">Devolución *</label><input type="date" class="form-input" required min="' + esc(m.scheduledDate) + '" value="' + esc(m.returnDate) + '" data-mbind="returnDate"></div>' +
+          '</div>' +
+          (invalidRange ? '<div class="alert-block mt-3"><strong>Agendamiento bloqueado:</strong> La fecha de devolución no puede ser anterior a la fecha de entrega.</div>' : '') +
+          (conflict
+            ? '<div class="alert-block mt-3">' +
+                '<strong>AGENDAMIENTO BLOQUEADO — DISPOSITIVO OCUPADO</strong>' +
+                '<div class="mt-2">' + esc(conflict.deviceCode) + ' ya está <strong>' + esc(conflict.status) + '</strong> del <strong>' + esc(conflict.scheduledDate) + '</strong> al <strong>' + esc(conflict.returnDate) + '</strong> con <strong>' + esc(conflict.patientName) + '</strong>.</div>' +
+                (alts.length > 0
+                  ? '<div class="chip-row mt-2"><span style="font-weight:700">Cambiar a equipo libre:</span>' + alts.map((a) => '<button type="button" class="btn btn-ok btn-sm" data-action="hm-pick-dev" data-id="' + esc(a.id) + '">Usar ' + esc(a.code) + '</button>').join("") + '</div>'
+                  : '') +
+              '</div>'
+            : '') +
+        '</div>' +
+        '<div class="grid-3">' +
+          '<div><label class="form-label">N° Comprobante *</label><input class="form-input" required value="' + esc(m.receiptNumber) + '" data-mbind="receiptNumber"></div>' +
+          '<div><label class="form-label">Valor ($ USD) *</label><input type="number" step="0.01" class="form-input tabular" required value="' + esc(m.amount) + '" data-mbind="amount"></div>' +
+          '<div><label class="form-label">Usuario *</label><select class="form-select" required data-mbind="recordedByName">' + operatorOptionsHtml(m.recordedByName) + '</select></div>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-burgundy btn-lg" ' + (conflict || invalidRange ? "disabled" : "") + '>' + (conflict ? "Bloqueado: Dispositivo ocupado en este rango" : "Guardar Agendamiento y Comprobante") + '</button>' +
+      '</form>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL ASIGNAR VACUNA ----
+  function renderVaccineModal(m) {
+    return '<div class="overlay" data-overlay-close="1"><div class="modal">' +
+      '<div class="modal-head burgundy"><div><h3 style="font-size:16px">Asignar Vacuna, Tiempo entre Dosis y Comprobante</h3></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<form class="modal-body" data-form="vaccine">' +
+        '<div class="grid-3">' +
+          '<div><label class="form-label">Paciente *</label><input class="form-input" required value="' + esc(m.patientName) + '" data-mbind="patientName"></div>' +
+          '<div><label class="form-label">Cédula</label><input class="form-input" value="' + esc(m.documentId) + '" data-mbind="documentId"></div>' +
+          '<div><label class="form-label">Teléfono</label><input class="form-input" value="' + esc(m.phone) + '" data-mbind="phone"></div>' +
+        '</div>' +
+        '<div class="form-section">' +
+          '<div class="grid-3">' +
+            '<div><label class="form-label">Vacuna *</label><select class="form-select" data-mbind="vaccineId">' +
+              state.vaccineCatalog.map((v) => '<option value="' + esc(v.id) + '" ' + (v.id === m.vaccineId ? "selected" : "") + '>' + esc(v.name) + ' (' + v.defaultDoses + ' dosis · ' + formatMoney(v.defaultPrice) + ')</option>').join("") +
+            '</select></div>' +
+            '<div><label class="form-label">Dosis N°</label><input type="number" min="1" max="10" class="form-input" value="' + esc(m.doseNumber) + '" data-mbind="doseNumber"></div>' +
+            '<div><label class="form-label">Total Dosis</label><input type="number" min="1" max="10" class="form-input" value="' + esc(m.totalDoses) + '" data-mbind="totalDoses"></div>' +
+          '</div>' +
+          '<div class="grid-3 mt-3">' +
+            '<div><label class="form-label">Fecha atención *</label><input type="date" class="form-input" required value="' + esc(m.scheduledDate) + '" data-mbind="scheduledDate"></div>' +
+            '<div><label class="form-label">Intervalo próx. dosis (días)</label><input type="number" min="0" class="form-input" value="' + esc(m.intervalDays) + '" data-mbind="intervalDays"></div>' +
+            '<div><label class="form-label">Fecha próx. dosis</label><input type="date" class="form-input" value="' + esc(m.nextDoseDate) + '" data-mbind="nextDoseDate"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-3">' +
+          '<div><label class="form-label">N° Comprobante *</label><input class="form-input" required value="' + esc(m.receiptNumber) + '" data-mbind="receiptNumber"></div>' +
+          '<div><label class="form-label">Valor ($ USD) *</label><input type="number" step="0.01" class="form-input tabular" required value="' + esc(m.amount) + '" data-mbind="amount"></div>' +
+          '<div><label class="form-label">Usuario *</label><select class="form-select" required data-mbind="recordedByName">' + operatorOptionsHtml(m.recordedByName) + '</select></div>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-burgundy btn-lg">Guardar Asignación de Vacuna</button>' +
+      '</form>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL CONFIG VACUNAS ----
+  function renderVacConfigModal() {
+    return '<div class="overlay" data-overlay-close="1"><div class="modal">' +
+      '<div class="modal-head navy"><div><h3 style="font-size:16px">Configurar Vacunas y Tiempos entre Dosis</h3></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<div class="modal-body">' +
+        '<form class="form-section" data-form="add-vac-cat">' +
+          '<div class="grid-4">' +
+            '<div><label class="form-label">Nombre vacuna *</label><input name="name" class="form-input" required placeholder="Ej. Hepatitis A"></div>' +
+            '<div><label class="form-label">Total dosis</label><input name="doses" type="number" min="1" max="6" value="2" class="form-input"></div>' +
+            '<div><label class="form-label">Días entre dosis</label><input name="interval" type="number" min="0" value="30" class="form-input"></div>' +
+            '<div><label class="form-label">Precio ($)</label><input name="price" type="number" step="0.01" value="30" class="form-input"></div>' +
+          '</div>' +
+          '<div class="text-right mt-3"><button type="submit" class="btn btn-burgundy btn-sm">+ Agregar Vacuna</button></div>' +
+        '</form>' +
+        state.vaccineCatalog.map((v) =>
+          '<div class="flex-between card card-pad" style="padding:10px 14px">' +
+            '<div><strong>' + esc(v.name) + '</strong><div class="muted">' + v.defaultDoses + ' dosis · Intervalos: ' + (v.doseIntervalsDays.length ? v.doseIntervalsDays.map((d, i) => 'D' + (i + 1) + '→D' + (i + 2) + ': ' + d + 'd').join(" · ") : "Dosis única") + ' · ' + formatMoney(v.defaultPrice) + '</div></div>' +
+            '<button class="btn btn-danger-soft btn-sm" data-action="del-vac-cat" data-id="' + esc(v.id) + '">Eliminar</button>' +
+          '</div>'
+        ).join("") +
+      '</div>' +
+    '</div></div>';
+  }
+
+  // ---- MODAL ADMIN DEMO ----
+  function renderAdminModal(m) {
+    return '<div class="overlay" data-overlay-close="1"><div class="modal">' +
+      '<div class="modal-head burgundy"><div><h3 style="font-size:16px">Panel Admin Demo — Tarifario y Operadores</h3><div style="font-size:11px;opacity:0.85">Los cambios se guardan localmente en este navegador (localStorage)</div></div><button class="modal-close" data-action="close-modal">×</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="chip-row">' +
+          '<button class="chip ' + (m.tab === "imaging" ? "active-burgundy" : "") + '" data-action="admin-tab" data-val="imaging">Tarifario Demo (' + state.imagingTypes.length + ')</button>' +
+          '<button class="chip ' + (m.tab === "operators" ? "active-burgundy" : "") + '" data-action="admin-tab" data-val="operators">Operadores (' + state.operators.length + ')</button>' +
+        '</div>' +
+        (m.tab === "imaging"
+          ? '<form class="form-section" data-form="add-img-type">' +
+              '<div class="grid-3">' +
+                '<div><label class="form-label">Modalidad</label><select name="modality" class="form-select"><option>ECOGRAFIA</option><option>RAYOS X</option><option>TAC</option><option>IRM / RMN</option><option>DENSITOMETRIA</option><option>CONTRASTE / OTROS</option></select></div>' +
+                '<div><label class="form-label">Nombre estudio *</label><input name="name" class="form-input" required placeholder="Ej. ECO ABDOMINAL"></div>' +
+                '<div><label class="form-label">Tarifa ($)</label><input name="price" type="number" step="0.01" value="25" class="form-input"></div>' +
+              '</div>' +
+              '<div class="text-right mt-3"><button type="submit" class="btn btn-navy btn-sm">+ Agregar al tarifario</button></div>' +
+            '</form>' +
+            '<div class="tariff-list" style="max-height:280px">' +
+              state.imagingTypes.map((it) =>
+                '<div class="tariff-row"><div><span class="tag tag-navy">' + esc(it.modality) + '</span> <strong>' + esc(it.name) + '</strong></div><div class="flex-row"><strong class="tabular">' + formatMoney(it.defaultPrice) + '</strong><button class="btn btn-danger-soft btn-sm" data-action="del-img-type" data-id="' + esc(it.id) + '">✕</button></div></div>'
+              ).join("") +
+            '</div>'
+          : '<form class="form-section" data-form="add-operator">' +
+              '<div class="grid-2">' +
+                '<div><label class="form-label">Diminutivo *</label><input name="username" class="form-input" required placeholder="Ej. OP04"></div>' +
+                '<div><label class="form-label">Nombre interno</label><input name="fullName" class="form-input" placeholder="Operador Demo 4"></div>' +
+              '</div>' +
+              '<div class="text-right mt-3"><button type="submit" class="btn btn-navy btn-sm">+ Agregar Operador</button></div>' +
+            '</form>' +
+            state.operators.map((op) =>
+              '<div class="flex-between card card-pad" style="padding:10px 14px"><div><strong>' + esc(op.username) + '</strong> <span class="muted">· ' + esc(op.fullName) + '</span></div><button class="btn btn-danger-soft btn-sm" data-action="del-operator" data-id="' + esc(op.id) + '">✕</button></div>'
+            ).join("")) +
+      '</div>' +
+    '</div></div>';
+  }
+
+  // ==================== EVENTOS ====================
+  function openVoucherModal(admId, kind, hours) {
+    const activeAdms = state.admissions.filter((a) => a.status === "active");
+    const chosen = activeAdms.find((a) => a.id === admId) || activeAdms[0];
+    if (!chosen) { showToast("No hay pacientes activos. Crea primero un ingreso.", "warn"); return; }
+    const k = kind || "stay";
+    const hrs = Number(hours) || 24;
+    const rate = chosen.blockRate || 35;
+    const stayFee = Number(((rate / 24) * hrs).toFixed(2));
+    ui.modal = {
+      type: "voucher",
+      admissionId: chosen.id,
+      kind: k,
+      hours: hrs,
+      receiptNumber: nextReceipt(),
+      amount: k === "stay" ? String(stayFee) : k === "visit" ? "50" : k === "mixed" ? String(stayFee + 15) : "",
+      description: k === "stay" ? (hrs === 12 ? "Media estancia (12h)" : "Estancia completa (" + hrs + "h)") : k === "visit" ? "Honorario Médico Tratante" : "",
+      doctorName: state.doctors[0] ? state.doctors[0].fullName : "",
+      recordedByName: state.activeUser || "OP01",
+      imgMod: "ALL",
+      imgSearch: "",
+      imagingItems: [],
+      imagingNotes: ""
+    };
+    render();
+  }
+
+  function openAdmissionModal(bedId) {
+    const byBed = activeAdmByBed();
+    const freeBeds = state.beds.filter((b) => !byBed[b.id]);
+    const chosenBed = freeBeds.find((b) => b.id === bedId) || freeBeds[0];
+    const rm = chosenBed ? state.rooms.find((r) => r.id === chosenBed.roomId) : null;
+    ui.modal = {
+      type: "admission",
+      patientName: "",
+      billingClientName: "",
+      emergencyContactName: "",
+      emergencyContactPhone: "",
+      documentId: "",
+      medicalRecordNumber: "",
+      diagnosis: "",
+      bedId: chosenBed ? chosenBed.id : "",
+      admittedAtInput: toLocalDateTimeInput(new Date()),
+      initialHours: "24",
+      initialReceiptNumber: nextReceipt(),
+      initialAmount: String(rm ? rm.rate24h : 35),
+      billAdmitting: false,
+      admittingDoctor: "",
+      admittingFee: "30",
+      billAttending: false,
+      attendingDoctor: "",
+      attendingFee: "50",
+      recordedByName: state.activeUser || "OP01"
+    };
+    render();
+  }
+
+  function openHolterBooking(devId, dateStr) {
+    const d = state.monitoringDevices.find((x) => x.id === devId) || state.monitoringDevices[0];
+    const start = dateStr || toYmd(new Date());
+    ui.modal = {
+      type: "holter",
+      deviceId: d ? d.id : "",
+      patientName: "",
+      documentId: "",
+      phone: "",
+      scheduledDate: start,
+      scheduledTime: "08:30",
+      returnDate: addDaysYmd(start, 1),
+      receiptNumber: nextReceipt(),
+      amount: String(d ? d.defaultPrice : 50),
+      recordedByName: state.activeUser || "OP01"
+    };
+    render();
+  }
+
+  function openVaccineModal(prefill) {
+    const cat = (prefill && state.vaccineCatalog.find((v) => v.id === prefill.vaccineId || v.name === prefill.vaccineName)) || state.vaccineCatalog[0];
+    const start = (prefill && prefill.dueDate) || toYmd(new Date());
+    const dNum = (prefill && prefill.doseNumber) || 1;
+    const tot = (prefill && prefill.totalDoses) || (cat ? cat.defaultDoses : 1);
+    const interval = cat && cat.doseIntervalsDays[dNum - 1] != null ? cat.doseIntervalsDays[dNum - 1] : 0;
+    ui.modal = {
+      type: "vaccine",
+      vaccineId: cat ? cat.id : "",
+      patientName: (prefill && prefill.patientName) || "",
+      documentId: (prefill && prefill.documentId) || "",
+      phone: (prefill && prefill.phone) || "",
+      doseNumber: dNum,
+      totalDoses: tot,
+      scheduledDate: start,
+      intervalDays: interval,
+      nextDoseDate: dNum < tot && interval > 0 ? addDaysYmd(start, interval) : "",
+      receiptNumber: nextReceipt(),
+      amount: String(cat ? cat.defaultPrice : 25),
+      recordedByName: state.activeUser || "OP01"
+    };
+    render();
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.dataset && e.target.dataset.overlayClose === "1") {
+      ui.modal = null; render(); return;
+    }
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const act = btn.dataset.action;
+
+    if (act === "go-tab") { ui.screen = btn.dataset.tab; render(); }
+    else if (act === "close-modal") { ui.modal = null; render(); }
+    else if (act === "print-page") { window.print(); }
+    else if (act === "reset-demo") {
+      state = createDemoState();
+      saveState();
+      ui.modal = null;
+      showToast("Datos de demostración restaurados a su estado inicial");
+      render();
+    }
+    else if (act === "open-admin") { ui.modal = { type: "admin", tab: "imaging" }; render(); }
+    else if (act === "admin-tab") { ui.modal.tab = btn.dataset.val; render(); }
+    else if (act === "open-voucher") { openVoucherModal(btn.dataset.id, btn.dataset.kind, btn.dataset.hours); }
+    else if (act === "open-admission") { openAdmissionModal(btn.dataset.bed); }
+    else if (act === "open-sheet") { ui.modal = { type: "sheet", admissionId: btn.dataset.id }; render(); }
+    else if (act === "open-discharge") {
+      const adm = state.admissions.find((a) => a.id === btn.dataset.id);
+      if (adm) {
+        ui.modal = {
+          type: "discharge", admissionId: adm.id,
+          dischargeType: "", authorizingDoctor: adm.attendingDoctor || "Dr. Tratante",
+          dischargedByUser: state.activeUser || "OP01", finalDiagnosis: adm.diagnosis
+        };
+        render();
+      }
+    }
+    else if (act === "open-floor-config") { ui.modal = { type: "floor" }; render(); }
+    else if (act === "add-bed") {
+      const rm = state.rooms.find((r) => r.id === btn.dataset.room);
+      if (rm) {
+        const cnt = state.beds.filter((b) => b.roomId === rm.id).length;
+        const suf = ["A","B","C","D","E","F"][cnt] || String(cnt + 1);
+        state.beds.push({ id: uid("b"), roomId: rm.id, code: rm.code.replace("HAB-","") + "-" + suf, label: "Cama " + suf, displayOrder: cnt + 1 });
+        saveState(); showToast("Cama agregada a " + rm.name); render();
+      }
+    }
+    else if (act === "void-voucher") {
+      const v = state.vouchers.find((x) => x.id === btn.dataset.id);
+      if (v) { v.voided = true; saveState(); showToast("Comprobante #" + v.receiptNumber + " anulado", "warn"); render(); }
+    }
+    else if (act === "set-consumos-mode") { ui.consumosDateMode = btn.dataset.val; render(); }
+    else if (act === "set-consumos-kind") { ui.consumosKind = btn.dataset.val; render(); }
+    else if (act === "set-excel-view") { ui.excelView = btn.dataset.val; render(); }
+    else if (act === "set-holter-view") { ui.holterView = btn.dataset.val; render(); }
+    else if (act === "set-holter-scope") { ui.holterScope = btn.dataset.val; render(); }
+    else if (act === "set-holter-type") { ui.holterType = btn.dataset.val; render(); }
+    else if (act === "open-holter-booking") { openHolterBooking(btn.dataset.device, btn.dataset.date); }
+    else if (act === "holter-status") {
+      const b = state.deviceBookings.find((x) => x.id === btn.dataset.id);
+      if (b) { b.status = btn.dataset.status; saveState(); showToast("Estado actualizado a " + b.status); render(); }
+    }
+    else if (act === "hm-pick-dev") {
+      const d = state.monitoringDevices.find((x) => x.id === btn.dataset.id);
+      if (d && ui.modal) { ui.modal.deviceId = d.id; ui.modal.amount = String(d.defaultPrice); render(); }
+    }
+    else if (act === "set-vac-view") { ui.vacView = btn.dataset.val; render(); }
+    else if (act === "open-vac-modal") { openVaccineModal(); }
+    else if (act === "open-vac-prefill") {
+      const rem = computeVaccineReminders().find((r) => r.id === btn.dataset.rem);
+      if (rem) openVaccineModal(rem);
+    }
+    else if (act === "open-vac-config") { ui.modal = { type: "vac-config" }; render(); }
+    else if (act === "vac-status") {
+      const a = state.vaccineAssignments.find((x) => x.id === btn.dataset.id);
+      if (a) { a.status = btn.dataset.status; saveState(); showToast("Dosis marcada como " + a.status); render(); }
+    }
+    else if (act === "del-vac-cat") {
+      state.vaccineCatalog = state.vaccineCatalog.filter((v) => v.id !== btn.dataset.id);
+      saveState(); render();
+    }
+    else if (act === "del-img-type") {
+      state.imagingTypes = state.imagingTypes.filter((v) => v.id !== btn.dataset.id);
+      saveState(); render();
+    }
+    else if (act === "del-operator") {
+      state.operators = state.operators.filter((v) => v.id !== btn.dataset.id);
+      saveState(); render();
+    }
+    // Voucher modal actions
+    else if (act === "vm-kind" && ui.modal) {
+      const k = btn.dataset.val;
+      const adm = state.admissions.find((a) => a.id === ui.modal.admissionId);
+      const rate = (adm && adm.blockRate) || 35;
+      const hrs = Number(ui.modal.hours) || 24;
+      const fee = Number(((rate / 24) * hrs).toFixed(2));
+      ui.modal.kind = k;
+      if (k === "stay") { ui.modal.description = "Estancia (" + hrs + "h)"; ui.modal.amount = String(fee); }
+      else if (k === "visit") { ui.modal.description = "Honorario Médico Tratante"; ui.modal.amount = "50"; }
+      else if (k === "mixed") { ui.modal.description = "Estancia (" + hrs + "h) + Procedimiento"; ui.modal.amount = String(fee + 15); }
+      else if (k === "consumption") { ui.modal.description = ""; ui.modal.amount = ""; }
+      render();
+    }
+    else if (act === "vm-hours" && ui.modal) {
+      const hrs = Number(btn.dataset.val) || 24;
+      const adm = state.admissions.find((a) => a.id === ui.modal.admissionId);
+      const rate = (adm && adm.blockRate) || 35;
+      ui.modal.hours = hrs;
+      ui.modal.description = hrs === 12 ? "Media estancia (12h)" : "Estancia (" + hrs + "h)";
+      ui.modal.amount = String(Number(((rate / 24) * hrs).toFixed(2)));
+      render();
+    }
+    else if (act === "vm-img-mod" && ui.modal) { ui.modal.imgMod = btn.dataset.val; render(); }
+    else if (act === "vm-add-tariff" && ui.modal) {
+      const t = state.imagingTypes.find((x) => x.id === btn.dataset.id);
+      if (t) {
+        const ex = ui.modal.imagingItems.find((x) => x.imagingTypeId === t.id && Number(x.unitPrice) === t.defaultPrice);
+        if (ex) ex.quantity += 1;
+        else ui.modal.imagingItems.push({ id: uid("li"), imagingTypeId: t.id, modality: t.modality, name: t.name, quantity: 1, unitPrice: t.defaultPrice.toFixed(2), originalPrice: t.defaultPrice, isCustom: false });
+        render();
+      }
+    }
+    else if (act === "vm-add-custom-img" && ui.modal) {
+      ui.modal.imagingItems.push({ id: uid("li"), imagingTypeId: null, modality: ui.modal.imgMod !== "ALL" ? ui.modal.imgMod : "OTROS", name: "", quantity: 1, unitPrice: "0.00", isCustom: true });
+      render();
+    }
+    else if (act === "vm-qty" && ui.modal) {
+      const it = ui.modal.imagingItems.find((x) => x.id === btn.dataset.id);
+      if (it) { it.quantity = Math.max(1, it.quantity + Number(btn.dataset.delta)); render(); }
+    }
+    else if (act === "vm-rm-img" && ui.modal) {
+      ui.modal.imagingItems = ui.modal.imagingItems.filter((x) => x.id !== btn.dataset.id);
+      render();
+    }
+    else if (act === "dm-motive" && ui.modal) { ui.modal.dischargeType = btn.dataset.val; render(); }
+    // Exports
+    else if (act === "export-hospital-xls") {
+      const rows = buildPatientSummaryRows();
+      exportHtmlExcel(
+        "FUNDASEN — REPORTE HOSPITALARIO 24H (DEMO)",
+        ["Cama", "Habitación", "Paciente", "Cliente", "Diagnóstico", "Estancia", "Estadía ($)", "Proced. ($)", "Visitas ($)", "Imagen. ($)", "TOTAL ($)"],
+        rows.map((r) => [r.cama, r.habitacion, r.adm.patientName, r.adm.billingClientName, r.adm.diagnosis, r.estancia, formatMoney(r.stay), formatMoney(r.proc), formatMoney(r.vis), formatMoney(r.img), formatMoney(r.total)]),
+        ["", "", "", "", "", "TOTAL", formatMoney(rows.reduce((s, r) => s + r.stay, 0)), formatMoney(rows.reduce((s, r) => s + r.proc, 0)), formatMoney(rows.reduce((s, r) => s + r.vis, 0)), formatMoney(rows.reduce((s, r) => s + r.img, 0)), formatMoney(rows.reduce((s, r) => s + r.total, 0))],
+        "fundasen-hospitalizacion-demo"
+      );
+    }
+    else if (act === "export-hospital-csv") {
+      const rows = buildPatientSummaryRows();
+      exportCsv(["Cama", "Paciente", "Diagnóstico", "Estancia", "Total"], rows.map((r) => [r.cama, r.adm.patientName, r.adm.diagnosis, r.estancia, r.total.toFixed(2)]), "fundasen-hospitalizacion-demo");
+    }
+    else if (act === "export-single-xls") {
+      const adm = state.admissions.find((a) => a.id === btn.dataset.id);
+      if (adm) {
+        const vs = state.vouchers.filter((v) => v.admissionId === adm.id && !v.voided);
+        exportHtmlExcel(
+          "FUNDASEN — INGRESO HOSPITALARIO — " + adm.patientName.toUpperCase(),
+          ["N° Comprobante", "Descripción", "Valor ($)", "Usuario", "Fecha"],
+          vs.map((v) => [v.receiptNumber, v.description, formatMoney(v.amount), v.recordedByName, formatDateDDMMYY(v.createdAt)]),
+          ["", "TOTAL", formatMoney(vs.reduce((s, v) => s + v.amount, 0)), "", ""],
+          "fundasen-alta-" + adm.patientName.toLowerCase().replace(/\s+/g, "-")
+        );
+      }
+    }
+    else if (act === "export-holter-xls") {
+      const valid = state.deviceBookings.filter((b) => b.status !== "cancelado");
+      exportHtmlExcel(
+        "FUNDASEN — AGENDA CONTABLE HOLTER Y MAPA",
+        ["Fecha", "Hora", "Devolución", "Equipo", "Paciente", "N° Comprobante", "Valor ($)", "Usuario", "Estado"],
+        valid.map((b) => [b.scheduledDate, b.scheduledTime, b.returnDate, b.deviceCode, b.patientName, b.receiptNumber, formatMoney(b.amount), b.recordedByName, b.status]),
+        ["", "", "", "", "", "TOTAL", formatMoney(valid.reduce((s, b) => s + b.amount, 0)), "", ""],
+        "fundasen-holter-mapa-demo"
+      );
+    }
+    else if (act === "export-vac-xls") {
+      const valid = state.vaccineAssignments.filter((a) => a.status !== "cancelada");
+      exportHtmlExcel(
+        "FUNDASEN — REGISTRO CONTABLE DE VACUNACIÓN",
+        ["Fecha", "Paciente", "Vacuna", "Dosis", "Próx. Dosis", "N° Comprobante", "Valor ($)", "Usuario", "Estado"],
+        valid.map((a) => [a.scheduledDate, a.patientName, a.vaccineName, a.doseNumber + "/" + a.totalDoses, a.nextDoseDate || "Completo", a.receiptNumber, formatMoney(a.amount), a.recordedByName, a.status]),
+        ["", "", "", "", "", "TOTAL", formatMoney(valid.reduce((s, a) => s + a.amount, 0)), "", ""],
+        "fundasen-vacunas-demo"
+      );
+    }
+  });
+
+  document.addEventListener("input", function (e) {
+    const t = e.target;
+    if (t.dataset.bind) {
+      ui[t.dataset.bind] = t.value;
+      if (t.dataset.bind === "consumosDate") ui.consumosDateMode = "day";
+      render();
+      const focused = document.querySelector('[data-bind="' + t.dataset.bind + '"]');
+      if (focused && focused.type === "text") { focused.focus(); focused.setSelectionRange(focused.value.length, focused.value.length); }
+      return;
+    }
+    if (t.dataset.mbind && ui.modal) {
+      ui.modal[t.dataset.mbind] = t.value;
+      if (ui.modal.type === "holter" && t.dataset.mbind === "scheduledDate") {
+        ui.modal.returnDate = addDaysYmd(t.value, 1);
+        render();
+      } else if (ui.modal.type === "holter" && (t.dataset.mbind === "returnDate" || t.dataset.mbind === "deviceId")) {
+        if (t.dataset.mbind === "deviceId") {
+          const d = state.monitoringDevices.find((x) => x.id === t.value);
+          if (d) ui.modal.amount = String(d.defaultPrice);
+        }
+        render();
+      } else if (ui.modal.type === "voucher" && t.dataset.mbind === "imgSearch") {
+        render();
+        const el = document.querySelector('[data-mbind="imgSearch"]');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      } else if (ui.modal.type === "admission" && (t.dataset.mbind === "bedId" || t.dataset.mbind === "initialHours")) {
+        const bed = state.beds.find((b) => b.id === ui.modal.bedId);
+        const rm = bed ? state.rooms.find((r) => r.id === bed.roomId) : null;
+        const rate = rm ? rm.rate24h : 35;
+        ui.modal.initialAmount = String(Number(((rate / 24) * Number(ui.modal.initialHours || 0)).toFixed(2)));
+        render();
+      } else if (ui.modal.type === "vaccine" && (t.dataset.mbind === "vaccineId" || t.dataset.mbind === "scheduledDate" || t.dataset.mbind === "intervalDays" || t.dataset.mbind === "doseNumber" || t.dataset.mbind === "totalDoses")) {
+        if (t.dataset.mbind === "vaccineId") {
+          const cat = state.vaccineCatalog.find((v) => v.id === t.value);
+          if (cat) {
+            ui.modal.totalDoses = cat.defaultDoses;
+            ui.modal.amount = String(cat.defaultPrice);
+            ui.modal.intervalDays = cat.doseIntervalsDays[Math.max(0, Number(ui.modal.doseNumber) - 1)] || 0;
+          }
+        }
+        const dNum = Number(ui.modal.doseNumber) || 1;
+        const tot = Number(ui.modal.totalDoses) || 1;
+        const intD = Number(ui.modal.intervalDays) || 0;
+        ui.modal.nextDoseDate = dNum < tot && intD > 0 ? addDaysYmd(ui.modal.scheduledDate, intD) : "";
+        render();
+      }
+      return;
+    }
+    if (t.dataset.imgPrice && ui.modal) {
+      const it = ui.modal.imagingItems.find((x) => x.id === t.dataset.imgPrice);
+      if (it) {
+        it.unitPrice = t.value;
+        render();
+        const el = document.querySelector('[data-img-price="' + t.dataset.imgPrice + '"]');
+        if (el) { el.focus(); }
+      }
+      return;
+    }
+    if (t.dataset.imgName && ui.modal) {
+      const it = ui.modal.imagingItems.find((x) => x.id === t.dataset.imgName);
+      if (it) it.name = t.value;
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (t.dataset.mcheck && ui.modal) {
+      ui.modal[t.dataset.mcheck] = t.checked;
+      render();
+    }
+  });
+
+  document.addEventListener("submit", function (e) {
+    const form = e.target.closest("[data-form]");
+    if (!form) return;
+    e.preventDefault();
+    const kind = form.dataset.form;
+
+    if (kind === "voucher" && ui.modal) {
+      const m = ui.modal;
+      const adm = state.admissions.find((a) => a.id === m.admissionId);
+      if (!adm) return;
+      state.activeUser = m.recordedByName;
+      if (m.kind === "imaging") {
+        const items = m.imagingItems.filter((it) => it.name.trim()).map((it) => {
+          const unit = Math.max(0, Number(it.unitPrice) || 0);
+          const qty = Math.max(1, it.quantity || 1);
+          return { id: it.id, modality: it.modality, name: it.name.trim(), quantity: qty, unitPrice: unit, originalPrice: it.originalPrice, subtotal: Number((unit * qty).toFixed(2)) };
+        });
+        if (items.length === 0) { showToast("Agrega al menos un estudio de imagenología.", "error"); return; }
+        const tot = Number(items.reduce((s, it) => s + it.subtotal, 0).toFixed(2));
+        const desc = items.map((it) => (it.quantity > 1 ? it.quantity + "× " : "") + it.name + (items.length > 1 ? " (" + formatMoney(it.subtotal) + ")" : "")).join(" + ") + (m.imagingNotes ? " · " + m.imagingNotes : "");
+        state.vouchers.unshift({ id: uid("v"), receiptNumber: m.receiptNumber, admissionId: adm.id, patientName: adm.patientName, kind: "imaging", description: desc, items, amount: tot, hoursAdded: 0, recordedByName: m.recordedByName, voided: false, createdAt: new Date().toISOString() });
+        showToast("Factura de Imagenología #" + m.receiptNumber + " guardada (" + items.length + " concepto(s))");
+      } else {
+        const hrs = (m.kind === "stay" || m.kind === "mixed") ? Math.max(0, Number(m.hours) || 0) : 0;
+        if (hrs > 0) {
+          adm.paidUntil = addStayHours(adm.paidUntil, hrs, Date.now());
+          adm.stayBlocksPaid = Number((adm.stayBlocksPaid + hrs / STAY_BLOCK_HOURS).toFixed(2));
+        }
+        state.vouchers.unshift({ id: uid("v"), receiptNumber: m.receiptNumber, admissionId: adm.id, patientName: adm.patientName, kind: m.kind, description: m.description, doctorName: m.kind === "visit" ? m.doctorName : undefined, amount: Number((Number(m.amount) || 0).toFixed(2)), hoursAdded: hrs, recordedByName: m.recordedByName, voided: false, createdAt: new Date().toISOString() });
+        showToast("Comprobante #" + m.receiptNumber + " guardado");
+      }
+      saveState(); ui.modal = null; render();
+    }
+    else if (kind === "admission" && ui.modal) {
+      const m = ui.modal;
+      const bed = state.beds.find((b) => b.id === m.bedId);
+      const rm = bed ? state.rooms.find((r) => r.id === bed.roomId) : null;
+      const admMs = new Date(m.admittedAtInput).getTime() || Date.now();
+      const hrs = Number(m.initialHours) || 0;
+      const id = uid("adm");
+      const pName = m.patientName.trim();
+      state.activeUser = m.recordedByName;
+      state.admissions.unshift({
+        id, bedId: m.bedId, status: "active",
+        patientName: pName, billingClientName: m.billingClientName.trim() || pName,
+        documentId: m.documentId.trim(), medicalRecordNumber: m.medicalRecordNumber.trim(),
+        age: null, sex: "M", bloodType: "O+", diagnosis: m.diagnosis.trim(),
+        admittingDoctor: m.billAdmitting && m.admittingDoctor ? m.admittingDoctor.trim() : "Sin asignar",
+        attendingDoctor: m.billAttending && m.attendingDoctor ? m.attendingDoctor.trim() : "Sin asignar",
+        emergencyContactName: m.emergencyContactName.trim(), emergencyContactPhone: m.emergencyContactPhone.trim(),
+        admittedAt: new Date(admMs).toISOString(), admittedByUser: m.recordedByName,
+        paidUntil: new Date(admMs + hrs * HOUR_MS).toISOString(),
+        stayBlocksPaid: Number((hrs / STAY_BLOCK_HOURS).toFixed(2)), blockRate: rm ? rm.rate24h : 35,
+        dischargedAt: null, dischargeReport: null
+      });
+      if (hrs > 0 || Number(m.initialAmount) > 0) {
+        state.vouchers.unshift({ id: uid("v"), receiptNumber: m.initialReceiptNumber || nextReceipt(), admissionId: id, patientName: pName, kind: "stay", description: "Ingreso hospitalario — Estancia (" + hrs + "h)", amount: Number(m.initialAmount) || 0, hoursAdded: hrs, recordedByName: m.recordedByName, voided: false, createdAt: new Date().toISOString() });
+      }
+      if (m.billAdmitting && m.admittingDoctor.trim()) {
+        state.vouchers.unshift({ id: uid("v"), receiptNumber: (m.initialReceiptNumber || nextReceipt()) + "-MI", admissionId: id, patientName: pName, kind: "visit", description: "Honorario Médico de Ingreso", doctorName: m.admittingDoctor.trim(), amount: Number(m.admittingFee) || 30, hoursAdded: 0, recordedByName: m.recordedByName, voided: false, createdAt: new Date().toISOString() });
+      }
+      if (m.billAttending && m.attendingDoctor.trim()) {
+        state.vouchers.unshift({ id: uid("v"), receiptNumber: (m.initialReceiptNumber || nextReceipt()) + "-MT", admissionId: id, patientName: pName, kind: "visit", description: "Honorario Médico Tratante", doctorName: m.attendingDoctor.trim(), amount: Number(m.attendingFee) || 50, hoursAdded: 0, recordedByName: m.recordedByName, voided: false, createdAt: new Date().toISOString() });
+      }
+      saveState(); ui.modal = null; ui.screen = "dashboard"; showToast("Paciente " + pName + " ingresado"); render();
+    }
+    else if (kind === "discharge" && ui.modal) {
+      const adm = state.admissions.find((a) => a.id === ui.modal.admissionId);
+      if (adm) {
+        const nowIso = new Date().toISOString();
+        adm.status = "discharged";
+        adm.dischargedAt = nowIso;
+        adm.dischargeReport = {
+          reportNumber: "ALTA-" + new Date().getFullYear() + "-" + String(state.admissions.filter((x) => x.status === "discharged").length).padStart(4, "0"),
+          dischargeType: ui.modal.dischargeType.trim(),
+          finalDiagnosis: ui.modal.finalDiagnosis.trim() || adm.diagnosis,
+          authorizingDoctor: ui.modal.authorizingDoctor.trim(),
+          dischargedByUser: ui.modal.dischargedByUser,
+          dischargedAt: nowIso
+        };
+        saveState(); showToast("Alta médica generada y cama liberada"); render();
+      }
+    }
+    else if (kind === "add-room") {
+      const fd = new FormData(form);
+      const rId = uid("r");
+      const name = String(fd.get("name") || "Habitación").trim();
+      const wing = fd.get("wing") === "right" ? "right" : "left";
+      const count = Math.max(1, Math.min(6, Number(fd.get("beds")) || 1));
+      const rate = Math.max(0, Number(fd.get("rate")) || 35);
+      const code = "HAB-" + (100 + state.rooms.length + 1);
+      state.rooms.push({ id: rId, code, name, wing, displayOrder: state.rooms.length + 1, rate24h: rate });
+      for (let i = 0; i < count; i++) {
+        const suf = ["A","B","C","D","E","F"][i] || String(i + 1);
+        state.beds.push({ id: uid("b"), roomId: rId, code: code.replace("HAB-","") + "-" + suf, label: "Cama " + suf, displayOrder: i + 1 });
+      }
+      saveState(); showToast(name + " creada (" + formatMoney(rate) + "/24h)"); render();
+    }
+    else if (kind === "holter" && ui.modal) {
+      const m = ui.modal;
+      const effRet = m.returnDate || addDaysYmd(m.scheduledDate, 1);
+      const conflict = state.deviceBookings.find((b) =>
+        b.deviceId === m.deviceId && (b.status === "agendado" || b.status === "entregado") &&
+        doDateRangesOverlap(b.scheduledDate, b.returnDate, m.scheduledDate, effRet)
+      );
+      if (conflict) { showToast("Bloqueado: el equipo ya está agendado en ese rango.", "error"); return; }
+      const dev = state.monitoringDevices.find((d) => d.id === m.deviceId);
+      state.activeUser = m.recordedByName;
+      state.deviceBookings.push({
+        id: uid("bk"), deviceId: dev.id, deviceCode: dev.code, deviceName: dev.name, deviceType: dev.deviceType,
+        patientName: m.patientName.trim(), documentId: m.documentId.trim(), phone: m.phone.trim(),
+        requestingDoctor: "", scheduledDate: m.scheduledDate, scheduledTime: m.scheduledTime || "08:30",
+        returnDate: effRet, status: "agendado", receiptNumber: m.receiptNumber.trim(),
+        amount: Number(m.amount) || 0, recordedByName: m.recordedByName, notes: ""
+      });
+      saveState(); ui.modal = null; showToast("Agendamiento de " + dev.code + " guardado"); render();
+    }
+    else if (kind === "vaccine" && ui.modal) {
+      const m = ui.modal;
+      const cat = state.vaccineCatalog.find((v) => v.id === m.vaccineId);
+      state.activeUser = m.recordedByName;
+      state.vaccineAssignments.push({
+        id: uid("va"), vaccineId: cat ? cat.id : null, vaccineName: cat ? cat.name : "Vacuna",
+        patientName: m.patientName.trim(), documentId: m.documentId.trim(), phone: m.phone.trim(),
+        doseNumber: Math.max(1, Number(m.doseNumber) || 1), totalDoses: Math.max(1, Number(m.totalDoses) || 1),
+        scheduledDate: m.scheduledDate, scheduledTime: "09:00", nextDoseDate: m.nextDoseDate || null,
+        status: "agendada", lotNumber: "", receiptNumber: m.receiptNumber.trim(),
+        amount: Number(m.amount) || 0, recordedByName: m.recordedByName, notes: ""
+      });
+      saveState(); ui.modal = null; showToast("Vacuna asignada y registrada"); render();
+    }
+    else if (kind === "add-vac-cat") {
+      const fd = new FormData(form);
+      const doses = Math.max(1, Number(fd.get("doses")) || 1);
+      const interval = Math.max(0, Number(fd.get("interval")) || 0);
+      const intervals = Array.from({ length: Math.max(0, doses - 1) }, () => interval);
+      state.vaccineCatalog.push({ id: uid("vac"), name: String(fd.get("name")).trim(), defaultDoses: doses, doseIntervalsDays: intervals, defaultPrice: Number(fd.get("price")) || 0 });
+      saveState(); showToast("Vacuna agregada al catálogo"); render();
+    }
+    else if (kind === "add-img-type") {
+      const fd = new FormData(form);
+      state.imagingTypes.push({ id: uid("img"), modality: String(fd.get("modality")), subcategory: "GENERAL", name: String(fd.get("name")).trim().toUpperCase(), defaultPrice: Number(fd.get("price")) || 0 });
+      saveState(); showToast("Estudio agregado al tarifario demo"); render();
+    }
+    else if (kind === "add-operator") {
+      const fd = new FormData(form);
+      state.operators.push({ id: uid("op"), username: String(fd.get("username")).trim().toUpperCase(), fullName: String(fd.get("fullName") || "").trim(), area: "DEMO" });
+      saveState(); showToast("Operador demo agregado"); render();
+    }
+  });
+
+  // Reloj en vivo cada 15s (solo actualiza si no hay modal abierto escribiendo)
+  setInterval(function () {
+    nowMs = Date.now();
+    if (!ui.modal) render();
+  }, 15000);
+
+  render();
+})();
+</script>
+</body>
+</html>
