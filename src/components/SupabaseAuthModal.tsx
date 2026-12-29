@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Cloud,
+  KeyRound,
   Lock,
   LogOut,
   Mail,
@@ -11,13 +12,28 @@ import {
   Plus,
   Scan,
   Search,
+  Shield,
   ShieldCheck,
   Trash2,
   Users,
   X,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import type { ImagingType, Operator } from "@/types/hospital";
+import type {
+  ImagingType,
+  Operator,
+  PermissionKey,
+  UserPermissions,
+  UserRole,
+} from "@/types/hospital";
+import {
+  ALL_PERMISSION_KEYS,
+  hashAccessPin,
+  PERMISSION_META,
+  resolveOperatorPermissions,
+  ROLE_DEFAULT_PERMISSIONS,
+  ROLE_META,
+} from "@/lib/permissions";
 
 export type AdminModalTab = "imaging" | "operators" | "session";
 
@@ -44,6 +60,8 @@ interface SupabaseAuthModalProps {
   authUser: SupabaseUser | null;
   imagingTypes: ImagingType[];
   operators: Operator[];
+  canManageImaging: boolean;
+  canManageUsers: boolean;
   onClose: () => void;
   onAuth: (email: string, password: string) => Promise<{ error: string | null }>;
   onSignOut: () => Promise<void>;
@@ -58,16 +76,33 @@ interface SupabaseAuthModalProps {
     fullName?: string;
     location?: string;
     area?: string;
+    role?: UserRole;
+    permissions?: Partial<UserPermissions>;
+    accessPinHash?: string;
   }) => void;
+  onUpdateOperator: (
+    id: string,
+    patch: {
+      fullName?: string;
+      location?: string;
+      area?: string;
+      role?: UserRole;
+      permissions?: Partial<UserPermissions>;
+      accessPinHash?: string;
+      isActive?: boolean;
+    }
+  ) => void;
   onRemoveOperator: (id: string) => void;
 }
 
 export function SupabaseAuthModal({
   isOpen,
-  initialTab = "imaging",
+  initialTab = "operators",
   authUser,
   imagingTypes,
   operators,
+  canManageImaging,
+  canManageUsers,
   onClose,
   onAuth,
   onSignOut,
@@ -75,6 +110,7 @@ export function SupabaseAuthModal({
   onUpdateImagingType,
   onRemoveImagingType,
   onAddOperator,
+  onUpdateOperator,
   onRemoveOperator,
 }: SupabaseAuthModalProps) {
   const [tab, setTab] = useState<AdminModalTab>(initialTab);
@@ -98,18 +134,42 @@ export function SupabaseAuthModal({
   const [editImgSubcategory, setEditImgSubcategory] = useState("");
   const [editImgPrice, setEditImgPrice] = useState("0");
 
-  // Alta de nuevo usuario operador
+  // Alta de nuevo usuario con rol y privilegios
   const [newOpUser, setNewOpUser] = useState("");
   const [newOpFullName, setNewOpFullName] = useState("");
   const [newOpLocation, setNewOpLocation] = useState("");
   const [newOpArea, setNewOpArea] = useState("");
+  const [newOpRole, setNewOpRole] = useState<UserRole>("caja");
+  const [newOpPin, setNewOpPin] = useState("");
+  const [newOpPerms, setNewOpPerms] = useState<UserPermissions>({ ...ROLE_DEFAULT_PERMISSIONS.caja });
+  const [showNewPerms, setShowNewPerms] = useState(false);
+
+  // Filtro y edición de privilegios de usuarios existentes
+  const [opSearch, setOpSearch] = useState("");
+  const [opRoleFilter, setOpRoleFilter] = useState<"all" | UserRole>("all");
+  const [editingOpId, setEditingOpId] = useState<string | null>(null);
+  const [editOpRole, setEditOpRole] = useState<UserRole>("caja");
+  const [editOpPerms, setEditOpPerms] = useState<UserPermissions>({ ...ROLE_DEFAULT_PERMISSIONS.caja });
+  const [editOpPin, setEditOpPin] = useState("");
+  const [clearEditOpPin, setClearEditOpPin] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
-      setTab(initialTab);
+      const nextTab =
+        initialTab === "operators" && !canManageUsers
+          ? canManageImaging
+            ? "imaging"
+            : "session"
+          : initialTab === "imaging" && !canManageImaging
+            ? canManageUsers
+              ? "operators"
+              : "session"
+            : initialTab;
+      setTab(nextTab);
       setEditingImgId(null);
+      setEditingOpId(null);
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, canManageImaging, canManageUsers]);
 
   const filteredImaging = useMemo(() => {
     const q = normalizeSearch(imgSearch.trim());
@@ -131,6 +191,18 @@ export function SupabaseAuthModal({
       });
   }, [imagingTypes, imgSearch, imgModalityFilter]);
 
+  const filteredOperators = useMemo(() => {
+    const q = normalizeSearch(opSearch.trim());
+    return operators.filter((op) => {
+      if (opRoleFilter !== "all" && op.role !== opRoleFilter) return false;
+      if (q) {
+        const hay = normalizeSearch(`${op.username} ${op.fullName} ${op.location} ${op.area} ${op.role}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [operators, opSearch, opRoleFilter]);
+
   if (!isOpen) return null;
 
   const handleSubmitAuth = async (e: React.FormEvent) => {
@@ -139,11 +211,8 @@ export function SupabaseAuthModal({
     setErrorMsg(null);
     const res = await onAuth(email.trim(), password);
     setLoading(false);
-    if (res.error) {
-      setErrorMsg(res.error);
-    } else {
-      onClose();
-    }
+    if (res.error) setErrorMsg(res.error);
+    else onClose();
   };
 
   const handleCreateImagingType = (e: React.FormEvent) => {
@@ -179,31 +248,106 @@ export function SupabaseAuthModal({
     setEditingImgId(null);
   };
 
-  const handleCreateOperator = (e: React.FormEvent) => {
+  const handleCreateOperator = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newOpUser.trim()) return;
+    const pinHash = newOpPin.trim() ? await hashAccessPin(newOpPin.trim()) : "";
     onAddOperator({
       username: newOpUser.trim(),
       fullName: newOpFullName.trim(),
       location: newOpLocation.trim(),
       area: newOpArea.trim(),
+      role: newOpRole,
+      permissions: newOpPerms,
+      accessPinHash: pinHash,
     });
     setNewOpUser("");
     setNewOpFullName("");
     setNewOpLocation("");
     setNewOpArea("");
+    setNewOpPin("");
+    setNewOpRole("caja");
+    setNewOpPerms({ ...ROLE_DEFAULT_PERMISSIONS.caja });
+    setShowNewPerms(false);
+  };
+
+  const startEditOperator = (op: Operator) => {
+    setEditingOpId(op.id);
+    setEditOpRole(op.role);
+    setEditOpPerms(resolveOperatorPermissions(op));
+    setEditOpPin("");
+    setClearEditOpPin(false);
+  };
+
+  const saveEditOperator = async (op: Operator) => {
+    const patch: Parameters<typeof onUpdateOperator>[1] = {
+      role: editOpRole,
+      permissions: editOpPerms,
+    };
+    if (clearEditOpPin) {
+      patch.accessPinHash = "";
+    } else if (editOpPin.trim()) {
+      patch.accessPinHash = await hashAccessPin(editOpPin.trim());
+    }
+    onUpdateOperator(op.id, patch);
+    setEditingOpId(null);
+  };
+
+  const renderPermissionMatrix = (
+    perms: UserPermissions,
+    onToggle: (key: PermissionKey) => void
+  ) => {
+    const groups: Array<"Caja / Admisión" | "Enfermería / Clínica" | "Administración"> = [
+      "Caja / Admisión",
+      "Enfermería / Clínica",
+      "Administración",
+    ];
+    return (
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        {groups.map((group) => (
+          <div key={group} className="rounded-xl border border-slate-200 bg-brand-white p-2.5">
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-navy">
+              {group}
+            </p>
+            <div className="space-y-1.5">
+              {ALL_PERMISSION_KEYS.filter((k) => PERMISSION_META[k].group === group).map((key) => (
+                <label
+                  key={key}
+                  className="flex cursor-pointer items-start gap-2 rounded-lg p-1 text-[11px] hover:bg-brand-neutral"
+                >
+                  <input
+                    type="checkbox"
+                    checked={perms[key]}
+                    onChange={() => onToggle(key)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-brand-burgundy"
+                  />
+                  <span>
+                    <span className="block font-bold text-slate-800">{PERMISSION_META[key].label}</span>
+                    <span className="block text-[10px] text-slate-500">
+                      {PERMISSION_META[key].description}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
-      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
         <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-6 w-6 text-brand-gold" />
             <div>
-              <h3 className="font-heading text-base font-bold">Panel Admin — Catálogos Privados y Sesión</h3>
+              <h3 className="font-heading text-base font-bold">
+                Panel Admin — Usuarios, Roles, Privilegios y Catálogos
+              </h3>
               <p className="text-xs text-white/80">
-                Tarifario de Imagenología, usuarios operadores y sesión almacenados en Supabase
+                Gestiona roles (Admin, Caja, Enfermería), privilegios por usuario y tarifario privado en Supabase
               </p>
             </div>
           </div>
@@ -217,41 +361,338 @@ export function SupabaseAuthModal({
         </div>
 
         {/* Pestañas Admin */}
-        <div className="grid grid-cols-3 border-b border-slate-100 bg-slate-50/70 px-3 pt-2">
-          {[
-            { id: "imaging" as const, label: `Tarifario Imagen (${imagingTypes.length})`, icon: Scan },
-            { id: "operators" as const, label: `Usuarios (${operators.length})`, icon: Users },
-            { id: "session" as const, label: "Sesión Admin", icon: Cloud },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-bold transition ${
-                  active
-                    ? "border-brand-burgundy bg-brand-white text-brand-burgundy"
-                    : "border-transparent text-slate-500 hover:text-brand-navy"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-3 border-b border-slate-200 bg-brand-neutral px-3 pt-2">
+          {canManageUsers && (
+            <button
+              type="button"
+              onClick={() => setTab("operators")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-bold transition ${
+                tab === "operators"
+                  ? "border-brand-burgundy bg-brand-white text-brand-burgundy"
+                  : "border-transparent text-slate-500 hover:text-brand-navy"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              <span className="truncate">Usuarios y Privilegios ({operators.length})</span>
+            </button>
+          )}
+          {canManageImaging && (
+            <button
+              type="button"
+              onClick={() => setTab("imaging")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-bold transition ${
+                tab === "imaging"
+                  ? "border-brand-burgundy bg-brand-white text-brand-burgundy"
+                  : "border-transparent text-slate-500 hover:text-brand-navy"
+              }`}
+            >
+              <Scan className="h-3.5 w-3.5" />
+              <span className="truncate">Tarifario Imagen ({imagingTypes.length})</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setTab("session")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-t-xl border-b-2 px-2 py-2.5 text-xs font-bold transition ${
+              tab === "session"
+                ? "border-brand-burgundy bg-brand-white text-brand-burgundy"
+                : "border-transparent text-slate-500 hover:text-brand-navy"
+            }`}
+          >
+            <Cloud className="h-3.5 w-3.5" />
+            <span className="truncate">Sesión Estación</span>
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          {/* TAB 1: TARIFARIO DE IMAGENOLOGÍA */}
-          {tab === "imaging" && (
+          {/* TAB: USUARIOS, ROLES Y PRIVILEGIOS GRANULARES */}
+          {tab === "operators" && canManageUsers && (
+            <div className="space-y-4">
+              <form
+                onSubmit={handleCreateOperator}
+                className="space-y-3 rounded-2xl border border-brand-navy-border bg-brand-navy-soft/60 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-heading text-xs font-bold uppercase tracking-wider text-brand-navy">
+                    Agregar Nuevo Usuario y Asignar Rol / Privilegios
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPerms((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-brand-navy-border bg-brand-white px-2.5 py-1 text-[11px] font-bold text-brand-navy hover:bg-brand-navy-soft"
+                  >
+                    <Shield className="h-3 w-3" />
+                    {showNewPerms ? "Ocultar privilegios" : "Personalizar privilegios"}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                      Usuario / Diminutivo *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newOpUser}
+                      onChange={(e) => setNewOpUser(e.target.value.toUpperCase())}
+                      placeholder="Ej. ENF01"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-bold uppercase"
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                      Nombre completo (interno)
+                    </label>
+                    <input
+                      type="text"
+                      value={newOpFullName}
+                      onChange={(e) => setNewOpFullName(e.target.value)}
+                      placeholder="Nombre del colaborador"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                      Rol Base *
+                    </label>
+                    <select
+                      value={newOpRole}
+                      onChange={(e) => {
+                        const r = e.target.value as UserRole;
+                        setNewOpRole(r);
+                        setNewOpPerms({ ...ROLE_DEFAULT_PERMISSIONS[r] });
+                      }}
+                      className="w-full rounded-xl border border-brand-navy-border bg-brand-white px-3 py-2 text-xs font-bold text-brand-navy"
+                    >
+                      <option value="admin">Admin (Control total)</option>
+                      <option value="caja">Caja (Pacientes + Comprobantes)</option>
+                      <option value="enfermeria">Enfermería (Órdenes + Holter + Hab. + Vacunas)</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                      PIN (opcional)
+                    </label>
+                    <input
+                      type="password"
+                      value={newOpPin}
+                      onChange={(e) => setNewOpPin(e.target.value)}
+                      placeholder="Ej. 1234"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-bold"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-5">
+                    <input
+                      type="text"
+                      value={newOpLocation}
+                      onChange={(e) => setNewOpLocation(e.target.value)}
+                      placeholder="Sede / Ubicación (opcional)"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <input
+                      type="text"
+                      value={newOpArea}
+                      onChange={(e) => setNewOpArea(e.target.value.toUpperCase())}
+                      placeholder="Área (CAJA / ENF / ADM)"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs uppercase"
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <button
+                      type="submit"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-burgundy px-4 py-2 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
+                    >
+                      <Plus className="h-4 w-4 text-brand-gold" />
+                      Crear Usuario
+                    </button>
+                  </div>
+                </div>
+
+                {showNewPerms &&
+                  renderPermissionMatrix(newOpPerms, (key) =>
+                    setNewOpPerms((prev) => ({ ...prev, [key]: !prev[key] }))
+                  )}
+              </form>
+
+              {/* Filtros de usuarios */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={opSearch}
+                    onChange={(e) => setOpSearch(e.target.value)}
+                    placeholder="Buscar usuario, nombre o área..."
+                    className="w-full rounded-xl border border-slate-200 bg-brand-neutral py-2 pr-3 pl-9 text-xs font-medium"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["all", "admin", "caja", "enfermeria"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setOpRoleFilter(r)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
+                        opRoleFilter === r
+                          ? "bg-brand-navy text-white"
+                          : "bg-brand-neutral text-slate-600 hover:bg-slate-200/70"
+                      }`}
+                    >
+                      {r === "all" ? "Todos" : ROLE_META[r].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Lista de usuarios con editor de rol y privilegios */}
+              <div className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200 bg-brand-white">
+                {filteredOperators.map((op) => {
+                  const isEditing = editingOpId === op.id;
+                  const meta = ROLE_META[op.role];
+                  const resolved = resolveOperatorPermissions(op);
+                  const activeCount = ALL_PERMISSION_KEYS.filter((k) => resolved[k]).length;
+
+                  return (
+                    <div key={op.id} className="p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-heading text-xs font-bold uppercase text-slate-900">
+                              {op.username}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${meta.badgeClass}`}
+                            >
+                              {meta.shortLabel}
+                            </span>
+                            <span className="rounded-full bg-brand-neutral px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {activeCount}/{ALL_PERMISSION_KEYS.length} privilegios
+                            </span>
+                            {op.accessPinHash && (
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-gold-soft px-2 py-0.5 text-[10px] font-bold text-brand-gold-dark">
+                                <KeyRound className="h-2.5 w-2.5" />
+                                PIN activo
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {op.fullName || "Sin nombre interno"}
+                            {op.location ? ` · ${op.location}` : ""}
+                            {op.area ? ` (${op.area})` : ""}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => (isEditing ? setEditingOpId(null) : startEditOperator(op))}
+                            className="inline-flex items-center gap-1 rounded-lg border border-brand-navy-border bg-brand-navy-soft px-2.5 py-1.5 text-[11px] font-bold text-brand-navy hover:bg-brand-navy hover:text-white"
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            {isEditing ? "Cerrar" : "Rol y Privilegios"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onRemoveOperator(op.id)}
+                            className="rounded-lg border border-brand-burgundy-border bg-brand-burgundy-soft p-1.5 text-brand-burgundy hover:bg-brand-burgundy hover:text-white"
+                            title="Eliminar usuario"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isEditing && (
+                        <div className="mt-3 space-y-3 rounded-2xl border border-brand-gold-border bg-brand-gold-soft/40 p-3.5">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                            <div className="sm:col-span-5">
+                              <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                                Rol del Usuario
+                              </label>
+                              <select
+                                value={editOpRole}
+                                onChange={(e) => {
+                                  const r = e.target.value as UserRole;
+                                  setEditOpRole(r);
+                                  setEditOpPerms({ ...ROLE_DEFAULT_PERMISSIONS[r] });
+                                }}
+                                className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-bold"
+                              >
+                                <option value="admin">Administrador (Control total)</option>
+                                <option value="caja">Caja (Pacientes + Comprobantes)</option>
+                                <option value="enfermeria">Enfermería (Órdenes + Holter + Hab. + Vacunas)</option>
+                              </select>
+                            </div>
+                            <div className="sm:col-span-4">
+                              <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                                Nuevo PIN (dejar vacío para mantener)
+                              </label>
+                              <input
+                                type="password"
+                                value={editOpPin}
+                                disabled={clearEditOpPin}
+                                onChange={(e) => setEditOpPin(e.target.value)}
+                                placeholder="Nuevo PIN opcional..."
+                                className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-bold disabled:opacity-50"
+                              />
+                            </div>
+                            <div className="flex items-end sm:col-span-3">
+                              {op.accessPinHash && (
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-bold text-brand-burgundy">
+                                  <input
+                                    type="checkbox"
+                                    checked={clearEditOpPin}
+                                    onChange={(e) => setClearEditOpPin(e.target.checked)}
+                                    className="h-3.5 w-3.5 accent-brand-burgundy"
+                                  />
+                                  Quitar PIN
+                                </label>
+                              )}
+                            </div>
+                          </div>
+
+                          {renderPermissionMatrix(editOpPerms, (key) =>
+                            setEditOpPerms((prev) => ({ ...prev, [key]: !prev[key] }))
+                          )}
+
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditingOpId(null)}
+                              className="rounded-xl border border-slate-300 bg-brand-white px-3.5 py-1.5 text-xs font-bold text-slate-700"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void saveEditOperator(op)}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-burgundy px-4 py-1.5 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
+                            >
+                              <Check className="h-3.5 w-3.5 text-brand-gold" />
+                              Guardar Privilegios
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: TARIFARIO DE IMAGENOLOGÍA */}
+          {tab === "imaging" && canManageImaging && (
             <div className="space-y-4">
               <form
                 onSubmit={handleCreateImagingType}
-                className="space-y-3 rounded-2xl border border-cyan-200 bg-cyan-50/60 p-4"
+                className="space-y-3 rounded-2xl border border-brand-cyan-border bg-brand-cyan-soft/50 p-4"
               >
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-cyan-950">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy">
                   Agregar Estudio al Tarifario de Imagenología
                 </h4>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
@@ -262,7 +703,7 @@ export function SupabaseAuthModal({
                     <select
                       value={newImgModality}
                       onChange={(e) => setNewImgModality(e.target.value)}
-                      className="w-full rounded-xl border border-cyan-200 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-800"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-2.5 py-2 text-xs font-bold text-slate-800"
                     >
                       {IMAGING_MODALITIES.map((m) => (
                         <option key={m} value={m}>
@@ -280,7 +721,7 @@ export function SupabaseAuthModal({
                       value={newImgSubcategory}
                       onChange={(e) => setNewImgSubcategory(e.target.value)}
                       placeholder="Ej. CRANEO, DOPPLER"
-                      className="w-full rounded-xl border border-cyan-200 bg-white px-3 py-2 text-xs font-semibold uppercase"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-semibold uppercase"
                     />
                   </div>
                   <div className="sm:col-span-6">
@@ -293,7 +734,7 @@ export function SupabaseAuthModal({
                       value={newImgName}
                       onChange={(e) => setNewImgName(e.target.value)}
                       placeholder="Ej. TAC DE CEREBRO SIMPLE / ECO ABDOMINAL"
-                      className="w-full rounded-xl border border-cyan-200 bg-white px-3 py-2 text-xs font-semibold uppercase"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-xs font-semibold uppercase"
                     />
                   </div>
                   <div className="sm:col-span-4">
@@ -306,7 +747,7 @@ export function SupabaseAuthModal({
                       min="0"
                       value={newImgPrice}
                       onChange={(e) => setNewImgPrice(e.target.value)}
-                      className="w-full rounded-xl border border-cyan-200 bg-white px-3 py-2 text-sm font-bold"
+                      className="w-full rounded-xl border border-slate-300 bg-brand-white px-3 py-2 text-sm font-bold"
                     />
                   </div>
                   <div className="flex items-end sm:col-span-8">
@@ -321,7 +762,6 @@ export function SupabaseAuthModal({
                 </div>
               </form>
 
-              {/* Buscador y filtro del tarifario */}
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative flex-1">
                   <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -330,13 +770,13 @@ export function SupabaseAuthModal({
                     value={imgSearch}
                     onChange={(e) => setImgSearch(e.target.value)}
                     placeholder="Filtrar tarifario por nombre o región..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs font-medium text-slate-900 focus:border-cyan-400 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-brand-neutral py-2 pr-3 pl-9 text-xs font-medium"
                   />
                 </div>
                 <select
                   value={imgModalityFilter}
                   onChange={(e) => setImgModalityFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-700"
+                  className="rounded-xl border border-slate-200 bg-brand-white px-3 py-2 text-xs font-bold text-slate-700"
                 >
                   <option value="ALL">Todas las modalidades ({imagingTypes.length})</option>
                   {IMAGING_MODALITIES.map((m) => (
@@ -347,201 +787,95 @@ export function SupabaseAuthModal({
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <p className="text-xs font-bold text-slate-500">
-                  Mostrando {filteredImaging.length} de {imagingTypes.length} estudios:
-                </p>
-                {filteredImaging.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-slate-200 py-6 text-center text-xs text-slate-400">
-                    No hay estudios registrados con ese filtro.
-                  </p>
-                ) : (
-                  <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200 bg-white">
-                    {filteredImaging.map((it) => {
-                      const isEditing = editingImgId === it.id;
-                      return (
-                        <div key={it.id} className="px-3.5 py-2.5">
-                          {isEditing ? (
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center">
-                              <select
-                                value={editImgModality}
-                                onChange={(e) => setEditImgModality(e.target.value)}
-                                className="rounded-lg border border-cyan-300 bg-white px-2 py-1 text-[11px] font-bold sm:col-span-3"
-                              >
-                                {IMAGING_MODALITIES.map((m) => (
-                                  <option key={m} value={m}>
-                                    {m}
-                                  </option>
-                                ))}
-                              </select>
-                              <input
-                                type="text"
-                                value={editImgName}
-                                onChange={(e) => setEditImgName(e.target.value)}
-                                className="rounded-lg border border-cyan-300 bg-white px-2.5 py-1 text-xs font-bold uppercase sm:col-span-5"
-                              />
-                              <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={editImgPrice}
-                                onChange={(e) => setEditImgPrice(e.target.value)}
-                                className="rounded-lg border border-cyan-300 bg-white px-2 py-1 text-right text-xs font-extrabold sm:col-span-2"
-                              />
-                              <div className="flex justify-end gap-1 sm:col-span-2">
-                                <button
-                                  type="button"
-                                  onClick={() => saveEditImaging(it.id)}
-                                  className="rounded-lg border border-emerald-300 bg-emerald-100 p-1.5 text-emerald-800 hover:bg-emerald-200"
-                                  title="Guardar cambios"
-                                >
-                                  <Check className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingImgId(null)}
-                                  className="rounded-lg border border-slate-200 bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
-                                  title="Cancelar"
-                                >
-                                  <X className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="rounded-md border border-cyan-200 bg-cyan-50 px-1.5 py-0.5 text-[10px] font-black text-cyan-900">
-                                    {it.modality || "OTROS"}
-                                  </span>
-                                  <p className="truncate text-xs font-bold text-slate-800">{it.name}</p>
-                                </div>
-                                <p className="mt-0.5 text-[11px] text-slate-500">
-                                  {it.subcategory ? `${it.subcategory} · ` : ""}
-                                  <strong className="text-emerald-800">${it.defaultPrice.toFixed(2)}</strong>
-                                </p>
-                              </div>
-                              <div className="flex shrink-0 items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => startEditImaging(it)}
-                                  className="rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-700 hover:bg-sky-100"
-                                  title="Editar tarifa"
-                                >
-                                  <Pencil className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onRemoveImagingType(it.id)}
-                                  className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-700 hover:bg-rose-100"
-                                  title="Eliminar estudio"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          )}
+              <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200 bg-brand-white">
+                {filteredImaging.map((it) => {
+                  const isEditing = editingImgId === it.id;
+                  return (
+                    <div key={it.id} className="px-3.5 py-2.5">
+                      {isEditing ? (
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center">
+                          <select
+                            value={editImgModality}
+                            onChange={(e) => setEditImgModality(e.target.value)}
+                            className="rounded-lg border border-brand-cyan bg-brand-white px-2 py-1 text-[11px] font-bold sm:col-span-3"
+                          >
+                            {IMAGING_MODALITIES.map((m) => (
+                              <option key={m} value={m}>
+                                {m}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="text"
+                            value={editImgName}
+                            onChange={(e) => setEditImgName(e.target.value)}
+                            className="rounded-lg border border-brand-cyan bg-brand-white px-2.5 py-1 text-xs font-bold uppercase sm:col-span-5"
+                          />
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={editImgPrice}
+                            onChange={(e) => setEditImgPrice(e.target.value)}
+                            className="rounded-lg border border-brand-cyan bg-brand-white px-2 py-1 text-right text-xs font-bold sm:col-span-2"
+                          />
+                          <div className="flex justify-end gap-1 sm:col-span-2">
+                            <button
+                              type="button"
+                              onClick={() => saveEditImaging(it.id)}
+                              className="rounded-lg bg-emerald-100 p-1.5 text-emerald-800 hover:bg-emerald-200"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingImgId(null)}
+                              className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: USUARIOS OPERADORES (diminutivo + info interna) */}
-          {tab === "operators" && (
-            <div className="space-y-4">
-              <form
-                onSubmit={handleCreateOperator}
-                className="space-y-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4"
-              >
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-950">
-                  Agregar Usuario Operador
-                </h4>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                  <div className="sm:col-span-4">
-                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
-                      Diminutivo *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newOpUser}
-                      onChange={(e) => setNewOpUser(e.target.value.toUpperCase())}
-                      placeholder="Ej. OP01"
-                      className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold uppercase"
-                    />
-                  </div>
-                  <div className="sm:col-span-8">
-                    <label className="mb-1 block text-[11px] font-bold text-slate-600">
-                      Colaborador (solo info interna)
-                    </label>
-                    <input
-                      type="text"
-                      value={newOpFullName}
-                      onChange={(e) => setNewOpFullName(e.target.value)}
-                      placeholder="Nombre completo interno"
-                      className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
-                  <div className="sm:col-span-6">
-                    <input
-                      type="text"
-                      value={newOpLocation}
-                      onChange={(e) => setNewOpLocation(e.target.value)}
-                      placeholder="Sede / Ubicación"
-                      className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <input
-                      type="text"
-                      value={newOpArea}
-                      onChange={(e) => setNewOpArea(e.target.value.toUpperCase())}
-                      placeholder="Área (FAR/CC)"
-                      className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs uppercase"
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <button
-                      type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl border border-indigo-300 bg-indigo-200 px-3 py-2 text-xs font-extrabold text-indigo-950 hover:bg-indigo-300/80"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Agregar
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-200 bg-white">
-                {operators.map((op) => (
-                  <div key={op.id} className="flex items-center justify-between gap-2 px-3.5 py-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-black uppercase text-indigo-900">{op.username}</p>
-                      <p className="truncate text-[10px] text-slate-500">
-                        {op.fullName || "Sin nombre interno"}
-                        {op.location ? ` · ${op.location}` : ""}
-                        {op.area ? ` (${op.area})` : ""}
-                      </p>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-md bg-brand-navy-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-navy">
+                                {it.modality || "OTROS"}
+                              </span>
+                              <p className="truncate text-xs font-bold text-slate-800">{it.name}</p>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-slate-500">
+                              {it.subcategory ? `${it.subcategory} · ` : ""}
+                              <strong className="text-brand-burgundy">${it.defaultPrice.toFixed(2)}</strong>
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditImaging(it)}
+                              className="rounded-lg border border-brand-navy-border bg-brand-navy-soft p-1.5 text-brand-navy hover:bg-brand-navy hover:text-white"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveImagingType(it.id)}
+                              className="rounded-lg border border-brand-burgundy-border bg-brand-burgundy-soft p-1.5 text-brand-burgundy hover:bg-brand-burgundy hover:text-white"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveOperator(op.id)}
-                      className="shrink-0 rounded-lg border border-rose-200 bg-rose-50 p-1 text-rose-700 hover:bg-rose-100"
-                      title="Eliminar usuario"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
 
-          {/* TAB 3: SESIÓN ADMIN */}
+          {/* TAB: SESIÓN DE ESTACIÓN */}
           {tab === "session" && (
             <>
               {authUser ? (
@@ -549,12 +883,9 @@ export function SupabaseAuthModal({
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                     <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-emerald-700">
                       <Cloud className="h-4 w-4" />
-                      Admin conectado en tiempo real
+                      Estación conectada a Supabase en tiempo real
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-slate-900">{authUser.email}</p>
-                    <p className="mt-1 text-[11px] text-emerald-800">
-                      Los comprobantes e ingresos se registran seleccionando el diminutivo del operador desde el catálogo privado de Supabase.
-                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">{authUser.email}</p>
                   </div>
                   <button
                     type="button"
@@ -562,18 +893,14 @@ export function SupabaseAuthModal({
                       await onSignOut();
                       onClose();
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-extrabold text-rose-700 hover:bg-rose-100"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-burgundy-border bg-brand-burgundy-soft py-2.5 text-xs font-bold text-brand-burgundy hover:bg-brand-burgundy hover:text-white"
                   >
                     <LogOut className="h-4 w-4" />
-                    Cerrar Sesión Admin
+                    Cerrar Conexión de Estación
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmitAuth} className="space-y-3.5">
-                  <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    Inicia sesión con el usuario único <strong>Admin</strong> de Supabase.
-                  </p>
-
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-600">Correo Admin</label>
                     <div className="relative">
@@ -588,9 +915,8 @@ export function SupabaseAuthModal({
                       />
                     </div>
                   </div>
-
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-600">Contraseña Admin</label>
+                    <label className="mb-1 block text-xs font-bold text-slate-600">Contraseña</label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                       <input
@@ -604,17 +930,15 @@ export function SupabaseAuthModal({
                       />
                     </div>
                   </div>
-
                   {errorMsg && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                    <div className="rounded-xl bg-brand-burgundy-soft px-3 py-2 text-xs font-bold text-brand-burgundy">
                       {errorMsg}
                     </div>
                   )}
-
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-xs font-bold text-white shadow-xs hover:bg-brand-burgundy-dark disabled:opacity-60"
+                    className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-xs font-bold text-white hover:bg-brand-burgundy-dark disabled:opacity-60"
                   >
                     {loading ? "Conectando..." : "Iniciar Sesión Admin"}
                   </button>

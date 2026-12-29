@@ -38,6 +38,7 @@ interface HolterMapaScreenProps {
   doctors: Doctor[];
   operators: Operator[];
   defaultUser: string;
+  canManageHolter: boolean;
   onAddDevice: (input: {
     code: string;
     name: string;
@@ -78,6 +79,7 @@ export function HolterMapaScreen({
   doctors,
   operators,
   defaultUser,
+  canManageHolter,
   onAddDevice,
   onRemoveDevice,
   onAddBooking,
@@ -288,14 +290,16 @@ export function HolterMapaScreen({
                 {formatMoney(summary.totalUsd)}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => openNewBooking()}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
-            >
-              <Plus className="h-4 w-4 text-brand-gold" />
-              Agendar Holter / MAPA
-            </button>
+            {canManageHolter && (
+              <button
+                type="button"
+                onClick={() => openNewBooking()}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+              >
+                <Plus className="h-4 w-4 text-brand-gold" />
+                Agendar Holter / MAPA
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void exportDeviceBookingsXlsx(filteredBookings)}
@@ -304,14 +308,16 @@ export function HolterMapaScreen({
               <Download className="h-4 w-4 text-brand-cyan-border" />
               Excel Contable
             </button>
-            <button
-              type="button"
-              onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
-            >
-              <Settings2 className="h-4 w-4 text-brand-gold-dark" />
-              Equipos ({activeDevices.length})
-            </button>
+            {canManageHolter && (
+              <button
+                type="button"
+                onClick={() => setConfigOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
+              >
+                <Settings2 className="h-4 w-4 text-brand-gold-dark" />
+                Equipos ({activeDevices.length})
+              </button>
+            )}
           </div>
         </div>
 
@@ -458,14 +464,16 @@ export function HolterMapaScreen({
                       <span className="tabular-clock rounded-xl bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-900">
                         Total día: {formatMoney(dayTotal)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => openNewBooking(undefined, dateStr)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-sky-300 bg-white px-2.5 py-1 text-xs font-extrabold text-sky-900 hover:bg-sky-50"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        Agendar este día
-                      </button>
+                      {canManageHolter && (
+                        <button
+                          type="button"
+                          onClick={() => openNewBooking(undefined, dateStr)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-sky-300 bg-white px-2.5 py-1 text-xs font-extrabold text-sky-900 hover:bg-sky-50"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Agendar este día
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -541,7 +549,7 @@ export function HolterMapaScreen({
                                 >
                                   {b.status}
                                 </span>
-                                {b.status === "agendado" && (
+                                {canManageHolter && b.status === "agendado" && (
                                   <button
                                     type="button"
                                     onClick={() => onUpdateStatus(b.id, "entregado")}
@@ -550,7 +558,7 @@ export function HolterMapaScreen({
                                     Entregar
                                   </button>
                                 )}
-                                {(b.status === "agendado" || b.status === "entregado") && (
+                                {canManageHolter && (b.status === "agendado" || b.status === "entregado") && (
                                   <>
                                     <button
                                       type="button"
@@ -570,7 +578,7 @@ export function HolterMapaScreen({
                                     </button>
                                   </>
                                 )}
-                                {b.status === "devuelto" && (
+                                {canManageHolter && b.status === "devuelto" && (
                                   <button
                                     type="button"
                                     onClick={() => onUpdateStatus(b.id, "entregado")}
@@ -699,14 +707,16 @@ export function HolterMapaScreen({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openNewBooking(dev.id)}
-                    className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-sky-200 bg-sky-100 py-2 text-xs font-extrabold text-sky-950 hover:bg-sky-200"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Agendar {dev.code}
-                  </button>
+                  {canManageHolter && (
+                    <button
+                      type="button"
+                      onClick={() => openNewBooking(dev.id)}
+                      className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-sky-200 bg-sky-100 py-2 text-xs font-extrabold text-sky-950 hover:bg-sky-200"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Agendar {dev.code}
+                    </button>
+                  )}
                 </div>
               );
             })}

@@ -26,8 +26,12 @@ interface MedicalSheetDrawerProps {
   doctors: Doctor[];
   vouchers: Voucher[];
   nowMs: number;
+  canAdmitPatient: boolean;
+  canCreateVoucher: boolean;
+  canCreatePaymentOrder: boolean;
   onClose: () => void;
   onOpenVoucherModal: (admissionId: string, kind: VoucherKind, hours?: number) => void;
+  onOpenPaymentOrders: () => void;
   onUpdateMedicalSheet: (admissionId: string, patch: Partial<Admission>) => void;
   onOpenDischargeModal: (admissionId: string) => void;
 }
@@ -39,8 +43,12 @@ export function MedicalSheetDrawer({
   doctors,
   vouchers,
   nowMs,
+  canAdmitPatient,
+  canCreateVoucher,
+  canCreatePaymentOrder,
   onClose,
   onOpenVoucherModal,
+  onOpenPaymentOrders,
   onUpdateMedicalSheet,
   onOpenDischargeModal,
 }: MedicalSheetDrawerProps) {
@@ -184,48 +192,65 @@ export function MedicalSheetDrawer({
               </div>
             </div>
 
-            {admission.status === "active" && (
+            {admission.status === "active" && (canCreateVoucher || canCreatePaymentOrder) && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenVoucherModal(admission.id, "stay", 12)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-100 px-2.5 py-2 text-xs font-extrabold text-teal-900 hover:bg-teal-200/80"
-                >
-                  <Clock className="h-3.5 w-3.5" />
-                  +12h
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenVoucherModal(admission.id, "stay", 24)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-100 px-2.5 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-200/80"
-                >
-                  <Clock className="h-3.5 w-3.5" />
-                  +24h
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenVoucherModal(admission.id, "consumption")}
-                  className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-100 px-2.5 py-2 text-xs font-extrabold text-sky-900 hover:bg-sky-200/80"
-                >
-                  <Receipt className="h-3.5 w-3.5" />
-                  +Ítem
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenVoucherModal(admission.id, "visit")}
-                  className="inline-flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-100 px-2.5 py-2 text-xs font-extrabold text-violet-900 hover:bg-violet-200/80"
-                >
-                  <Stethoscope className="h-3.5 w-3.5" />
-                  +Visita
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenVoucherModal(admission.id, "imaging")}
-                  className="inline-flex items-center gap-1 rounded-xl border border-cyan-200 bg-cyan-100 px-2.5 py-2 text-xs font-extrabold text-cyan-900 hover:bg-cyan-200/80"
-                >
-                  <Scan className="h-3.5 w-3.5" />
-                  +Imagen.
-                </button>
+                {canCreateVoucher && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVoucherModal(admission.id, "stay", 12)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-100 px-2.5 py-2 text-xs font-extrabold text-teal-900 hover:bg-teal-200/80"
+                    >
+                      <Clock className="h-3.5 w-3.5" />
+                      +12h
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVoucherModal(admission.id, "stay", 24)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-100 px-2.5 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-200/80"
+                    >
+                      <Clock className="h-3.5 w-3.5" />
+                      +24h
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVoucherModal(admission.id, "consumption")}
+                      className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-100 px-2.5 py-2 text-xs font-extrabold text-sky-900 hover:bg-sky-200/80"
+                    >
+                      <Receipt className="h-3.5 w-3.5" />
+                      +Ítem
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVoucherModal(admission.id, "visit")}
+                      className="inline-flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-100 px-2.5 py-2 text-xs font-extrabold text-violet-900 hover:bg-violet-200/80"
+                    >
+                      <Stethoscope className="h-3.5 w-3.5" />
+                      +Visita
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVoucherModal(admission.id, "imaging")}
+                      className="inline-flex items-center gap-1 rounded-xl border border-cyan-200 bg-cyan-100 px-2.5 py-2 text-xs font-extrabold text-cyan-900 hover:bg-cyan-200/80"
+                    >
+                      <Scan className="h-3.5 w-3.5" />
+                      +Imagen.
+                    </button>
+                  </>
+                )}
+                {canCreatePaymentOrder && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenPaymentOrders();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl bg-brand-cyan px-3 py-2 text-xs font-bold text-white hover:bg-brand-cyan-dark"
+                  >
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    Orden a Pagar
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -303,14 +328,16 @@ export function MedicalSheetDrawer({
                       Diagnóstico Principal
                     </h4>
                   </div>
-                  <button
-                    type="button"
-                    onClick={startEdit}
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                    Editar ficha
-                  </button>
+                  {canAdmitPatient && (
+                    <button
+                      type="button"
+                      onClick={startEdit}
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      Editar ficha
+                    </button>
+                  )}
                 </div>
                 <p className="text-sm font-semibold leading-relaxed text-slate-900">
                   {admission.diagnosis}
@@ -559,33 +586,35 @@ export function MedicalSheetDrawer({
         </div>
 
         {/* Footer: Generar Alta Médica e Informe Final */}
-        <div className="border-t border-slate-200 bg-white px-5 py-3.5">
-          {admission.status === "active" ? (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenDischargeModal(admission.id);
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-burgundy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark"
-            >
-              <ClipboardCheck className="h-4 w-4 text-brand-gold" />
-              Generar Alta Médica e Informe Final
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenDischargeModal(admission.id);
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-navy-dark"
-            >
-              <ClipboardCheck className="h-4 w-4 text-brand-gold" />
-              Ver Informe Final de Alta Médica
-            </button>
-          )}
-        </div>
+        {(admission.status !== "active" || canAdmitPatient) && (
+          <div className="border-t border-slate-200 bg-white px-5 py-3.5">
+            {admission.status === "active" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenDischargeModal(admission.id);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-burgundy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+              >
+                <ClipboardCheck className="h-4 w-4 text-brand-gold" />
+                Generar Alta Médica e Informe Final
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenDischargeModal(admission.id);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-navy-dark"
+              >
+                <ClipboardCheck className="h-4 w-4 text-brand-gold" />
+                Ver Informe Final de Alta Médica
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -45,8 +45,9 @@ export function createSeedState(nowMs = Date.now()): HospitalState {
       { id: "img-5", name: "Densitometría Ósea (Demo)", modality: "DENSITOMETRIA", subcategory: "GENERAL", defaultPrice: 30, isActive: true, createdAt: hoursAgo(nowMs, 48) },
     ],
     operators: [
-      { id: "op-1", tulaCode: 1, username: "OP01", fullName: "Operador Demo 1", location: "Sede Principal", area: "CC", isActive: true, createdAt: hoursAgo(nowMs, 48) },
-      { id: "op-2", tulaCode: 2, username: "OP02", fullName: "Operador Demo 2", location: "Sede Principal", area: "FAR", isActive: true, createdAt: hoursAgo(nowMs, 48) },
+      { id: "op-admin", tulaCode: 0, username: "ADMIN", fullName: "Administrador General", location: "Sede Principal", area: "ADM", role: "admin", permissions: {}, accessPinHash: "", isActive: true, createdAt: hoursAgo(nowMs, 48) },
+      { id: "op-1", tulaCode: 1, username: "CAJA01", fullName: "Operador Caja Demo", location: "Sede Principal", area: "CAJA", role: "caja", permissions: {}, accessPinHash: "", isActive: true, createdAt: hoursAgo(nowMs, 48) },
+      { id: "op-2", tulaCode: 2, username: "ENF01", fullName: "Lic. Enfermería Demo", location: "Sede Principal", area: "ENF", role: "enfermeria", permissions: {}, accessPinHash: "", isActive: true, createdAt: hoursAgo(nowMs, 48) },
     ],
     monitoringDevices: [
       { id: "dev-h1", code: "HOLTER-01", name: "Holter ECG #1", deviceType: "holter", defaultPrice: 60, isActive: true, createdAt: hoursAgo(nowMs, 48) },
@@ -540,6 +541,7 @@ export function createSeedState(nowMs = Date.now()): HospitalState {
         createdAt: hoursAgo(nowMs, 1.5),
       },
     ],
+    paymentOrders: [],
     notes: [
       {
         id: "note-1",

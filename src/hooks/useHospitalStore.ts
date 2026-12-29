@@ -17,10 +17,14 @@ import type {
   MonitoringDevice,
   NewAdmissionInput,
   NewDeviceBookingInput,
+  NewPaymentOrderInput,
   NewVaccineAssignmentInput,
   NewVoucherInput,
   Operator,
+  PaymentOrder,
   Room,
+  UserPermissions,
+  UserRole,
   VaccineAssignment,
   VaccineCatalogItem,
   VaccineStatus,
@@ -29,6 +33,7 @@ import type {
 } from "@/types/hospital";
 import { createSeedState } from "@/lib/seed-data";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
+import { normalizeRole, resolveOperatorPermissions } from "@/lib/permissions";
 import {
   addStayHours,
   doDateRangesOverlap,
@@ -38,6 +43,7 @@ import {
 } from "@/lib/time";
 
 const STORAGE_KEY = "hospicontrol_24h_local_fallback_v5";
+const SESSION_OPERATOR_KEY = "hospicontrol_active_operator_id_v1";
 
 function createEmptyState(): HospitalState {
   const defaultRate = Number(process.env.NEXT_PUBLIC_DEFAULT_24H_RATE || 35);
@@ -55,6 +61,7 @@ function createEmptyState(): HospitalState {
     beds: [],
     admissions: [],
     vouchers: [],
+    paymentOrders: [],
     notes: [],
     activeUser: "",
     activeShift: getCurrentShift(),
@@ -83,6 +90,14 @@ export function useHospitalStore() {
   const [hydrated, setHydrated] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [activeOperatorId, setActiveOperatorId] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return window.sessionStorage.getItem(SESSION_OPERATOR_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [syncMode, setSyncMode] = useState<"local" | "supabase">(
     supabaseEnabled ? "supabase" : "local"
   );
@@ -135,6 +150,7 @@ export function useHospitalStore() {
       bookRes,
       vacCatRes,
       vacAsgRes,
+      payOrdRes,
     ] = await Promise.all([
       supabase.from("rooms").select("*").order("display_order", { ascending: true }),
       supabase.from("beds").select("*").order("display_order", { ascending: true }),
@@ -156,6 +172,7 @@ export function useHospitalStore() {
         .select("*")
         .order("scheduled_date", { ascending: true })
         .order("scheduled_time", { ascending: true }),
+      supabase.from("payment_orders").select("*").order("created_at", { ascending: false }),
     ]);
 
     const firstError =
@@ -170,7 +187,8 @@ export function useHospitalStore() {
       devRes.error ||
       bookRes.error ||
       vacCatRes.error ||
-      vacAsgRes.error;
+      vacAsgRes.error ||
+      payOrdRes.error;
 
     if (firstError) {
       showToast(`Error leyendo Supabase: ${firstError.message}`, "error");
@@ -203,6 +221,9 @@ export function useHospitalStore() {
         fullName: op.full_name ?? "",
         location: op.location ?? "",
         area: op.area ?? "",
+        role: normalizeRole(op.role),
+        permissions: op.permissions && typeof op.permissions === "object" ? op.permissions : {},
+        accessPinHash: op.access_pin_hash ?? "",
         isActive: op.is_active ?? true,
         createdAt: op.created_at,
       })),
@@ -325,6 +346,28 @@ export function useHospitalStore() {
         shift: v.shift,
         voided: v.voided,
         createdAt: v.created_at,
+      })),
+      paymentOrders: (payOrdRes.data ?? []).map((po) => ({
+        id: po.id,
+        orderNumber: po.order_number,
+        admissionId: po.admission_id ?? null,
+        patientName: po.patient_name,
+        bedCode: po.bed_code ?? "",
+        category: po.category,
+        description: po.description,
+        items: Array.isArray(po.items) ? po.items : [],
+        estimatedAmount: Number(po.estimated_amount ?? 0),
+        hoursRequested: Number(po.hours_requested ?? 0),
+        doctorName: po.doctor_name || undefined,
+        priority: po.priority === "urgente" ? "urgente" : "normal",
+        status: po.status,
+        requestedByName: po.requested_by_name,
+        paidByName: po.paid_by_name ?? "",
+        receiptNumber: po.receipt_number ?? "",
+        voucherId: po.voucher_id ?? null,
+        notes: po.notes ?? "",
+        paidAt: po.paid_at ?? null,
+        createdAt: po.created_at,
       })),
       notes: (notesRes.data ?? []).map((n) => ({
         id: n.id,
@@ -449,6 +492,9 @@ export function useHospitalStore() {
         void fetchFromSupabase();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "vaccine_assignments" }, () => {
+        void fetchFromSupabase();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "payment_orders" }, () => {
         void fetchFromSupabase();
       })
       .subscribe();
@@ -626,6 +672,20 @@ export function useHospitalStore() {
         ...prev,
         activeUser: operatorName,
         vouchers: [newVoucher, ...prev.vouchers],
+        paymentOrders: input.paymentOrderId
+          ? prev.paymentOrders.map((po) =>
+              po.id === input.paymentOrderId
+                ? {
+                    ...po,
+                    status: "pagada",
+                    receiptNumber: newVoucher.receiptNumber,
+                    paidByName: operatorName,
+                    voucherId: newVoucher.id,
+                    paidAt: new Date(now).toISOString(),
+                  }
+                : po
+            )
+          : prev.paymentOrders,
         notes: visitNote ? [visitNote, ...prev.notes] : prev.notes,
         admissions: prev.admissions.map((a) =>
           a.id === admission.id
@@ -692,6 +752,19 @@ export function useHospitalStore() {
                 note: visitNote.note,
                 created_by: authUser.id,
               });
+            }
+            if (input.paymentOrderId) {
+              await sb
+                .from("payment_orders")
+                .update({
+                  status: "pagada",
+                  receipt_number: newVoucher.receiptNumber,
+                  paid_by_name: operatorName,
+                  voucher_id: newVoucher.id,
+                  paid_at: new Date(now).toISOString(),
+                  updated_at: new Date(now).toISOString(),
+                })
+                .eq("id", input.paymentOrderId);
             }
           }
         }
@@ -1597,9 +1670,18 @@ export function useHospitalStore() {
   );
 
   const addOperator = useCallback(
-    (input: { username: string; fullName?: string; location?: string; area?: string }) => {
+    (input: {
+      username: string;
+      fullName?: string;
+      location?: string;
+      area?: string;
+      role?: UserRole;
+      permissions?: Partial<UserPermissions>;
+      accessPinHash?: string;
+    }) => {
       const cleanUser = input.username.trim().toUpperCase();
       if (!cleanUser) return;
+      const role = normalizeRole(input.role ?? "caja");
       const item: Operator = {
         id: generateUuid(),
         tulaCode: null,
@@ -1607,6 +1689,9 @@ export function useHospitalStore() {
         fullName: input.fullName?.trim() ?? "",
         location: input.location?.trim() ?? "",
         area: input.area?.trim() ?? "",
+        role,
+        permissions: input.permissions ?? {},
+        accessPinHash: input.accessPinHash ?? "",
         isActive: true,
         createdAt: new Date().toISOString(),
       };
@@ -1625,6 +1710,9 @@ export function useHospitalStore() {
               full_name: item.fullName,
               location: item.location,
               area: item.area,
+              role: item.role,
+              permissions: item.permissions,
+              access_pin_hash: item.accessPinHash,
               is_active: true,
             })
             .then(({ error }) => {
@@ -1632,7 +1720,7 @@ export function useHospitalStore() {
                 showToast(`Error guardando usuario: ${error.message}`, "error");
                 void fetchFromSupabase();
               } else {
-                showToast(`Usuario ${item.username} agregado`, "ok");
+                showToast(`Usuario ${item.username} (${item.role.toUpperCase()}) agregado`, "ok");
               }
             });
           return;
@@ -1641,6 +1729,272 @@ export function useHospitalStore() {
       showToast(`Usuario ${item.username} agregado`, "ok");
     },
     [supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  const updateOperator = useCallback(
+    (
+      id: string,
+      patch: {
+        fullName?: string;
+        location?: string;
+        area?: string;
+        role?: UserRole;
+        permissions?: Partial<UserPermissions>;
+        accessPinHash?: string;
+        isActive?: boolean;
+      }
+    ) => {
+      setState((prev) => ({
+        ...prev,
+        operators: prev.operators.map((op) =>
+          op.id === id
+            ? {
+                ...op,
+                ...(patch.fullName !== undefined ? { fullName: patch.fullName.trim() } : {}),
+                ...(patch.location !== undefined ? { location: patch.location.trim() } : {}),
+                ...(patch.area !== undefined ? { area: patch.area.trim().toUpperCase() } : {}),
+                ...(patch.role !== undefined ? { role: normalizeRole(patch.role) } : {}),
+                ...(patch.permissions !== undefined ? { permissions: patch.permissions } : {}),
+                ...(patch.accessPinHash !== undefined ? { accessPinHash: patch.accessPinHash } : {}),
+                ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
+              }
+            : op
+        ),
+      }));
+
+      if (supabaseEnabled && authUser) {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          const dbPatch: Record<string, unknown> = {};
+          if (patch.fullName !== undefined) dbPatch.full_name = patch.fullName.trim();
+          if (patch.location !== undefined) dbPatch.location = patch.location.trim();
+          if (patch.area !== undefined) dbPatch.area = patch.area.trim().toUpperCase();
+          if (patch.role !== undefined) dbPatch.role = normalizeRole(patch.role);
+          if (patch.permissions !== undefined) dbPatch.permissions = patch.permissions;
+          if (patch.accessPinHash !== undefined) dbPatch.access_pin_hash = patch.accessPinHash;
+          if (patch.isActive !== undefined) dbPatch.is_active = patch.isActive;
+          void sb
+            .from("operators")
+            .update(dbPatch)
+            .eq("id", id)
+            .then(({ error }) => {
+              if (error) {
+                showToast(`Error actualizando usuario: ${error.message}`, "error");
+                void fetchFromSupabase();
+              } else {
+                showToast("Rol y privilegios de usuario actualizados", "ok");
+              }
+            });
+          return;
+        }
+      }
+      showToast("Privilegios actualizados", "ok");
+    },
+    [supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  // ==================== ÓRDENES A PAGAR (ENFERMERÍA -> CAJA) ====================
+  const nextOrderSuggestion = useMemo(() => {
+    const nums = state.paymentOrders
+      .map((po) => {
+        const m = po.orderNumber.match(/(\d+)$/);
+        return m ? Number(m[1]) : 0;
+      })
+      .filter((n) => Number.isFinite(n));
+    const maxNum = nums.length > 0 ? Math.max(...nums) : 0;
+    return `ORD-${String(maxNum + 1).padStart(4, "0")}`;
+  }, [state.paymentOrders]);
+
+  const addPaymentOrder = useCallback(
+    (input: NewPaymentOrderInput) => {
+      const nowIso = new Date().toISOString();
+      const requester = input.requestedByName.trim().toUpperCase() || state.activeUser || "ENF";
+      const item: PaymentOrder = {
+        id: generateUuid(),
+        orderNumber: nextOrderSuggestion,
+        admissionId: input.admissionId ?? null,
+        patientName: input.patientName.trim(),
+        bedCode: input.bedCode?.trim() ?? "",
+        category: input.category,
+        description: input.description.trim(),
+        items: input.items ?? [],
+        estimatedAmount: Number((Number(input.estimatedAmount) || 0).toFixed(2)),
+        hoursRequested: Math.max(0, Number(input.hoursRequested) || 0),
+        doctorName: input.doctorName?.trim() || undefined,
+        priority: input.priority ?? "normal",
+        status: "pendiente",
+        requestedByName: requester,
+        paidByName: "",
+        receiptNumber: "",
+        voucherId: null,
+        notes: input.notes?.trim() ?? "",
+        paidAt: null,
+        createdAt: nowIso,
+      };
+
+      setState((prev) => ({
+        ...prev,
+        activeUser: requester,
+        paymentOrders: [item, ...prev.paymentOrders],
+      }));
+
+      if (supabaseEnabled && authUser) {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          void sb
+            .from("payment_orders")
+            .insert({
+              id: item.id,
+              order_number: item.orderNumber,
+              admission_id: item.admissionId,
+              patient_name: item.patientName,
+              bed_code: item.bedCode,
+              category: item.category,
+              description: item.description,
+              items: item.items,
+              estimated_amount: item.estimatedAmount,
+              hours_requested: item.hoursRequested,
+              doctor_name: item.doctorName ?? "",
+              priority: item.priority,
+              status: "pendiente",
+              requested_by_name: item.requestedByName,
+              notes: item.notes,
+              created_by: authUser.id,
+            })
+            .then(({ error }) => {
+              if (error) {
+                showToast(`Error creando orden a pagar: ${error.message}`, "error");
+                void fetchFromSupabase();
+              } else {
+                showToast(`Orden ${item.orderNumber} enviada a Caja (${item.patientName})`, "ok");
+              }
+            });
+          return;
+        }
+      }
+      showToast(`Orden ${item.orderNumber} enviada a Caja`, "ok");
+    },
+    [nextOrderSuggestion, state.activeUser, supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  const markPaymentOrderPaid = useCallback(
+    (orderId: string, details: { receiptNumber: string; paidByName: string; finalAmount?: number }) => {
+      const nowIso = new Date().toISOString();
+      const cashier = details.paidByName.trim().toUpperCase() || state.activeUser || "CAJA";
+      const receipt = details.receiptNumber.trim();
+      setState((prev) => ({
+        ...prev,
+        activeUser: cashier,
+        paymentOrders: prev.paymentOrders.map((po) =>
+          po.id === orderId
+            ? {
+                ...po,
+                status: "pagada",
+                receiptNumber: receipt,
+                paidByName: cashier,
+                estimatedAmount:
+                  details.finalAmount !== undefined
+                    ? Number(details.finalAmount.toFixed(2))
+                    : po.estimatedAmount,
+                paidAt: nowIso,
+              }
+            : po
+        ),
+      }));
+
+      if (supabaseEnabled && authUser) {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          const patch: Record<string, unknown> = {
+            status: "pagada",
+            receipt_number: receipt,
+            paid_by_name: cashier,
+            paid_at: nowIso,
+            updated_at: nowIso,
+          };
+          if (details.finalAmount !== undefined) {
+            patch.estimated_amount = Number(details.finalAmount.toFixed(2));
+          }
+          void sb
+            .from("payment_orders")
+            .update(patch)
+            .eq("id", orderId)
+            .then(({ error }) => {
+              if (error) {
+                showToast(`Error cobrando orden: ${error.message}`, "error");
+                void fetchFromSupabase();
+              } else {
+                showToast(`Orden cobrada con comprobante #${receipt}`, "ok");
+              }
+            });
+          return;
+        }
+      }
+      showToast(`Orden cobrada con comprobante #${receipt}`, "ok");
+    },
+    [state.activeUser, supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  const cancelPaymentOrder = useCallback(
+    (orderId: string) => {
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        paymentOrders: prev.paymentOrders.map((po) =>
+          po.id === orderId ? { ...po, status: "cancelada" } : po
+        ),
+      }));
+      if (supabaseEnabled && authUser) {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          void sb
+            .from("payment_orders")
+            .update({ status: "cancelada", updated_at: nowIso })
+            .eq("id", orderId)
+            .then(({ error }) => {
+              if (error) {
+                showToast(`Error cancelando orden: ${error.message}`, "error");
+                void fetchFromSupabase();
+              }
+            });
+        }
+      }
+      showToast("Orden a pagar cancelada", "warn");
+    },
+    [supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  const activeOperator = useMemo(() => {
+    if (!activeOperatorId) return null;
+    return state.operators.find((op) => op.id === activeOperatorId && op.isActive) ?? null;
+  }, [activeOperatorId, state.operators]);
+
+  const activeRole: UserRole = activeOperator ? activeOperator.role : "admin";
+  const permissions: UserPermissions = useMemo(
+    () => resolveOperatorPermissions(activeOperator),
+    [activeOperator]
+  );
+
+  const selectActiveOperator = useCallback(
+    (operatorId: string | null) => {
+      setActiveOperatorId(operatorId);
+      try {
+        if (operatorId) window.sessionStorage.setItem(SESSION_OPERATOR_KEY, operatorId);
+        else window.sessionStorage.removeItem(SESSION_OPERATOR_KEY);
+      } catch {
+        // Ignorar
+      }
+      if (operatorId) {
+        const found = state.operators.find((o) => o.id === operatorId);
+        if (found) {
+          setState((prev) => ({ ...prev, activeUser: found.username }));
+          showToast(`Sesión activa: ${found.username} (${found.role.toUpperCase()})`, "ok");
+        }
+      } else {
+        showToast("Sesión activa: ADMIN (Control Total)", "ok");
+      }
+    },
+    [state.operators, showToast]
   );
 
   const removeOperator = useCallback(
@@ -2177,9 +2531,14 @@ export function useHospitalStore() {
     nowMs,
     supabaseEnabled,
     authUser,
+    activeOperator,
+    activeRole,
+    permissions,
+    selectActiveOperator,
     syncMode,
     toast,
     nextReceiptSuggestion,
+    nextOrderSuggestion,
     activeAdmissionsByBed,
     signInWithSupabase,
     signOutSupabase,
@@ -2199,7 +2558,11 @@ export function useHospitalStore() {
     updateImagingType,
     removeImagingType,
     addOperator,
+    updateOperator,
     removeOperator,
+    addPaymentOrder,
+    markPaymentOrderPaid,
+    cancelPaymentOrder,
     addMonitoringDevice,
     removeMonitoringDevice,
     addDeviceBooking,

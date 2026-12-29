@@ -1,12 +1,31 @@
 export type WingSide = "left" | "right";
 export type ShiftName = "Mañana" | "Tarde" | "Noche";
 export type VoucherKind = "stay" | "consumption" | "visit" | "imaging" | "mixed";
+export type PaymentOrderCategory = VoucherKind | "holter" | "vaccine";
+export type PaymentOrderPriority = "normal" | "urgente";
+export type PaymentOrderStatus = "pendiente" | "pagada" | "cancelada";
 export type AdmissionStatus = "active" | "discharged";
-export type ScreenTab = "dashboard" | "consumos" | "ingresos" | "holter" | "vacunas";
+export type ScreenTab = "dashboard" | "ordenes" | "consumos" | "ingresos" | "holter" | "vacunas";
 export type DeviceType = "holter" | "mapa";
 export type BookingStatus = "agendado" | "entregado" | "devuelto" | "cancelado";
 export type VaccineStatus = "agendada" | "aplicada" | "cancelada";
 export type DischargeType = string;
+
+export type UserRole = "admin" | "caja" | "enfermeria";
+
+export type PermissionKey =
+  | "admit_patient"
+  | "create_voucher"
+  | "void_voucher"
+  | "create_payment_order"
+  | "manage_holter"
+  | "manage_rooms"
+  | "manage_vaccines"
+  | "view_reports"
+  | "manage_imaging_catalog"
+  | "manage_users";
+
+export type UserPermissions = Record<PermissionKey, boolean>;
 
 export interface Doctor {
   id: string;
@@ -44,8 +63,49 @@ export interface Operator {
   fullName: string;
   location: string;
   area: string;
+  role: UserRole;
+  permissions: Partial<UserPermissions>;
+  accessPinHash: string;
   isActive: boolean;
   createdAt: string;
+}
+
+export interface PaymentOrder {
+  id: string;
+  orderNumber: string;
+  admissionId: string | null;
+  patientName: string;
+  bedCode: string;
+  category: PaymentOrderCategory;
+  description: string;
+  items: VoucherLineItem[];
+  estimatedAmount: number;
+  hoursRequested: number;
+  doctorName?: string;
+  priority: PaymentOrderPriority;
+  status: PaymentOrderStatus;
+  requestedByName: string;
+  paidByName: string;
+  receiptNumber: string;
+  voucherId: string | null;
+  notes: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface NewPaymentOrderInput {
+  admissionId: string | null;
+  patientName: string;
+  bedCode?: string;
+  category: PaymentOrderCategory;
+  description: string;
+  items?: VoucherLineItem[];
+  estimatedAmount: number;
+  hoursRequested?: number;
+  doctorName?: string;
+  priority: PaymentOrderPriority;
+  requestedByName: string;
+  notes?: string;
 }
 
 export interface MonitoringDevice {
@@ -256,6 +316,7 @@ export interface HospitalState {
   beds: Bed[];
   admissions: Admission[];
   vouchers: Voucher[];
+  paymentOrders: PaymentOrder[];
   notes: ClinicalNote[];
   activeUser: string;
   activeShift: ShiftName;
@@ -274,6 +335,7 @@ export interface NewVoucherInput {
   hoursToAdd: number;
   recordedByName: string;
   shift: ShiftName;
+  paymentOrderId?: string;
 }
 
 export interface NewAdmissionInput {
@@ -305,6 +367,7 @@ export interface NewAdmissionInput {
   // Usuario libre registrado al finalizar
   recordedByName: string;
   shift: ShiftName;
+  paymentOrderId?: string;
 }
 
 export interface DischargeInput {

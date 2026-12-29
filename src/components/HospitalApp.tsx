@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
+  ClipboardList,
   Cloud,
   FileSpreadsheet,
   HardDrive,
@@ -13,12 +14,15 @@ import {
   Receipt,
   RefreshCw,
   Syringe,
+  UserCheck,
 } from "lucide-react";
-import type { ScreenTab, VoucherKind } from "@/types/hospital";
+import type { PaymentOrder, ScreenTab, VoucherKind } from "@/types/hospital";
 import { useHospitalStore } from "@/hooks/useHospitalStore";
 import { formatTimeOnly } from "@/lib/time";
+import { ROLE_META } from "@/lib/permissions";
 import { FundasenBrandMark } from "@/components/FundasenBrandMark";
 import { DashboardScreen } from "@/components/DashboardScreen";
+import { PaymentOrdersScreen } from "@/components/PaymentOrdersScreen";
 import { ConsumosScreen } from "@/components/ConsumosScreen";
 import { IngresoExcelScreen } from "@/components/IngresoExcelScreen";
 import { HolterMapaScreen } from "@/components/HolterMapaScreen";
@@ -29,6 +33,7 @@ import { AdmissionModal } from "@/components/AdmissionModal";
 import { MedicalDischargeModal } from "@/components/MedicalDischargeModal";
 import { FloorPlanConfigModal } from "@/components/FloorPlanConfigModal";
 import { SupabaseAuthModal, type AdminModalTab } from "@/components/SupabaseAuthModal";
+import { RoleSwitcherModal } from "@/components/RoleSwitcherModal";
 
 export function HospitalApp() {
   const {
@@ -37,6 +42,10 @@ export function HospitalApp() {
     nowMs,
     supabaseEnabled,
     authUser,
+    activeOperator,
+    activeRole,
+    permissions,
+    selectActiveOperator,
     syncMode,
     toast,
     nextReceiptSuggestion,
@@ -58,7 +67,11 @@ export function HospitalApp() {
     updateImagingType,
     removeImagingType,
     addOperator,
+    updateOperator,
     removeOperator,
+    addPaymentOrder,
+    markPaymentOrderPaid,
+    cancelPaymentOrder,
     addMonitoringDevice,
     removeMonitoringDevice,
     addDeviceBooking,
@@ -80,13 +93,15 @@ export function HospitalApp() {
     admissionId?: string;
     kind: VoucherKind;
     hours?: number;
-  }>({ open: false, kind: "stay", hours: 24 });
+    prefillOrder?: PaymentOrder | null;
+  }>({ open: false, kind: "stay", hours: 24, prefillOrder: null });
   const [admissionModal, setAdmissionModal] = useState<{ open: boolean; bedId?: string }>({
     open: false,
   });
   const [floorConfigOpen, setFloorConfigOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [adminModalTab, setAdminModalTab] = useState<AdminModalTab>("imaging");
+  const [adminModalTab, setAdminModalTab] = useState<AdminModalTab>("operators");
+  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
 
   // Estado del acceso Admin inicial cuando Supabase está configurado sin sesión
   const [gateEmail, setGateEmail] = useState("");
@@ -100,6 +115,74 @@ export function HospitalApp() {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
   }, []);
+
+  const pendingOrdersCount = useMemo(
+    () => state.paymentOrders.filter((o) => o.status === "pendiente").length,
+    [state.paymentOrders]
+  );
+
+  const navItems = useMemo(() => {
+    const all: {
+      id: ScreenTab;
+      label: string;
+      shortLabel: string;
+      icon: typeof LayoutGrid;
+      allowed: boolean;
+      badge?: number;
+    }[] = [
+      {
+        id: "dashboard",
+        label: "1. Dashboard Principal",
+        shortLabel: "Dashboard",
+        icon: LayoutGrid,
+        allowed: true,
+      },
+      {
+        id: "ordenes",
+        label: "2. Órdenes a Pagar",
+        shortLabel: "Órdenes",
+        icon: ClipboardList,
+        allowed: permissions.create_payment_order || permissions.create_voucher,
+        badge: pendingOrdersCount,
+      },
+      {
+        id: "consumos",
+        label: "3. Procedimientos / Ítems",
+        shortLabel: "Proced./Ítems",
+        icon: Receipt,
+        allowed: permissions.create_voucher || permissions.void_voucher || permissions.view_reports,
+      },
+      {
+        id: "ingresos",
+        label: "4. Ingreso / Excel",
+        shortLabel: "Excel / Alta",
+        icon: FileSpreadsheet,
+        allowed: permissions.view_reports || permissions.admit_patient,
+      },
+      {
+        id: "holter",
+        label: "5. Holter / MAPA",
+        shortLabel: "Holter/MAPA",
+        icon: HeartPulse,
+        allowed: permissions.manage_holter || permissions.create_voucher,
+      },
+      {
+        id: "vacunas",
+        label: "6. Vacunas",
+        shortLabel: "Vacunas",
+        icon: Syringe,
+        allowed: permissions.manage_vaccines || permissions.create_voucher,
+      },
+    ];
+    return all.filter((item) => item.allowed);
+  }, [permissions, pendingOrdersCount]);
+
+  // Si al cambiar de rol la pestaña actual ya no está permitida, volver al Dashboard
+  useEffect(() => {
+    if (!navItems.some((item) => item.id === activeScreen)) {
+      setActiveScreen("dashboard");
+    }
+  }, [navItems, activeScreen]);
 
   // Pantalla de carga inicial luminosa
   if (supabaseEnabled && loading) {
@@ -121,7 +204,7 @@ export function HospitalApp() {
     );
   }
 
-  // Pantalla de Acceso Único Admin con identidad Fundasen
+  // Pantalla de Acceso Inicial a la Estación
   if (supabaseEnabled && !authUser) {
     const handleGateSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
@@ -149,7 +232,7 @@ export function HospitalApp() {
 
           <form onSubmit={handleGateSubmit} className="space-y-4 p-6 sm:p-7">
             <p className="rounded-2xl border border-brand-navy-border bg-brand-navy-soft px-4 py-3 text-xs leading-relaxed text-brand-navy">
-              Inicia sesión <strong>una sola vez</strong> con la cuenta institucional para gestionar hospitalización 24/7, agendamiento virtual, vacunación e imagenología de forma segura.
+              Inicia sesión <strong>una sola vez</strong> en esta estación para conectar con Supabase y luego seleccionar tu usuario (<strong>Admin</strong>, <strong>Caja</strong> o <strong>Enfermería</strong>).
             </p>
 
             <div>
@@ -215,19 +298,17 @@ export function HospitalApp() {
     ? state.admissions.find((a) => a.id === dischargeAdmissionId) ?? null
     : null;
 
-  const navItems: { id: ScreenTab; label: string; shortLabel: string; icon: typeof LayoutGrid }[] = [
-    { id: "dashboard", label: "1. Dashboard Principal", shortLabel: "Dashboard", icon: LayoutGrid },
-    { id: "consumos", label: "2. Procedimientos / Ítems", shortLabel: "Proced./Ítems", icon: Receipt },
-    { id: "ingresos", label: "3. Ingreso / Excel", shortLabel: "Excel / Alta", icon: FileSpreadsheet },
-    { id: "holter", label: "4. Holter / MAPA", shortLabel: "Holter/MAPA", icon: HeartPulse },
-    { id: "vacunas", label: "5. Vacunas", shortLabel: "Vacunas", icon: Syringe },
-  ];
+  const activeUserLabel = activeOperator ? activeOperator.username : "ADMIN";
+  const roleMeta = ROLE_META[activeRole];
+  const canOpenAdminPanel =
+    permissions.manage_users || permissions.manage_imaging_catalog || activeRole === "admin";
+  const effectiveDefaultUser = activeOperator?.username || state.activeUser;
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-white pb-24 print:min-h-0 print:pb-0 md:pb-0">
-      {/* Barra superior institucional Fundasen (Borgoña #6B1D1D + línea Dorada #C9A236) */}
+      {/* Barra superior institucional Fundasen */}
       <header className="no-print sticky top-0 z-30 border-b-2 border-brand-gold bg-brand-burgundy text-white shadow-sm">
-        <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setActiveScreen("dashboard")}
@@ -237,10 +318,10 @@ export function HospitalApp() {
             <FundasenBrandMark variant="on-dark" compact />
           </button>
 
-          {/* Navegación principal desktop */}
+          {/* Navegación principal desktop filtrada por privilegios */}
           <nav
             aria-label="Módulos clínicos principales"
-            className="hidden items-center gap-1 rounded-xl bg-black/15 p-1 ring-1 ring-white/15 lg:flex"
+            className="hidden items-center gap-1 rounded-xl bg-black/15 p-1 ring-1 ring-white/15 xl:flex"
           >
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -250,49 +331,66 @@ export function HospitalApp() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveScreen(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-heading text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-heading text-xs font-semibold transition ${
                     active
                       ? "bg-white text-brand-burgundy shadow-xs"
                       : "text-white/90 hover:bg-white/12 hover:text-white"
                   }`}
                 >
-                  <Icon className={`h-3.5 w-3.5 ${active ? "text-brand-gold-dark" : "text-brand-gold-soft"}`} />
+                  <Icon
+                    className={`h-3.5 w-3.5 ${active ? "text-brand-gold-dark" : "text-brand-gold-soft"}`}
+                  />
                   <span>{item.shortLabel}</span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                        active
+                          ? "bg-brand-burgundy text-white"
+                          : "bg-brand-gold text-brand-burgundy"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Estado sincronización + reloj + refrescar */}
-          <div className="flex items-center gap-2">
-            {supabaseEnabled ? (
+          {/* Selector de Usuario/Rol + Admin + Reloj + Refrescar */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setRoleSwitcherOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/12 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-white/22"
+              title="Cambiar usuario / rol en esta estación"
+            >
+              <UserCheck className="h-3.5 w-3.5 text-brand-gold" />
+              <span className="rounded bg-black/25 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-brand-gold-soft">
+                {roleMeta.shortLabel}
+              </span>
+              <span className="max-w-[90px] truncate uppercase">{activeUserLabel}</span>
+            </button>
+
+            {canOpenAdminPanel && (
               <button
                 type="button"
                 onClick={() => {
-                  setAdminModalTab("imaging");
+                  setAdminModalTab(permissions.manage_users ? "operators" : "imaging");
                   setAuthModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-brand-gold/60 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex items-center gap-1 rounded-full border border-brand-gold/60 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20"
               >
-                <Cloud className="h-3.5 w-3.5 text-brand-gold" />
-                <span>Admin</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setAdminModalTab("imaging");
-                  setAuthModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
-                title="Abrir panel Admin"
-              >
-                <HardDrive className="h-3.5 w-3.5 text-brand-gold" />
-                Admin Local
+                {supabaseEnabled ? (
+                  <Cloud className="h-3.5 w-3.5 text-brand-gold" />
+                ) : (
+                  <HardDrive className="h-3.5 w-3.5 text-brand-gold" />
+                )}
+                <span className="hidden sm:inline">Admin</span>
               </button>
             )}
 
-            <span className="tabular-clock inline-flex items-center gap-1.5 rounded-lg border border-brand-cyan/40 bg-brand-cyan/20 px-2.5 py-1 text-[11px] font-bold text-white">
+            <span className="tabular-clock hidden items-center gap-1.5 rounded-lg border border-brand-cyan/40 bg-brand-cyan/20 px-2 py-1 text-[11px] font-bold text-white sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" />
               {formatTimeOnly(new Date(nowMs).toISOString())}
             </span>
@@ -308,9 +406,9 @@ export function HospitalApp() {
           </div>
         </div>
 
-        {/* Navegación intermedia para tablets (md..lg) */}
-        <div className="hidden border-t border-white/10 bg-brand-burgundy-dark/80 px-4 py-1.5 md:flex lg:hidden">
-          <div className="mx-auto flex w-full max-w-[1680px] items-center justify-center gap-1">
+        {/* Navegación intermedia para tablets/laptops (md..xl) */}
+        <div className="hidden border-t border-white/10 bg-brand-burgundy-dark/80 px-4 py-1.5 md:flex xl:hidden">
+          <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeScreen === item.id;
@@ -320,13 +418,16 @@ export function HospitalApp() {
                   type="button"
                   onClick={() => setActiveScreen(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-heading text-xs font-semibold transition ${
-                    active
-                      ? "bg-white text-brand-burgundy"
-                      : "text-white/85 hover:bg-white/10"
+                    active ? "bg-white text-brand-burgundy" : "text-white/85 hover:bg-white/10"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{item.shortLabel}</span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="rounded-full bg-brand-gold px-1.5 py-0.5 text-[9px] font-bold text-brand-burgundy">
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -346,12 +447,52 @@ export function HospitalApp() {
             beds={state.beds}
             activeAdmissionsByBed={activeAdmissionsByBed}
             nowMs={nowMs}
+            pendingOrdersCount={pendingOrdersCount}
+            canAdmitPatient={permissions.admit_patient}
+            canCreateVoucher={permissions.create_voucher}
+            canCreatePaymentOrder={permissions.create_payment_order}
+            canManageRooms={permissions.manage_rooms}
             onSelectAdmission={(id) => setSelectedAdmissionId(id)}
             onOpenVoucherModal={(admissionId) =>
-              setVoucherModal({ open: true, admissionId, kind: "stay", hours: 24 })
+              setVoucherModal({ open: true, admissionId, kind: "stay", hours: 24, prefillOrder: null })
             }
+            onOpenPaymentOrders={() => setActiveScreen("ordenes")}
             onOpenAdmissionForBed={(bedId) => setAdmissionModal({ open: true, bedId })}
             onOpenFloorConfig={() => setFloorConfigOpen(true)}
+          />
+        )}
+
+        {activeScreen === "ordenes" && (
+          <PaymentOrdersScreen
+            orders={state.paymentOrders}
+            admissions={state.admissions}
+            beds={state.beds}
+            doctors={state.doctors}
+            imagingTypes={state.imagingTypes}
+            operators={state.operators}
+            defaultUser={effectiveDefaultUser}
+            nextReceiptSuggestion={nextReceiptSuggestion}
+            canCreateOrder={permissions.create_payment_order}
+            canCollectOrder={permissions.create_voucher}
+            onCreateOrder={addPaymentOrder}
+            onCollectInVoucherModal={(order) =>
+              setVoucherModal({
+                open: true,
+                admissionId: order.admissionId ?? undefined,
+                kind:
+                  order.category === "stay" ||
+                  order.category === "consumption" ||
+                  order.category === "visit" ||
+                  order.category === "imaging" ||
+                  order.category === "mixed"
+                    ? order.category
+                    : "consumption",
+                hours: order.hoursRequested || 24,
+                prefillOrder: order,
+              })
+            }
+            onMarkOrderPaidDirect={markPaymentOrderPaid}
+            onCancelOrder={cancelPaymentOrder}
           />
         )}
 
@@ -359,10 +500,17 @@ export function HospitalApp() {
           <ConsumosScreen
             vouchers={state.vouchers}
             operators={state.operators}
-            activeUser={state.activeUser}
+            activeUser={effectiveDefaultUser}
+            canCreateVoucher={permissions.create_voucher}
+            canVoidVoucher={permissions.void_voucher}
             onChangeActiveUser={setActiveUser}
             onOpenVoucherModal={(admissionId, kind) =>
-              setVoucherModal({ open: true, admissionId, kind: kind ?? "consumption" })
+              setVoucherModal({
+                open: true,
+                admissionId,
+                kind: kind ?? "consumption",
+                prefillOrder: null,
+              })
             }
             onVoidVoucher={voidVoucher}
             onOpenPatientSheet={(id) => setSelectedAdmissionId(id)}
@@ -376,6 +524,7 @@ export function HospitalApp() {
             rooms={state.rooms}
             vouchers={state.vouchers}
             nowMs={nowMs}
+            canAdmitPatient={permissions.admit_patient}
             onOpenAdmissionModal={() => setAdmissionModal({ open: true })}
             onSelectAdmission={(id) => setSelectedAdmissionId(id)}
             onOpenDischargeModal={(id) => setDischargeAdmissionId(id)}
@@ -388,7 +537,8 @@ export function HospitalApp() {
             bookings={state.deviceBookings}
             doctors={state.doctors}
             operators={state.operators}
-            defaultUser={state.activeUser}
+            defaultUser={effectiveDefaultUser}
+            canManageHolter={permissions.manage_holter}
             onAddDevice={addMonitoringDevice}
             onRemoveDevice={removeMonitoringDevice}
             onAddBooking={addDeviceBooking}
@@ -401,7 +551,8 @@ export function HospitalApp() {
             catalog={state.vaccineCatalog}
             assignments={state.vaccineAssignments}
             operators={state.operators}
-            defaultUser={state.activeUser}
+            defaultUser={effectiveDefaultUser}
+            canManageVaccines={permissions.manage_vaccines}
             onAddCatalogItem={addVaccineCatalogItem}
             onUpdateCatalogItem={updateVaccineCatalogItem}
             onRemoveCatalogItem={removeVaccineCatalogItem}
@@ -413,7 +564,10 @@ export function HospitalApp() {
 
       {/* Barra inferior móvil */}
       <nav className="no-print fixed right-0 bottom-0 left-0 z-30 border-t-2 border-brand-gold/60 bg-brand-white/95 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+        <div
+          className="mx-auto grid max-w-lg gap-1"
+          style={{ gridTemplateColumns: `repeat(${Math.max(1, navItems.length)}, minmax(0, 1fr))` }}
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeScreen === item.id;
@@ -422,7 +576,7 @@ export function HospitalApp() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveScreen(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition ${
                   active
                     ? "bg-brand-burgundy text-white shadow-xs"
                     : "text-slate-600 hover:bg-brand-neutral"
@@ -430,6 +584,11 @@ export function HospitalApp() {
               >
                 <Icon className={`h-4 w-4 ${active ? "text-brand-gold" : "text-brand-navy"}`} />
                 <span className="truncate">{item.shortLabel}</span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span className="absolute top-0.5 right-1 rounded-full bg-brand-gold px-1 text-[9px] font-bold text-brand-burgundy">
+                    {item.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -462,14 +621,16 @@ export function HospitalApp() {
         imagingTypes={state.imagingTypes}
         operators={state.operators}
         preselectedAdmissionId={voucherModal.admissionId}
+        prefillOrder={voucherModal.prefillOrder ?? null}
         initialKind={voucherModal.kind}
         initialHours={voucherModal.hours ?? 24}
         nextReceiptSuggestion={nextReceiptSuggestion}
-        defaultUser={state.activeUser}
+        defaultUser={effectiveDefaultUser}
         default24hRate={state.default24hRate}
         defaultVisitFee={state.defaultVisitFee}
         nowMs={nowMs}
-        onClose={() => setVoucherModal((prev) => ({ ...prev, open: false }))}
+        canManageImagingCatalog={permissions.manage_imaging_catalog}
+        onClose={() => setVoucherModal((prev) => ({ ...prev, open: false, prefillOrder: null }))}
         onSubmit={addVoucher}
         onOpenAdminCatalog={() => {
           setAdminModalTab("imaging");
@@ -484,10 +645,14 @@ export function HospitalApp() {
         doctors={state.doctors}
         vouchers={state.vouchers}
         nowMs={nowMs}
+        canAdmitPatient={permissions.admit_patient}
+        canCreateVoucher={permissions.create_voucher}
+        canCreatePaymentOrder={permissions.create_payment_order}
         onClose={() => setSelectedAdmissionId(null)}
         onOpenVoucherModal={(admissionId, kind, hours) =>
-          setVoucherModal({ open: true, admissionId, kind, hours: hours ?? 24 })
+          setVoucherModal({ open: true, admissionId, kind, hours: hours ?? 24, prefillOrder: null })
         }
+        onOpenPaymentOrders={() => setActiveScreen("ordenes")}
         onUpdateMedicalSheet={updateMedicalSheet}
         onOpenDischargeModal={(id) => setDischargeAdmissionId(id)}
       />
@@ -498,13 +663,13 @@ export function HospitalApp() {
         rooms={state.rooms}
         vouchers={state.vouchers}
         operators={state.operators}
-        defaultUser={state.activeUser}
+        defaultUser={effectiveDefaultUser}
         onClose={() => setDischargeAdmissionId(null)}
         onConfirmDischarge={dischargePatient}
       />
 
       <AdmissionModal
-        isOpen={admissionModal.open}
+        isOpen={admissionModal.open && permissions.admit_patient}
         rooms={state.rooms}
         beds={state.beds}
         doctors={state.doctors}
@@ -512,7 +677,7 @@ export function HospitalApp() {
         activeAdmissionsByBed={activeAdmissionsByBed}
         preselectedBedId={admissionModal.bedId}
         nextReceiptSuggestion={nextReceiptSuggestion}
-        defaultUser={state.activeUser}
+        defaultUser={effectiveDefaultUser}
         default24hRate={state.default24hRate}
         onClose={() => setAdmissionModal({ open: false })}
         onSubmit={(input) => {
@@ -521,11 +686,13 @@ export function HospitalApp() {
           setSelectedAdmissionId(newId);
         }}
         onAddBedToRoom={addBedToRoom}
-        onOpenFloorConfig={() => setFloorConfigOpen(true)}
+        onOpenFloorConfig={() => {
+          if (permissions.manage_rooms) setFloorConfigOpen(true);
+        }}
       />
 
       <FloorPlanConfigModal
-        isOpen={floorConfigOpen}
+        isOpen={floorConfigOpen && permissions.manage_rooms}
         rooms={state.rooms}
         beds={state.beds}
         default24hRate={state.default24hRate}
@@ -545,6 +712,8 @@ export function HospitalApp() {
         authUser={authUser}
         imagingTypes={state.imagingTypes}
         operators={state.operators}
+        canManageImaging={permissions.manage_imaging_catalog}
+        canManageUsers={permissions.manage_users}
         onClose={() => setAuthModalOpen(false)}
         onAuth={signInWithSupabase}
         onSignOut={signOutSupabase}
@@ -552,7 +721,16 @@ export function HospitalApp() {
         onUpdateImagingType={updateImagingType}
         onRemoveImagingType={removeImagingType}
         onAddOperator={addOperator}
+        onUpdateOperator={updateOperator}
         onRemoveOperator={removeOperator}
+      />
+
+      <RoleSwitcherModal
+        isOpen={roleSwitcherOpen}
+        operators={state.operators}
+        activeOperator={activeOperator}
+        onClose={() => setRoleSwitcherOpen(false)}
+        onSelectOperator={selectActiveOperator}
       />
     </div>
   );

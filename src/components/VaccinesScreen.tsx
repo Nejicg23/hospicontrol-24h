@@ -36,6 +36,7 @@ interface VaccinesScreenProps {
   assignments: VaccineAssignment[];
   operators: Operator[];
   defaultUser: string;
+  canManageVaccines: boolean;
   onAddCatalogItem: (input: {
     name: string;
     defaultDoses: number;
@@ -143,6 +144,7 @@ export function VaccinesScreen({
   assignments,
   operators,
   defaultUser,
+  canManageVaccines,
   onAddCatalogItem,
   onUpdateCatalogItem,
   onRemoveCatalogItem,
@@ -527,14 +529,16 @@ export function VaccinesScreen({
                 {formatMoney(summary.totalUsd)}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => openNewModal()}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
-            >
-              <Plus className="h-4 w-4 text-brand-gold" />
-              Asignar Vacuna
-            </button>
+            {canManageVaccines && (
+              <button
+                type="button"
+                onClick={() => openNewModal()}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+              >
+                <Plus className="h-4 w-4 text-brand-gold" />
+                Asignar Vacuna
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void exportVaccineAssignmentsXlsx(filtered)}
@@ -543,14 +547,16 @@ export function VaccinesScreen({
               <Download className="h-4 w-4 text-brand-cyan-border" />
               Excel Contable
             </button>
-            <button
-              type="button"
-              onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
-            >
-              <Settings2 className="h-4 w-4 text-brand-gold-dark" />
-              Vacunas y Tiempos ({activeCatalog.length})
-            </button>
+            {canManageVaccines && (
+              <button
+                type="button"
+                onClick={() => setConfigOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-gold-border bg-brand-white px-3 py-3 text-xs font-semibold text-brand-navy hover:bg-brand-gold-soft"
+              >
+                <Settings2 className="h-4 w-4 text-brand-gold-dark" />
+                Vacunas y Tiempos ({activeCatalog.length})
+              </button>
+            )}
           </div>
         </div>
 
@@ -757,7 +763,7 @@ export function VaccinesScreen({
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-center">
-                          {r.kind === "scheduled" ? (
+                          {canManageVaccines && (r.kind === "scheduled" ? (
                             <button
                               type="button"
                               onClick={() => onUpdateStatus(r.sourceAssignmentId, "aplicada")}
@@ -786,7 +792,7 @@ export function VaccinesScreen({
                               <Plus className="h-3.5 w-3.5" />
                               Registrar / Facturar Dosis {r.doseNumber}
                             </button>
-                          )}
+                          ))}
                         </td>
                       </tr>
                     );
@@ -913,7 +919,7 @@ export function VaccinesScreen({
                                 >
                                   {a.status}
                                 </span>
-                                {a.status === "agendada" && (
+                                {canManageVaccines && a.status === "agendada" && (
                                   <button
                                     type="button"
                                     onClick={() => onUpdateStatus(a.id, "aplicada")}
@@ -923,7 +929,7 @@ export function VaccinesScreen({
                                     Aplicada
                                   </button>
                                 )}
-                                {a.status !== "cancelada" && a.doseNumber < a.totalDoses && (
+                                {canManageVaccines && a.status !== "cancelada" && a.doseNumber < a.totalDoses && (
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -943,7 +949,7 @@ export function VaccinesScreen({
                                     + Dosis {a.doseNumber + 1}
                                   </button>
                                 )}
-                                {a.status !== "cancelada" && (
+                                {canManageVaccines && a.status !== "cancelada" && (
                                   <button
                                     type="button"
                                     onClick={() => onUpdateStatus(a.id, "cancelada")}

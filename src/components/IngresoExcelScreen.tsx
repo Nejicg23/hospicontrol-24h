@@ -18,6 +18,7 @@ interface IngresoExcelScreenProps {
   rooms: Room[];
   vouchers: Voucher[];
   nowMs: number;
+  canAdmitPatient: boolean;
   onOpenAdmissionModal: () => void;
   onSelectAdmission: (admissionId: string) => void;
   onOpenDischargeModal: (admissionId: string) => void;
@@ -31,6 +32,7 @@ export function IngresoExcelScreen({
   rooms,
   vouchers,
   nowMs,
+  canAdmitPatient,
   onOpenAdmissionModal,
   onSelectAdmission,
   onOpenDischargeModal,
@@ -124,14 +126,16 @@ export function IngresoExcelScreen({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenAdmissionModal}
-          className="inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-burgundy px-6 py-3.5 font-heading text-sm font-bold tracking-wide text-white uppercase shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.98]"
-        >
-          <UserPlus className="h-5 w-5 text-brand-gold" />
-          INGRESO HOSPITALARIO
-        </button>
+        {canAdmitPatient && (
+          <button
+            type="button"
+            onClick={onOpenAdmissionModal}
+            className="inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-burgundy px-6 py-3.5 font-heading text-sm font-bold tracking-wide text-white uppercase shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.98]"
+          >
+            <UserPlus className="h-5 w-5 text-brand-gold" />
+            INGRESO HOSPITALARIO
+          </button>
+        )}
       </div>
 
       {/* Contenedor Hoja de Cálculo */}
@@ -340,17 +344,19 @@ export function IngresoExcelScreen({
                       {formatMoney(row.totalUsd)}
                     </td>
                     <td className="no-print border border-slate-200 px-2 py-1.5 text-center">
-                      <button
-                        type="button"
-                        onClick={() => onOpenDischargeModal(row.admissionId)}
-                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
-                          row.estado === "ALTA"
-                            ? "bg-brand-navy text-white hover:bg-brand-navy-dark"
-                            : "bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
-                        }`}
-                      >
-                        {row.estado === "ALTA" ? "Ver Informe" : "Dar Alta"}
-                      </button>
+                      {(row.estado === "ALTA" || canAdmitPatient) && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenDischargeModal(row.admissionId)}
+                          className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
+                            row.estado === "ALTA"
+                              ? "bg-brand-navy text-white hover:bg-brand-navy-dark"
+                              : "bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
+                          }`}
+                        >
+                          {row.estado === "ALTA" ? "Ver Informe" : "Dar Alta"}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

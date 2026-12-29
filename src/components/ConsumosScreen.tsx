@@ -24,6 +24,8 @@ interface ConsumosScreenProps {
   vouchers: Voucher[];
   operators: Operator[];
   activeUser: string;
+  canCreateVoucher: boolean;
+  canVoidVoucher: boolean;
   onChangeActiveUser: (user: string) => void;
   onOpenVoucherModal: (admissionId?: string, kind?: VoucherKind) => void;
   onVoidVoucher: (voucherId: string) => void;
@@ -39,6 +41,8 @@ export function ConsumosScreen({
   vouchers,
   operators,
   activeUser,
+  canCreateVoucher,
+  canVoidVoucher,
   onChangeActiveUser,
   onOpenVoucherModal,
   onVoidVoucher,
@@ -177,16 +181,18 @@ export function ConsumosScreen({
                 {formatMoney(totals.total)}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenVoucherModal(undefined, kindFilter === "imaging" ? "imaging" : "consumption")
-              }
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark"
-            >
-              <FilePlus2 className="h-4 w-4 text-brand-gold" />
-              {kindFilter === "imaging" ? "Nueva Fact. Imagenología" : "Nuevo Comprobante"}
-            </button>
+            {canCreateVoucher && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenVoucherModal(undefined, kindFilter === "imaging" ? "imaging" : "consumption")
+                }
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+              >
+                <FilePlus2 className="h-4 w-4 text-brand-gold" />
+                {kindFilter === "imaging" ? "Nueva Fact. Imagenología" : "Nuevo Comprobante"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -333,15 +339,17 @@ export function ConsumosScreen({
                     <span className="tabular-clock rounded-xl border border-brand-gold-border bg-brand-gold-soft px-3 py-1.5 text-sm font-bold text-brand-burgundy">
                       {formatMoney(group.totalAmount)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenVoucherModal(group.admissionId)}
-                      title="Agregar consumo o estadía a este paciente"
-                      className="inline-flex items-center gap-1 rounded-xl bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-navy-dark"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Agregar
-                    </button>
+                    {canCreateVoucher && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenVoucherModal(group.admissionId)}
+                        title="Agregar consumo o estadía a este paciente"
+                        className="inline-flex items-center gap-1 rounded-xl bg-brand-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-navy-dark"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Agregar
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -433,7 +441,7 @@ export function ConsumosScreen({
                               </p>
                             </td>
                             <td className="px-2 py-3 text-center align-top">
-                              {!v.voided && (
+                              {!v.voided && canVoidVoucher && (
                                 <button
                                   type="button"
                                   onClick={() => onVoidVoucher(v.id)}

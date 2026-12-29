@@ -23,6 +23,7 @@ import type {
   ImagingType,
   NewVoucherInput,
   Operator,
+  PaymentOrder,
   VoucherKind,
   VoucherLineItem,
 } from "@/types/hospital";
@@ -43,6 +44,7 @@ interface VoucherModalProps {
   imagingTypes: ImagingType[];
   operators: Operator[];
   preselectedAdmissionId?: string;
+  prefillOrder?: PaymentOrder | null;
   initialKind?: VoucherKind;
   initialHours?: number;
   nextReceiptSuggestion: string;
@@ -50,6 +52,7 @@ interface VoucherModalProps {
   default24hRate: number;
   defaultVisitFee: number;
   nowMs: number;
+  canManageImagingCatalog?: boolean;
   onClose: () => void;
   onSubmit: (input: NewVoucherInput) => void;
   onOpenAdminCatalog: () => void;
@@ -128,6 +131,7 @@ export function VoucherModal({
   imagingTypes,
   operators,
   preselectedAdmissionId,
+  prefillOrder = null,
   initialKind = "stay",
   initialHours = 24,
   nextReceiptSuggestion,
@@ -135,6 +139,7 @@ export function VoucherModal({
   default24hRate,
   defaultVisitFee,
   nowMs,
+  canManageImagingCatalog = true,
   onClose,
   onSubmit,
   onOpenAdminCatalog,
@@ -178,51 +183,101 @@ export function VoucherModal({
     if (wasOpenRef.current) return;
     wasOpenRef.current = true;
 
+    const orderAdmId = prefillOrder?.admissionId ?? undefined;
     const chosenId =
-      preselectedAdmissionId && activeAdmissions.some((a) => a.id === preselectedAdmissionId)
-        ? preselectedAdmissionId
-        : activeAdmissions[0]?.id ?? "";
+      orderAdmId && activeAdmissions.some((a) => a.id === orderAdmId)
+        ? orderAdmId
+        : preselectedAdmissionId && activeAdmissions.some((a) => a.id === preselectedAdmissionId)
+          ? preselectedAdmissionId
+          : activeAdmissions[0]?.id ?? "";
     const chosenAdm = activeAdmissions.find((a) => a.id === chosenId);
     const rate24 = chosenAdm?.blockRate ?? default24hRate;
 
-    const preset: DurationPreset =
-      initialHours === 12 ? "12" : initialHours === 48 ? "48" : initialHours === 24 ? "24" : "manual";
+    const effectiveInitKind: VoucherKind =
+      prefillOrder &&
+      (prefillOrder.category === "stay" ||
+        prefillOrder.category === "consumption" ||
+        prefillOrder.category === "visit" ||
+        prefillOrder.category === "imaging" ||
+        prefillOrder.category === "mixed")
+        ? prefillOrder.category
+        : initialKind;
 
+    const effectiveInitHours =
+      prefillOrder && prefillOrder.hoursRequested > 0
+        ? prefillOrder.hoursRequested
+        : initialHours;
+
+    const preset: DurationPreset =
+      effectiveInitHours === 12
+        ? "12"
+        : effectiveInitHours === 48
+          ? "48"
+          : effectiveInitHours === 24
+            ? "24"
+            : "manual";
+
+    const targetDocName = prefillOrder?.doctorName || chosenAdm?.attendingDoctor || "";
     const matchingDoc = doctors.find(
-      (d) => d.fullName.toLowerCase() === (chosenAdm?.attendingDoctor ?? "").toLowerCase()
+      (d) => d.fullName.toLowerCase() === targetDocName.toLowerCase()
     );
     const defaultDocName = matchingDoc?.fullName ?? doctors[0]?.fullName ?? "__other__";
 
     setAdmissionId(chosenId);
-    setKind(initialKind);
+    setKind(effectiveInitKind);
     setReceiptNumber(nextReceiptSuggestion);
     setDurationPreset(preset);
-    if (preset === "manual") setManualHours(String(initialHours));
+    if (preset === "manual") setManualHours(String(effectiveInitHours));
     setSelectedDoctorSelect(defaultDocName);
-    setCustomDoctorName(defaultDocName === "__other__" ? chosenAdm?.attendingDoctor ?? "" : "");
+    setCustomDoctorName(defaultDocName === "__other__" ? targetDocName : "");
     setRecordedByName(defaultUser || "");
     setImgModalityFilter("ALL");
     setImgSearch("");
-    setImagingItems([]);
-    setImagingNotes("");
+    setImagingNotes(prefillOrder?.notes ?? "");
     setImagingError(null);
 
-    const calcRate = Number(((rate24 / 24) * initialHours).toFixed(2));
-    if (initialKind === "stay") {
+    if (prefillOrder && effectiveInitKind === "imaging" && prefillOrder.items.length > 0) {
+      setImagingItems(
+        prefillOrder.items.map((it) => ({
+          id: it.id,
+          imagingTypeId: it.imagingTypeId ?? null,
+          modality: it.modality,
+          name: it.name,
+          quantity: it.quantity,
+          unitPrice: it.unitPrice.toFixed(2),
+          originalPrice: it.originalPrice ?? it.unitPrice,
+          isCustom: !it.imagingTypeId,
+        }))
+      );
+      setDescription("");
+      setAmount(String(prefillOrder.estimatedAmount));
+      return;
+    }
+
+    setImagingItems([]);
+
+    if (prefillOrder) {
+      setDescription(prefillOrder.description);
+      setAmount(String(prefillOrder.estimatedAmount));
+      return;
+    }
+
+    const calcRate = Number(((rate24 / 24) * effectiveInitHours).toFixed(2));
+    if (effectiveInitKind === "stay") {
       setDescription(
-        initialHours === 12
+        effectiveInitHours === 12
           ? "Media estancia hospitalaria (12h)"
-          : `Renovación estadía hospitalaria (${initialHours}h)`
+          : `Renovación estadía hospitalaria (${effectiveInitHours}h)`
       );
       setAmount(String(calcRate));
-    } else if (initialKind === "visit") {
+    } else if (effectiveInitKind === "visit") {
       setDescription("Honorario Médico Tratante");
       setAmount("50");
-    } else if (initialKind === "imaging") {
+    } else if (effectiveInitKind === "imaging") {
       setDescription("");
       setAmount("0");
-    } else if (initialKind === "mixed") {
-      setDescription(`Estadía (+${initialHours}h) + Procedimiento / Ítem`);
+    } else if (effectiveInitKind === "mixed") {
+      setDescription(`Estadía (+${effectiveInitHours}h) + Procedimiento / Ítem`);
       setAmount(String(calcRate + 15));
     } else {
       setDescription("");
@@ -231,6 +286,7 @@ export function VoucherModal({
   }, [
     isOpen,
     preselectedAdmissionId,
+    prefillOrder,
     initialKind,
     initialHours,
     nextReceiptSuggestion,
@@ -478,6 +534,7 @@ export function VoucherModal({
         hoursToAdd: 0,
         recordedByName: recordedByName.trim().toUpperCase(),
         shift: getCurrentShift(),
+        paymentOrderId: prefillOrder?.id,
       });
       onClose();
       return;
@@ -502,6 +559,7 @@ export function VoucherModal({
       hoursToAdd: effectiveHours,
       recordedByName: recordedByName.trim().toUpperCase(),
       shift: getCurrentShift(),
+      paymentOrderId: prefillOrder?.id,
     });
     onClose();
   };
@@ -633,17 +691,19 @@ export function VoucherModal({
                         Combina TAC, IRM/RMN, Rayos X, Ecografía, Densitometría o Contrastes y ajusta el valor si es necesario.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenAdminCatalog();
-                      }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-cyan-300 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-cyan-900 hover:bg-cyan-100"
-                    >
-                      <Settings2 className="h-3.5 w-3.5" />
-                      Administrar tarifario ({activeImagingTypes.length})
-                    </button>
+                    {canManageImagingCatalog && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenAdminCatalog();
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl border border-cyan-300 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-cyan-900 hover:bg-cyan-100"
+                      >
+                        <Settings2 className="h-3.5 w-3.5" />
+                        Administrar tarifario ({activeImagingTypes.length})
+                      </button>
+                    )}
                   </div>
 
                   {/* Chips de modalidad */}
