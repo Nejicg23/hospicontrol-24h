@@ -178,12 +178,12 @@ export function MedicalDischargeModal({
   const totalElapsedStay = getElapsedStay(activeTarget.admittedAt, stayEndMs);
 
   return (
-    <div className="print-only-container fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-2 backdrop-blur-xs sm:p-5 lg:p-6">
-      <div className="print-only-container flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-rose-100 bg-white shadow-2xl">
+    <div className="hc-backdrop-in print-only-container fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-2 backdrop-blur-xs sm:p-5 lg:p-6">
+      <div className="hc-modal-in print-only-container flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-brand-burgundy-border/70 bg-white shadow-2xl">
         {/* Encabezado institucional Fundasen */}
         <div
           className={`no-print flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white ${
-            report ? "bg-brand-navy" : "bg-brand-burgundy"
+            report ? "hc-grad-navy" : "hc-grad-burgundy"
           }`}
         >
           <div className="flex items-center gap-2.5">
@@ -543,7 +543,7 @@ export function MedicalDischargeModal({
                 <button
                   type="submit"
                   disabled={Boolean(pendingBilling?.hasPendingBilling && !acknowledgePendingBilling)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-5 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:cursor-not-allowed disabled:opacity-45"
+                  className="hc-btn-burgundy inline-flex items-center gap-2 rounded-xl px-5 py-3 font-heading text-xs font-bold uppercase text-white disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <FileText className="h-4 w-4 text-brand-gold" />
                   Confirmar Alta y Generar Informe Final

@@ -63,9 +63,9 @@ export function RoleSwitcherModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white">
+    <div className="hc-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+      <div className="hc-modal-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
+        <div className="hc-grad-burgundy flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <Users className="h-5 w-5 text-brand-gold" />
             <div>

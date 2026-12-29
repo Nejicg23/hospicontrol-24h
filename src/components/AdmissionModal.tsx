@@ -281,9 +281,9 @@ export function AdmissionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-0 backdrop-blur-xs sm:items-center sm:p-5 lg:p-6">
-      <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white lg:px-7">
+    <div className="hc-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-5 lg:p-6">
+      <div className="hc-modal-in flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+        <div className="hc-grad-burgundy flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white lg:px-7">
           <div className="flex items-center gap-3">
             <UserPlus className="h-6 w-6 text-brand-gold" />
             <div>

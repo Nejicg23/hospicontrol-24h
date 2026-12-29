@@ -413,7 +413,7 @@ export function PaymentOrdersScreen({
   return (
     <div className="space-y-5">
       {/* Cabecera */}
-      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
+      <div className="hc-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
@@ -428,7 +428,7 @@ export function PaymentOrdersScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+            <div className="hc-grad-gold-soft rounded-2xl border border-brand-gold-border px-4 py-2 text-right shadow-2xs">
               <p className="text-[10px] font-semibold uppercase text-brand-gold-dark">
                 Pendientes: {summary.pendingCount}
                 {summary.urgentCount > 0 ? ` · ${summary.urgentCount} urgente(s)` : ""}
@@ -441,7 +441,7 @@ export function PaymentOrdersScreen({
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+                className="hc-btn-burgundy inline-flex items-center gap-2 rounded-xl px-4 py-3 font-heading text-xs font-bold uppercase text-white"
               >
                 <Plus className="h-4 w-4 text-brand-gold" />
                 Nueva Orden a Pagar
@@ -502,8 +502,8 @@ export function PaymentOrdersScreen({
 
       {/* ESTADÍAS AUTOMÁTICAS ACUMULADAS PENDIENTES DE PAGO */}
       {accumulatedStays.length > 0 && (
-        <div className="overflow-hidden rounded-3xl border-2 border-brand-gold bg-brand-white shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-gold-border bg-brand-gold-soft px-5 py-3.5">
+        <div className="hc-card overflow-hidden rounded-3xl border-2 border-brand-gold">
+          <div className="hc-grad-gold-soft flex flex-wrap items-center justify-between gap-2 border-b border-brand-gold-border px-5 py-3.5">
             <div className="flex items-center gap-2.5">
               <Clock className="h-5 w-5 text-brand-burgundy" />
               <div>
@@ -747,9 +747,9 @@ export function PaymentOrdersScreen({
 
       {/* MODAL: CREAR NUEVA ORDEN A PAGAR (ENFERMERÍA -> CAJA) */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-5">
-          <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-6 py-4 text-white">
+        <div className="hc-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-5">
+          <div className="hc-modal-in flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+            <div className="hc-grad-burgundy flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white">
               <div className="flex items-center gap-2.5">
                 <ClipboardList className="h-5 w-5 text-brand-gold" />
                 <div>
@@ -1139,9 +1139,9 @@ export function PaymentOrdersScreen({
 
       {/* MODAL COBRO DIRECTO PARA ÓRDENES AMBULATORIAS / HOLTER / VACUNA */}
       {directPayOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
-            <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-5 py-4 text-white">
+        <div className="hc-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+          <div className="hc-modal-in w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
+            <div className="hc-grad-navy flex items-center justify-between border-b-2 border-brand-gold px-5 py-4 text-white">
               <div>
                 <h3 className="font-heading text-sm font-bold">
                   Cobrar Orden {directPayOrder.orderNumber}

@@ -51,9 +51,9 @@ export function FloorPlanConfigModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
-      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white">
+    <div className="hc-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 backdrop-blur-xs sm:p-5 lg:p-6">
+      <div className="hc-modal-in flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-brand-navy-border/60 bg-white shadow-2xl">
+        <div className="hc-grad-navy flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white">
           <div>
             <h3 className="font-heading text-base font-bold text-white lg:text-lg">
               Configurar Plano de Habitaciones

@@ -124,7 +124,7 @@ export function IngresoExcelScreen({
   return (
     <div className="space-y-5">
       {/* Cabecera institucional */}
-      <div className="no-print flex flex-col gap-4 rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="hc-card no-print flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
             Desglose, Admisión, Altas Médicas &amp; Resultados Digitales
@@ -141,7 +141,7 @@ export function IngresoExcelScreen({
           <button
             type="button"
             onClick={onOpenAdmissionModal}
-            className="inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-burgundy px-6 py-3.5 font-heading text-sm font-bold tracking-wide text-white uppercase shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.98]"
+            className="hc-btn-burgundy inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-heading text-sm font-bold tracking-wide text-white uppercase"
           >
             <UserPlus className="h-5 w-5 text-brand-gold" />
             INGRESO HOSPITALARIO
@@ -150,8 +150,8 @@ export function IngresoExcelScreen({
       </div>
 
       {/* Contenedor Hoja de Cálculo */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-xs print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
-        <div className="no-print flex flex-col gap-3 border-b-2 border-brand-gold bg-brand-navy px-5 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="hc-card overflow-hidden rounded-3xl print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
+        <div className="hc-grad-navy no-print flex flex-col gap-3 border-b-2 border-brand-gold px-5 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-brand-gold ring-1 ring-white/20">
               <FileSpreadsheet className="h-5 w-5" />

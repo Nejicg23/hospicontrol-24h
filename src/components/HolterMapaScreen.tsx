@@ -267,7 +267,7 @@ export function HolterMapaScreen({
   return (
     <div className="space-y-4">
       {/* Cabecera + Resumen Contable + Acciones */}
-      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
+      <div className="hc-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
@@ -282,7 +282,7 @@ export function HolterMapaScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+            <div className="hc-grad-gold-soft rounded-2xl border border-brand-gold-border px-4 py-2 text-right shadow-2xs">
               <p className="text-[10px] font-semibold uppercase text-brand-gold-dark">
                 Facturado ({summary.count}) · Holter {formatMoney(summary.holterUsd)} · MAPA {formatMoney(summary.mapaUsd)}
               </p>
@@ -294,7 +294,7 @@ export function HolterMapaScreen({
               <button
                 type="button"
                 onClick={() => openNewBooking()}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+                className="hc-btn-burgundy inline-flex items-center gap-2 rounded-xl px-4 py-3 font-heading text-xs font-bold uppercase text-white"
               >
                 <Plus className="h-4 w-4 text-brand-gold" />
                 Agendar Holter / MAPA
@@ -303,7 +303,7 @@ export function HolterMapaScreen({
             <button
               type="button"
               onClick={() => void exportDeviceBookingsXlsx(filteredBookings)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-navy px-3.5 py-3 text-xs font-bold text-white transition hover:bg-brand-navy-dark"
+              className="hc-btn-navy inline-flex items-center gap-1.5 rounded-xl px-3.5 py-3 text-xs font-bold text-white"
             >
               <Download className="h-4 w-4 text-brand-cyan-border" />
               Excel Contable

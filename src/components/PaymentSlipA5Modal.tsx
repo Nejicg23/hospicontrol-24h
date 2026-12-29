@@ -305,9 +305,9 @@ export function PaymentSlipA5Modal({ data, onClose }: PaymentSlipA5ModalProps) {
   };
 
   return (
-    <div className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-xs sm:p-5">
-      <div className="flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-5 py-3.5 text-white">
+    <div className="hc-backdrop-in no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-xs sm:p-5">
+      <div className="hc-modal-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
+        <div className="hc-grad-navy flex items-center justify-between border-b-2 border-brand-gold px-5 py-3.5 text-white">
           <div className="flex items-center gap-2">
             <Receipt className="h-5 w-5 text-brand-gold" />
             <div>
@@ -449,7 +449,7 @@ export function PaymentSlipA5Modal({ data, onClose }: PaymentSlipA5ModalProps) {
           <button
             type="button"
             onClick={handlePrintA5}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-5 py-2.5 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+            className="hc-btn-burgundy inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-heading text-xs font-bold uppercase text-white"
           >
             <Printer className="h-4 w-4 text-brand-gold" />
             Imprimir A5

@@ -677,13 +677,13 @@ export function VoucherModal({
       : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-0 backdrop-blur-xs sm:items-center sm:p-4 lg:p-6">
+    <div className="hc-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-4 lg:p-6">
       <div
-        className={`flex max-h-[95vh] w-full flex-col overflow-hidden rounded-t-3xl border border-sky-100 bg-white shadow-2xl sm:rounded-3xl ${
+        className={`hc-modal-in flex max-h-[95vh] w-full flex-col overflow-hidden rounded-t-3xl border border-brand-navy-border/60 bg-white shadow-2xl sm:rounded-3xl ${
           kind === "imaging" ? "max-w-5xl" : "max-w-3xl"
         }`}
       >
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-white lg:px-7">
+        <div className="hc-grad-navy flex items-center justify-between border-b-2 border-brand-gold px-6 py-4 text-white lg:px-7">
           <div className="flex items-center gap-3">
             <Receipt className="h-6 w-6 text-brand-gold" />
             <div>
@@ -1369,7 +1369,7 @@ export function VoucherModal({
                   <button
                     type="submit"
                     disabled={kind === "imaging" && imagingItems.length === 0}
-                    className="rounded-xl bg-brand-burgundy px-4 py-3.5 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-7 sm:text-sm"
+                    className="hc-btn-burgundy rounded-xl px-4 py-3.5 font-heading text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-7 sm:text-sm"
                   >
                     {kind === "visit"
                       ? "Guardar Visita Médica"
@@ -1384,7 +1384,7 @@ export function VoucherModal({
                       type="button"
                       disabled={kind === "imaging" && imagingItems.length === 0}
                       onClick={() => executeSubmit(true)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-navy px-4 py-3.5 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-navy-dark disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-5 sm:text-sm"
+                      className="hc-btn-navy inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3.5 font-heading text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-5 sm:text-sm"
                     >
                       <Printer className="h-4 w-4 text-brand-gold" />
                       Guardar e Imprimir A5

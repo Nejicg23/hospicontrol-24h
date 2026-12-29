@@ -145,7 +145,7 @@ export function ConsumosScreen({
   return (
     <div className="space-y-5">
       {/* Cabecera: Usuario, Filtro por Día y Total */}
-      <div className="rounded-3xl border border-slate-200 bg-brand-white p-5 shadow-xs sm:p-6">
+      <div className="hc-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-brand-navy">
@@ -176,7 +176,7 @@ export function ConsumosScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-2xl border border-brand-gold-border bg-brand-gold-soft px-4 py-2 text-right">
+            <div className="hc-grad-gold-soft rounded-2xl border border-brand-gold-border px-4 py-2 text-right shadow-2xs">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-gold-dark">
                 Total ({dateMode === "day" ? selectedDate : "Todos"}) · {totals.patients} pcte(s)
               </p>
@@ -190,7 +190,7 @@ export function ConsumosScreen({
                 onClick={() =>
                   onOpenVoucherModal(undefined, kindFilter === "imaging" ? "imaging" : "consumption")
                 }
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+                className="hc-btn-burgundy inline-flex items-center gap-2 rounded-xl px-4 py-3 font-heading text-xs font-bold text-white"
               >
                 <FilePlus2 className="h-4 w-4 text-brand-gold" />
                 {kindFilter === "imaging" ? "Nueva Fact. Imagenología" : "Nuevo Comprobante"}
@@ -303,9 +303,9 @@ export function ConsumosScreen({
             return (
               <div
                 key={group.admissionId}
-                className="overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-xs"
+                className="hc-card overflow-hidden rounded-3xl"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-gold-border/50 bg-brand-neutral px-5 py-3.5">
+                <div className="hc-grad-navy-soft flex flex-wrap items-center justify-between gap-2 border-b border-brand-navy-border/60 px-5 py-3.5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <button
                       type="button"
@@ -478,7 +478,7 @@ export function ConsumosScreen({
           })}
 
           {/* Resumen general al pie */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-l-4 border-brand-gold bg-brand-navy px-5 py-4 text-white shadow-xs">
+          <div className="hc-grad-navy flex flex-wrap items-center justify-between gap-2 rounded-2xl border-l-4 border-brand-gold px-5 py-4 text-white shadow-sm">
             <span className="text-xs font-semibold text-white/90">
               Estadía: {formatMoney(totals.stay)} · Proced./Ítems: {formatMoney(totals.proc)} · Visitas:{" "}
               {formatMoney(totals.visits)} · Imagenología: {formatMoney(totals.imaging)} ({totals.count} comp.)

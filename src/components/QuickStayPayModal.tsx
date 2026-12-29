@@ -158,9 +158,9 @@ export function QuickStayPayModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-      <div className="flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-burgundy px-5 py-4 text-white">
+    <div className="hc-backdrop-in fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+      <div className="hc-modal-in flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-brand-white shadow-2xl sm:rounded-3xl">
+        <div className="hc-grad-burgundy flex items-center justify-between border-b-2 border-brand-gold px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <Clock className="h-5 w-5 text-brand-gold" />
             <div>
@@ -317,7 +317,7 @@ export function QuickStayPayModal({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-burgundy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+              className="hc-btn-burgundy inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-heading text-xs font-bold uppercase text-white"
             >
               <CheckCircle2 className="h-4 w-4 text-brand-gold" />
               Confirmar Pago
@@ -325,7 +325,7 @@ export function QuickStayPayModal({
             <button
               type="button"
               onClick={() => submitPayment(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-navy-dark"
+              className="hc-btn-navy inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-heading text-xs font-bold uppercase text-white"
             >
               <Printer className="h-4 w-4 text-brand-cyan-border" />
               Pagar e Imprimir A5

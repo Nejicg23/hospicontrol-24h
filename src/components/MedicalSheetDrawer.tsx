@@ -142,10 +142,10 @@ export function MedicalSheetDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-3xl flex-col bg-brand-neutral shadow-2xl lg:max-w-4xl">
-        {/* Cabecera clínica Fundasen */}
-        <div className="border-b-2 border-brand-gold bg-brand-navy px-6 py-5 text-white">
+    <div className="hc-backdrop-in fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs">
+      <div className="hc-drawer-in flex h-full w-full max-w-3xl flex-col bg-brand-neutral shadow-2xl lg:max-w-4xl">
+        {/* Cabecera clínica Fundasen con gradiente azul marino → cian */}
+        <div className="hc-grad-navy border-b-2 border-brand-gold px-6 py-5 text-white">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -705,7 +705,7 @@ export function MedicalSheetDrawer({
                   onClose();
                   onOpenDischargeModal(admission.id);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-burgundy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+                className="hc-btn-burgundy flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white"
               >
                 <ClipboardCheck className="h-4 w-4 text-brand-gold" />
                 Generar Alta Médica e Informe Final
@@ -717,7 +717,7 @@ export function MedicalSheetDrawer({
                   onClose();
                   onOpenDischargeModal(admission.id);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white shadow-xs transition hover:bg-brand-navy-dark"
+                className="hc-btn-navy flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-heading text-xs font-bold uppercase tracking-wide text-white"
               >
                 <ClipboardCheck className="h-4 w-4 text-brand-gold" />
                 Ver Informe Final de Alta Médica

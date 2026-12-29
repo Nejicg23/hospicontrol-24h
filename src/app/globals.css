@@ -13,7 +13,7 @@
   --color-brand-gold-border: #ebd89e;
 
   --color-brand-white: #ffffff;
-  --color-brand-neutral: #f5f5f5;
+  --color-brand-neutral: #f5f7fa;
 
   --color-brand-navy: #0c468d;
   --color-brand-navy-dark: #09356b;
@@ -37,15 +37,28 @@
   --brand-burgundy: #6b1d1d;
   --brand-gold: #c9a236;
   --brand-white: #ffffff;
-  --brand-neutral: #f5f5f5;
+  --brand-neutral: #f5f7fa;
   --brand-navy: #0c468d;
   --brand-cyan: #008fd5;
+
+  /* Tokens de movimiento Healthcare (UI/UX Pro Max — Soft UI Evolution) */
+  --hc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --hc-dur-fast: 160ms;
+  --hc-dur-base: 240ms;
+  --hc-dur-enter: 340ms;
+  --hc-header-offset: 76px;
 }
 
 @layer base {
+  html {
+    scroll-padding-top: var(--hc-header-offset);
+    scroll-behavior: smooth;
+  }
+
   body {
-    background-color: #ffffff;
-    color: #1f2937;
+    background-color: #f7f9fc;
+    color: #1e293b;
     font-family: var(--font-body), "Open Sans", system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-tap-highlight-color: transparent;
@@ -57,11 +70,293 @@
   h4 {
     font-family: var(--font-heading), "Montserrat", system-ui, -apple-system, sans-serif;
   }
+
+  button,
+  [role="button"],
+  a,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Anillos de enfoque accesibles (WCAG 2.2 AA) */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #008fd5;
+    outline-offset: 2px;
+  }
 }
 
 .tabular-clock {
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================================
+   HEALTHCARE SOFT-UI EVOLUTION — GRADIENTES, SUPERFICIES Y ANIMACIONES
+   Basados estrictamente en la paleta institucional de Fundasen
+   ============================================================================ */
+
+/* Fondo clínico luminoso con halos suaves azul diagnóstico y dorado cálido */
+.hc-canvas {
+  background-color: #f6f9fc;
+  background-image:
+    radial-gradient(960px 440px at 8% -8%, rgba(0, 143, 213, 0.08), transparent 60%),
+    radial-gradient(820px 380px at 94% -4%, rgba(201, 162, 54, 0.09), transparent 58%),
+    radial-gradient(740px 420px at 50% 105%, rgba(12, 70, 141, 0.05), transparent 65%),
+    linear-gradient(180deg, #ffffff 0%, #f5f8fc 52%, #f3f6fa 100%);
+}
+
+/* Gradientes institucionales Fundasen */
+.hc-grad-burgundy {
+  background-image: linear-gradient(135deg, #7c2323 0%, #6b1d1d 52%, #4f1414 100%);
+}
+
+.hc-grad-navy {
+  background-image: linear-gradient(135deg, #09356b 0%, #0c468d 56%, #0077b6 100%);
+}
+
+.hc-grad-cyan {
+  background-image: linear-gradient(135deg, #009be5 0%, #008fd5 55%, #0070a8 100%);
+}
+
+.hc-grad-gold-soft {
+  background-image: linear-gradient(135deg, #fffdf6 0%, #fcf7e6 58%, #f6e9c2 100%);
+}
+
+.hc-grad-navy-soft {
+  background-image: linear-gradient(135deg, #f8fbff 0%, #eef5fc 60%, #e4f1fc 100%);
+}
+
+.hc-grad-burgundy-soft {
+  background-image: linear-gradient(135deg, #fffafa 0%, #faf1f1 60%, #f5e4e4 100%);
+}
+
+.hc-grad-emerald-soft {
+  background-image: linear-gradient(135deg, #f4fdf8 0%, #e8faef 60%, #daf5e6 100%);
+}
+
+/* Tarjetas Soft-UI clínicas con sombras multicapa calibradas */
+.hc-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid rgba(196, 215, 238, 0.72);
+  box-shadow:
+    0 1px 2px rgba(12, 70, 141, 0.04),
+    0 8px 24px -10px rgba(12, 70, 141, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    box-shadow var(--hc-dur-base) var(--hc-ease-out),
+    border-color var(--hc-dur-base) var(--hc-ease-out),
+    transform var(--hc-dur-base) var(--hc-ease-out);
+}
+
+.hc-card-hover:hover {
+  border-color: rgba(0, 143, 213, 0.42);
+  box-shadow:
+    0 2px 6px rgba(12, 70, 141, 0.06),
+    0 14px 30px -12px rgba(12, 70, 141, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transform: translateY(-2px);
+}
+
+/* Botones principales con elevación sutil y brillo clínico */
+.hc-btn-burgundy {
+  background-image: linear-gradient(135deg, #7d2323 0%, #6b1d1d 55%, #531515 100%);
+  box-shadow:
+    0 4px 14px -4px rgba(107, 29, 29, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    transform var(--hc-dur-fast) var(--hc-ease-out),
+    box-shadow var(--hc-dur-base) var(--hc-ease-out),
+    filter var(--hc-dur-fast) ease;
+}
+
+.hc-btn-burgundy:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    0 8px 20px -6px rgba(107, 29, 29, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.hc-btn-burgundy:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.hc-btn-navy {
+  background-image: linear-gradient(135deg, #0d4f9e 0%, #0c468d 55%, #0077b6 100%);
+  box-shadow:
+    0 4px 14px -4px rgba(12, 70, 141, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition:
+    transform var(--hc-dur-fast) var(--hc-ease-out),
+    box-shadow var(--hc-dur-base) var(--hc-ease-out),
+    filter var(--hc-dur-fast) ease;
+}
+
+.hc-btn-navy:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    0 8px 20px -6px rgba(12, 70, 141, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.hc-btn-navy:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Vidrio clínico para barra inferior móvil */
+.hc-glass-nav {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 -8px 24px -10px rgba(12, 70, 141, 0.16);
+}
+
+/* ==================== KEYFRAMES & ANIMACIONES CLÍNICAS ==================== */
+
+@keyframes hcFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hcBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hcModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hcDrawerIn {
+  from {
+    opacity: 0.7;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hcToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hcLivePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 143, 213, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 6px rgba(0, 143, 213, 0);
+  }
+}
+
+@keyframes hcAlertPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(107, 29, 29, 0.38);
+  }
+  60% {
+    box-shadow: 0 0 0 7px rgba(107, 29, 29, 0);
+  }
+}
+
+.hc-screen-enter {
+  animation: hcFadeUp var(--hc-dur-enter) var(--hc-ease-out) both;
+}
+
+.hc-stagger-item {
+  animation: hcFadeUp var(--hc-dur-enter) var(--hc-ease-out) both;
+  animation-delay: calc(var(--stagger-i, 0) * 45ms);
+}
+
+.hc-backdrop-in {
+  animation: hcBackdropIn 180ms ease-out both;
+}
+
+.hc-modal-in {
+  animation: hcModalIn 260ms var(--hc-ease-out) both;
+}
+
+.hc-drawer-in {
+  animation: hcDrawerIn 280ms var(--hc-ease-out) both;
+}
+
+.hc-toast-in {
+  animation: hcToastIn 240ms var(--hc-ease-spring) both;
+}
+
+/* Indicador vivo reservado únicamente para estado en tiempo real / alerta crítica */
+.hc-live-dot {
+  animation: hcLivePulse 2.4s ease-out infinite;
+}
+
+.hc-alert-pulse {
+  animation: hcAlertPulse 2.6s ease-out infinite;
+}
+
+/* Respeto estricto a prefers-reduced-motion (accesibilidad vestibular WCAG) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hc-screen-enter,
+  .hc-stagger-item,
+  .hc-backdrop-in,
+  .hc-modal-in,
+  .hc-drawer-in,
+  .hc-toast-in,
+  .hc-live-dot,
+  .hc-alert-pulse {
+    animation: none !important;
+  }
+
+  .hc-card,
+  .hc-card-hover,
+  .hc-btn-burgundy,
+  .hc-btn-navy {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==================== IMPRESIÓN A4 LIMPIA ==================== */
 
 @page {
   size: A4 portrait;
@@ -74,13 +369,22 @@
   }
 
   html,
-  body {
+  body,
+  .hc-canvas {
     background: #ffffff !important;
+    background-image: none !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .hc-screen-enter,
+  .hc-stagger-item,
+  .hc-modal-in,
+  .hc-drawer-in {
+    animation: none !important;
   }
 
   .print-only-container {
