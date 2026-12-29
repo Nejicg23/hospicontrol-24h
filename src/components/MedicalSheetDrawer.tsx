@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   ClipboardCheck,
   Clock,
   CreditCard,
@@ -17,14 +18,14 @@ import {
   User,
   X,
 } from "lucide-react";
-import type { Admission, Bed, Doctor, Room, Voucher, VoucherKind } from "@/types/hospital";
+import type { Admission, Bed, Doctor, PaymentOrder, Room, Voucher, VoucherKind } from "@/types/hospital";
 import {
   formatDateDDMMYY,
   formatDateTimeShort,
   formatMoney,
   formatTimeOnly,
   getElapsedStay,
-  getPendingStayAccruals,
+  getPatientPendingBilling,
   getRemainingTime,
 } from "@/lib/time";
 import { exportSinglePatientSheetXlsx } from "@/lib/excel-export";
@@ -35,6 +36,7 @@ interface MedicalSheetDrawerProps {
   rooms: Room[];
   doctors: Doctor[];
   vouchers: Voucher[];
+  paymentOrders: PaymentOrder[];
   nowMs: number;
   canAdmitPatient: boolean;
   canCreateVoucher: boolean;
@@ -55,6 +57,7 @@ export function MedicalSheetDrawer({
   rooms,
   doctors,
   vouchers,
+  paymentOrders,
   nowMs,
   canAdmitPatient,
   canCreateVoucher,
@@ -91,10 +94,8 @@ export function MedicalSheetDrawer({
   const bed = beds.find((b) => b.id === admission.bedId);
   const room = bed ? rooms.find((r) => r.id === bed.roomId) : undefined;
   const rem = getRemainingTime(admission.paidUntil, nowMs);
-  const accrual = getPendingStayAccruals(
-    { status: admission.status, paidUntil: admission.paidUntil, blockRate: admission.blockRate },
-    nowMs
-  );
+  const pendingBilling = getPatientPendingBilling(admission, paymentOrders, nowMs);
+  const accrual = pendingBilling.stayAccrual;
   const stayEndMs =
     admission.status === "discharged" && admission.dischargedAt
       ? new Date(admission.dischargedAt).getTime()
@@ -673,7 +674,30 @@ export function MedicalSheetDrawer({
 
         {/* Footer: Generar Alta Médica e Informe Final */}
         {(admission.status !== "active" || canAdmitPatient) && (
-          <div className="border-t border-slate-200 bg-white px-5 py-3.5">
+          <div className="space-y-2 border-t border-slate-200 bg-white px-5 py-3.5">
+            {admission.status === "active" && pendingBilling.hasPendingBilling && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-brand-burgundy-border bg-brand-burgundy-soft px-3 py-2 text-[11px] font-bold text-brand-burgundy">
+                <span className="flex items-center gap-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Facturación pendiente:{" "}
+                    {[
+                      pendingBilling.stayAccrual.pendingCount > 0
+                        ? `${pendingBilling.stayAccrual.pendingCount} día(s) sin pagar`
+                        : null,
+                      pendingBilling.unpaidOrdersCount > 0
+                        ? `${pendingBilling.unpaidOrdersCount} orden(es) impaga(s)`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" + ")}
+                  </span>
+                </span>
+                <span className="tabular-clock shrink-0">
+                  {formatMoney(pendingBilling.totalPendingAmount)}
+                </span>
+              </div>
+            )}
             {admission.status === "active" ? (
               <button
                 type="button"

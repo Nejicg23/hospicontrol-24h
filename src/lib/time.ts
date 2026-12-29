@@ -256,6 +256,84 @@ export function getPendingStayAccruals(
   };
 }
 
+export interface PendingBillingOrderLike {
+  id: string;
+  admissionId: string | null;
+  patientName: string;
+  status: string;
+  estimatedAmount: number;
+}
+
+export interface PendingBillingSummary<T extends PendingBillingOrderLike = PendingBillingOrderLike> {
+  stayAccrual: StayAccrualSummary;
+  unpaidOrders: T[];
+  unpaidOrdersCount: number;
+  unpaidOrdersAmount: number;
+  totalPendingAmount: number;
+  hasPendingBilling: boolean;
+}
+
+function normalizeBillingName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+/**
+ * Consolida toda la facturación pendiente de un paciente antes del alta médica:
+ * 1) Días / estadías de 24h sin pagar (acumuladas automáticamente).
+ * 2) Órdenes de pago en estado "pendiente" vinculadas al ingreso o al mismo paciente.
+ */
+export function getPatientPendingBilling<T extends PendingBillingOrderLike>(
+  admission: {
+    id: string;
+    patientName: string;
+    status: "active" | "discharged";
+    paidUntil: string;
+    blockRate: number;
+  },
+  paymentOrders: T[],
+  nowMs: number
+): PendingBillingSummary<T> {
+  const stayAccrual = getPendingStayAccruals(
+    {
+      status: admission.status,
+      paidUntil: admission.paidUntil,
+      blockRate: admission.blockRate,
+    },
+    nowMs
+  );
+
+  const normalizedPatient = normalizeBillingName(admission.patientName);
+  const unpaidOrders = paymentOrders.filter((order) => {
+    if (order.status !== "pendiente") return false;
+    if (order.admissionId) return order.admissionId === admission.id;
+    return (
+      normalizedPatient.length > 0 &&
+      normalizeBillingName(order.patientName) === normalizedPatient
+    );
+  });
+
+  const unpaidOrdersAmount = Number(
+    unpaidOrders
+      .reduce((sum, o) => sum + (Number.isFinite(o.estimatedAmount) ? o.estimatedAmount : 0), 0)
+      .toFixed(2)
+  );
+  const totalPendingAmount = Number((stayAccrual.pendingAmount + unpaidOrdersAmount).toFixed(2));
+
+  return {
+    stayAccrual,
+    unpaidOrders,
+    unpaidOrdersCount: unpaidOrders.length,
+    unpaidOrdersAmount,
+    totalPendingAmount,
+    hasPendingBilling: stayAccrual.pendingCount > 0 || unpaidOrders.length > 0,
+  };
+}
+
 export function doDateRangesOverlap(
   startA: string,
   endA: string,

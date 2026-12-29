@@ -247,6 +247,59 @@ export function HospitalApp() {
     if (slip) setA5SlipData(slip);
   };
 
+  const buildPaymentOrderA5Data = (order: PaymentOrder): PaymentSlipA5Data => {
+    const adm = order.admissionId
+      ? state.admissions.find((a) => a.id === order.admissionId)
+      : undefined;
+    const bed = adm?.bedId ? state.beds.find((b) => b.id === adm.bedId) : undefined;
+    const room = bed ? state.rooms.find((r) => r.id === bed.roomId) : undefined;
+    const roomLabel = room
+      ? `${room.name}${bed ? ` (${bed.code})` : ""}`
+      : order.bedCode
+        ? `Cama ${order.bedCode}`
+        : "Ambulatorio";
+    const lines =
+      order.items.length > 0
+        ? order.items.map((it) => ({
+            concept: `[${it.modality}] ${it.name}`,
+            quantity: it.quantity,
+            amount: it.subtotal,
+          }))
+        : [
+            {
+              concept: order.description,
+              detail: order.doctorName
+                ? `Médico: ${order.doctorName}`
+                : order.hoursRequested > 0
+                  ? `Tiempo solicitado: +${order.hoursRequested}h`
+                  : undefined,
+              quantity: 1,
+              amount: order.estimatedAmount,
+            },
+          ];
+
+    return {
+      mode: order.status === "pagada" ? "comprobante" : "orden",
+      documentNumber:
+        order.status === "pagada" && order.receiptNumber ? order.receiptNumber : order.orderNumber,
+      patientName: order.patientName,
+      billingClientName: adm?.billingClientName || order.patientName,
+      documentId: adm?.documentId,
+      medicalRecordNumber: adm?.medicalRecordNumber,
+      roomLabel,
+      doctorName: order.doctorName || adm?.attendingDoctor,
+      lines,
+      totalAmount: order.estimatedAmount,
+      receiptNumber: order.status === "pagada" ? order.receiptNumber : undefined,
+      recordedByName:
+        order.status === "pagada"
+          ? order.paidByName || activeOperator?.username || state.activeUser || "CAJA"
+          : order.requestedByName,
+      issuedAtIso: order.paidAt || order.createdAt,
+      notes: order.notes || undefined,
+    };
+  };
+
   const navItems = useMemo(() => {
     const all: {
       id: ScreenTab;
@@ -661,6 +714,7 @@ export function HospitalApp() {
             beds={state.beds}
             rooms={state.rooms}
             vouchers={state.vouchers}
+            paymentOrders={state.paymentOrders}
             nowMs={nowMs}
             canAdmitPatient={permissions.admit_patient}
             onOpenAdmissionModal={() => setAdmissionModal({ open: true })}
@@ -784,6 +838,7 @@ export function HospitalApp() {
         rooms={state.rooms}
         doctors={state.doctors}
         vouchers={state.vouchers}
+        paymentOrders={state.paymentOrders}
         nowMs={nowMs}
         canAdmitPatient={permissions.admit_patient}
         canCreateVoucher={permissions.create_voucher}
@@ -819,10 +874,17 @@ export function HospitalApp() {
         beds={state.beds}
         rooms={state.rooms}
         vouchers={state.vouchers}
+        paymentOrders={state.paymentOrders}
         operators={state.operators}
+        nowMs={nowMs}
         defaultUser={effectiveDefaultUser}
+        canCreateVoucher={permissions.create_voucher}
         onClose={() => setDischargeAdmissionId(null)}
         onConfirmDischarge={dischargePatient}
+        onOpenQuickStayPay={(admissionId) => setQuickStayAdmId(admissionId)}
+        onPrintPendingStayA5={handlePrintPendingStayA5}
+        onPrintOrderA5={(order) => setA5SlipData(buildPaymentOrderA5Data(order))}
+        onGoToPaymentOrders={() => setActiveScreen("ordenes")}
       />
 
       <AdmissionModal

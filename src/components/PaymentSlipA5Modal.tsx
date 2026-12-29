@@ -305,7 +305,7 @@ export function PaymentSlipA5Modal({ data, onClose }: PaymentSlipA5ModalProps) {
   };
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-xs sm:p-5">
+    <div className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-xs sm:p-5">
       <div className="flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-brand-white shadow-2xl">
         <div className="flex items-center justify-between border-b-2 border-brand-gold bg-brand-navy px-5 py-3.5 text-white">
           <div className="flex items-center gap-2">

@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ClipboardCheck, Download, FileSpreadsheet, Printer, Table, UserPlus } from "lucide-react";
-import type { Admission, Bed, Room, Voucher } from "@/types/hospital";
+import { AlertTriangle, ClipboardCheck, Download, FileSpreadsheet, Printer, Table, UserPlus } from "lucide-react";
+import type { Admission, Bed, PaymentOrder, Room, Voucher } from "@/types/hospital";
 import {
   buildPatientExcelRows,
   exportCsvReport,
   exportHospitalWorkbookXlsx,
   exportSinglePatientSheetXlsx,
 } from "@/lib/excel-export";
-import { formatDateDDMMYY, formatMoney } from "@/lib/time";
+import { formatDateDDMMYY, formatMoney, getPatientPendingBilling } from "@/lib/time";
 import { HospitalReportTemplate } from "@/components/HospitalReportTemplate";
 
 interface IngresoExcelScreenProps {
@@ -17,6 +17,7 @@ interface IngresoExcelScreenProps {
   beds: Bed[];
   rooms: Room[];
   vouchers: Voucher[];
+  paymentOrders: PaymentOrder[];
   nowMs: number;
   canAdmitPatient: boolean;
   onOpenAdmissionModal: () => void;
@@ -31,6 +32,7 @@ export function IngresoExcelScreen({
   beds,
   rooms,
   vouchers,
+  paymentOrders,
   nowMs,
   canAdmitPatient,
   onOpenAdmissionModal,
@@ -47,6 +49,15 @@ export function IngresoExcelScreen({
   );
 
   const activeVouchers = useMemo(() => vouchers.filter((v) => !v.voided), [vouchers]);
+
+  const pendingByAdmissionId = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof getPatientPendingBilling<PaymentOrder>>>();
+    for (const adm of admissions) {
+      if (adm.status !== "active") continue;
+      map.set(adm.id, getPatientPendingBilling(adm, paymentOrders, nowMs));
+    }
+    return map;
+  }, [admissions, paymentOrders, nowMs]);
 
   const effectivePatientId = useMemo(() => {
     if (admissions.some((a) => a.id === selectedPatientId)) return selectedPatientId;
@@ -344,19 +355,33 @@ export function IngresoExcelScreen({
                       {formatMoney(row.totalUsd)}
                     </td>
                     <td className="no-print border border-slate-200 px-2 py-1.5 text-center">
-                      {(row.estado === "ALTA" || canAdmitPatient) && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenDischargeModal(row.admissionId)}
-                          className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
-                            row.estado === "ALTA"
-                              ? "bg-brand-navy text-white hover:bg-brand-navy-dark"
-                              : "bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
-                          }`}
-                        >
-                          {row.estado === "ALTA" ? "Ver Informe" : "Dar Alta"}
-                        </button>
-                      )}
+                      {(row.estado === "ALTA" || canAdmitPatient) && (() => {
+                        const pb = pendingByAdmissionId.get(row.admissionId);
+                        const hasPending = row.estado !== "ALTA" && Boolean(pb?.hasPendingBilling);
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => onOpenDischargeModal(row.admissionId)}
+                            title={
+                              hasPending && pb
+                                ? `Facturación pendiente: ${formatMoney(pb.totalPendingAmount)}`
+                                : undefined
+                            }
+                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
+                              row.estado === "ALTA"
+                                ? "bg-brand-navy text-white hover:bg-brand-navy-dark"
+                                : hasPending
+                                  ? "border border-brand-gold bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
+                                  : "bg-brand-burgundy text-white hover:bg-brand-burgundy-dark"
+                            }`}
+                          >
+                            {hasPending && (
+                              <AlertTriangle className="h-3 w-3 shrink-0 text-brand-gold" />
+                            )}
+                            <span>{row.estado === "ALTA" ? "Ver Informe" : "Dar Alta"}</span>
+                          </button>
+                        );
+                      })()}
                     </td>
                   </tr>
                 ))}

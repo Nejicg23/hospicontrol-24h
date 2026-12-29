@@ -2,8 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
+  Clock,
+  CreditCard,
   Download,
   FileText,
   Printer,
@@ -15,10 +19,17 @@ import type {
   DischargeInput,
   DischargeType,
   Operator,
+  PaymentOrder,
   Room,
   Voucher,
 } from "@/types/hospital";
-import { formatMoney, getElapsedStay } from "@/lib/time";
+import {
+  formatDateDDMMYY,
+  formatMoney,
+  formatTimeOnly,
+  getElapsedStay,
+  getPatientPendingBilling,
+} from "@/lib/time";
 import { exportDischargeFinalReportXlsx } from "@/lib/excel-export";
 import { HospitalReportTemplate } from "@/components/HospitalReportTemplate";
 import { OperatorSelect } from "@/components/OperatorSelect";
@@ -28,10 +39,17 @@ interface MedicalDischargeModalProps {
   beds: Bed[];
   rooms: Room[];
   vouchers: Voucher[];
+  paymentOrders: PaymentOrder[];
   operators: Operator[];
+  nowMs: number;
   defaultUser?: string;
+  canCreateVoucher: boolean;
   onClose: () => void;
   onConfirmDischarge: (input: DischargeInput) => Admission | null;
+  onOpenQuickStayPay: (admissionId: string) => void;
+  onPrintPendingStayA5: (admissionId: string) => void;
+  onPrintOrderA5: (order: PaymentOrder) => void;
+  onGoToPaymentOrders: () => void;
 }
 
 export function MedicalDischargeModal({
@@ -39,10 +57,17 @@ export function MedicalDischargeModal({
   beds,
   rooms,
   vouchers,
+  paymentOrders,
   operators,
+  nowMs,
   defaultUser = "",
+  canCreateVoucher,
   onClose,
   onConfirmDischarge,
+  onOpenQuickStayPay,
+  onPrintPendingStayA5,
+  onPrintOrderA5,
+  onGoToPaymentOrders,
 }: MedicalDischargeModalProps) {
   const [dischargedAdmission, setDischargedAdmission] = useState<Admission | null>(null);
   const [dischargeType, setDischargeType] = useState<DischargeType>("");
@@ -51,6 +76,7 @@ export function MedicalDischargeModal({
   const [postDischargeInstructions, setPostDischargeInstructions] = useState("");
   const [authorizingDoctor, setAuthorizingDoctor] = useState("");
   const [dischargedByUser, setDischargedByUser] = useState("");
+  const [acknowledgePendingBilling, setAcknowledgePendingBilling] = useState(false);
 
   useEffect(() => {
     if (!admission) {
@@ -71,10 +97,20 @@ export function MedicalDischargeModal({
       );
       setAuthorizingDoctor(admission.attendingDoctor);
       setDischargedByUser(defaultUser || "");
+      setAcknowledgePendingBilling(false);
     }
   }, [admission, defaultUser]);
 
   const activeTarget = dischargedAdmission ?? admission;
+
+  const pendingBilling = useMemo(() => {
+    if (!admission || dischargedAdmission) return null;
+    return getPatientPendingBilling(admission, paymentOrders, nowMs);
+  }, [admission, dischargedAdmission, paymentOrders, nowMs]);
+
+  useEffect(() => {
+    setAcknowledgePendingBilling(false);
+  }, [admission?.id, pendingBilling?.totalPendingAmount]);
 
   const billing = useMemo(() => {
     if (!activeTarget) {
@@ -120,6 +156,7 @@ export function MedicalDischargeModal({
 
   const handleSubmitDischarge = (e: React.FormEvent) => {
     e.preventDefault();
+    if (pendingBilling?.hasPendingBilling && !acknowledgePendingBilling) return;
     const result = onConfirmDischarge({
       admissionId: admission.id,
       dischargeType,
@@ -179,6 +216,178 @@ export function MedicalDischargeModal({
         <div className="flex-1 overflow-y-auto p-5 print:overflow-visible print:p-0 sm:p-6 lg:p-7">
           {!report ? (
             <form onSubmit={handleSubmitDischarge} className="space-y-4">
+              {/* NOTIFICACIÓN DE FACTURACIÓN PENDIENTE ANTES DEL ALTA */}
+              {pendingBilling && pendingBilling.hasPendingBilling ? (
+                <div
+                  role="alert"
+                  className="space-y-3 rounded-2xl border-2 border-brand-burgundy bg-brand-burgundy-soft p-4 shadow-xs"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-brand-burgundy" />
+                      <div>
+                        <h4 className="font-heading text-sm font-bold uppercase tracking-wide text-brand-burgundy">
+                          Atención: Facturación pendiente antes del alta
+                        </h4>
+                        <p className="text-xs font-medium text-slate-700">
+                          Este paciente registra{" "}
+                          {[
+                            pendingBilling.stayAccrual.pendingCount > 0
+                              ? `${pendingBilling.stayAccrual.pendingCount} día(s) / estadía(s) sin pagar`
+                              : null,
+                            pendingBilling.unpaidOrdersCount > 0
+                              ? `${pendingBilling.unpaidOrdersCount} orden(es) de pago impaga(s)`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" y ")}
+                          .
+                        </p>
+                      </div>
+                    </div>
+                    <span className="tabular-clock rounded-xl bg-brand-burgundy px-3.5 py-1.5 font-heading text-sm font-bold text-white shadow-xs">
+                      Pendiente: {formatMoney(pendingBilling.totalPendingAmount)}
+                    </span>
+                  </div>
+
+                  {/* Detalle 1: Días / estadías sin pagar */}
+                  {pendingBilling.stayAccrual.pendingCount > 0 && (
+                    <div className="space-y-2 rounded-xl border border-brand-gold bg-brand-white p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-brand-burgundy">
+                          <Clock className="h-4 w-4 text-brand-gold-dark" />
+                          <span>
+                            Días / Estadías sin pagar: {pendingBilling.stayAccrual.pendingCount} × 24h (
+                            {pendingBilling.stayAccrual.pendingHours}h) —{" "}
+                            {formatMoney(pendingBilling.stayAccrual.pendingAmount)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onPrintPendingStayA5(admission.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-brand-navy-border bg-brand-white px-2.5 py-1 text-[11px] font-bold text-brand-navy hover:bg-brand-navy-soft"
+                          >
+                            <Printer className="h-3.5 w-3.5" />
+                            Orden A5
+                          </button>
+                          {canCreateVoucher && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenQuickStayPay(admission.id)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-brand-burgundy px-2.5 py-1 text-[11px] font-bold text-white hover:bg-brand-burgundy-dark"
+                            >
+                              <CreditCard className="h-3.5 w-3.5 text-brand-gold" />
+                              Pagar Estadía(s)
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="max-h-24 space-y-1 overflow-y-auto">
+                        {pendingBilling.stayAccrual.pendingBlocks.map((blk) => (
+                          <div
+                            key={blk.index}
+                            className="flex items-center justify-between rounded-lg bg-brand-gold-soft/60 px-2.5 py-1 text-[11px]"
+                          >
+                            <span className="font-semibold text-slate-700">
+                              <strong>Día #{blk.index}</strong> ·{" "}
+                              {formatDateDDMMYY(blk.periodStartIso)}{" "}
+                              {formatTimeOnly(blk.periodStartIso)} →{" "}
+                              {formatDateDDMMYY(blk.periodEndIso)}{" "}
+                              {formatTimeOnly(blk.periodEndIso)}
+                            </span>
+                            <span className="tabular-clock font-bold text-brand-burgundy">
+                              {formatMoney(blk.amount)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Detalle 2: Órdenes de pago impagas */}
+                  {pendingBilling.unpaidOrdersCount > 0 && (
+                    <div className="space-y-2 rounded-xl border border-brand-navy-border bg-brand-white p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-brand-navy">
+                          <ClipboardList className="h-4 w-4 text-brand-cyan" />
+                          <span>
+                            Órdenes de pago impagas ({pendingBilling.unpaidOrdersCount}) —{" "}
+                            {formatMoney(pendingBilling.unpaidOrdersAmount)}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onGoToPaymentOrders();
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-navy px-2.5 py-1 text-[11px] font-bold text-white hover:bg-brand-navy-dark"
+                        >
+                          <CreditCard className="h-3.5 w-3.5 text-brand-gold" />
+                          Ir a Órdenes a Pagar
+                        </button>
+                      </div>
+                      <div className="max-h-28 space-y-1 overflow-y-auto">
+                        {pendingBilling.unpaidOrders.map((ord) => (
+                          <div
+                            key={ord.id}
+                            className="flex items-center justify-between gap-2 rounded-lg bg-brand-neutral px-2.5 py-1.5 text-[11px]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <span className="mr-1.5 font-mono font-bold text-slate-800">
+                                {ord.orderNumber}
+                              </span>
+                              {ord.priority === "urgente" && (
+                                <span className="mr-1.5 rounded bg-brand-burgundy px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                                  Urgente
+                                </span>
+                              )}
+                              <span className="font-semibold text-slate-700">{ord.description}</span>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <span className="tabular-clock font-bold text-brand-burgundy">
+                                {formatMoney(ord.estimatedAmount)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onPrintOrderA5(ord)}
+                                title="Imprimir orden de pago A5"
+                                className="rounded border border-brand-navy-border bg-brand-white p-1 text-brand-navy hover:bg-brand-navy-soft"
+                              >
+                                <Printer className="h-3 w-3" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Confirmación explícita para proceder con saldo pendiente */}
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-brand-burgundy/40 bg-brand-white px-3.5 py-2.5 text-xs font-bold text-brand-burgundy">
+                    <input
+                      type="checkbox"
+                      checked={acknowledgePendingBilling}
+                      onChange={(e) => setAcknowledgePendingBilling(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded accent-brand-burgundy"
+                    />
+                    <span>
+                      He verificado y notificado la facturación pendiente (
+                      {formatMoney(pendingBilling.totalPendingAmount)}) y autorizo continuar con el
+                      alta médica.
+                    </span>
+                  </label>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    Sin facturación pendiente: estadías al día y sin órdenes de pago impagas.
+                  </span>
+                </div>
+              )}
+
               {/* Previsualización financiera del alta */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <h4 className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
@@ -333,7 +542,8 @@ export function MedicalDischargeModal({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-5 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark"
+                  disabled={Boolean(pendingBilling?.hasPendingBilling && !acknowledgePendingBilling)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-burgundy px-5 py-3 font-heading text-xs font-bold uppercase text-white shadow-xs transition hover:bg-brand-burgundy-dark disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <FileText className="h-4 w-4 text-brand-gold" />
                   Confirmar Alta y Generar Informe Final

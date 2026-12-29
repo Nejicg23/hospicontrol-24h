@@ -4,6 +4,7 @@ import {
   addStayHours,
   doDateRangesOverlap,
   getElapsedStay,
+  getPatientPendingBilling,
   getPendingStayAccruals,
   getRemainingTime,
   HALF_STAY_HOURS,
@@ -95,4 +96,31 @@ assert.equal(twoPending.pendingAmount, 90);
 const dischargedAccrual = getPendingStayAccruals({ status: "discharged", paidUntil: minus2630, blockRate: 45 }, now);
 assert.equal(dischargedAccrual.pendingCount, 0);
 
-console.log("OK: todas las pruebas de estancia, estadías automáticas y rangos Holter pasaron correctamente.");
+// 10. Consolidado de facturación pendiente al momento del alta (días sin pagar + órdenes impagas)
+const sampleOrders = [
+  { id: "o1", admissionId: "adm-1", patientName: "María López", status: "pendiente", estimatedAmount: 25 },
+  { id: "o2", admissionId: "adm-1", patientName: "María López", status: "pagada", estimatedAmount: 40 },
+  { id: "o3", admissionId: null, patientName: "Maria Lopez", status: "pendiente", estimatedAmount: 15.5 },
+  { id: "o4", admissionId: "adm-2", patientName: "Otro Paciente", status: "pendiente", estimatedAmount: 80 },
+];
+const pendingBeforeDischarge = getPatientPendingBilling(
+  { id: "adm-1", patientName: "María López", status: "active", paidUntil: minus2630, blockRate: 35 },
+  sampleOrders,
+  now
+);
+assert.equal(pendingBeforeDischarge.hasPendingBilling, true);
+assert.equal(pendingBeforeDischarge.stayAccrual.pendingCount, 2);
+assert.equal(pendingBeforeDischarge.stayAccrual.pendingAmount, 70);
+assert.equal(pendingBeforeDischarge.unpaidOrdersCount, 2);
+assert.equal(pendingBeforeDischarge.unpaidOrdersAmount, 40.5);
+assert.equal(pendingBeforeDischarge.totalPendingAmount, 110.5);
+
+const clearBeforeDischarge = getPatientPendingBilling(
+  { id: "adm-3", patientName: "Carlos Vera", status: "active", paidUntil: plus650, blockRate: 35 },
+  sampleOrders,
+  now
+);
+assert.equal(clearBeforeDischarge.hasPendingBilling, false);
+assert.equal(clearBeforeDischarge.totalPendingAmount, 0);
+
+console.log("OK: todas las pruebas de estancia, estadías automáticas, alerta de alta y rangos Holter pasaron correctamente.");
