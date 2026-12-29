@@ -1317,14 +1317,28 @@ export function useHospitalStore() {
       };
       const letters = ["A", "B", "C", "D", "E", "F"];
       const safeBeds = Math.max(1, Math.min(6, bedCount));
-      const newBeds: Bed[] = Array.from({ length: safeBeds }, (_, idx) => ({
-        id: generateUuid(),
-        roomId,
-        code: `${nextNum}-${letters[idx] ?? idx + 1}-${Date.now().toString(36).slice(-2).toUpperCase()}`,
-        label: `Cama ${letters[idx] ?? idx + 1}`,
-        displayOrder: idx + 1,
-        isActive: true,
-      }));
+      const baseSlug = (
+        newRoom.name.replace(/^habitaci[oó]n\s*/i, "").trim().slice(0, 12) || String(nextNum)
+      ).toUpperCase();
+      const takenCodes = new Set(state.beds.map((b) => b.code.trim().toLowerCase()));
+      const newBeds: Bed[] = Array.from({ length: safeBeds }, (_, idx) => {
+        const suffix = letters[idx] ?? String(idx + 1);
+        let candidate = `${baseSlug}-${suffix}`;
+        let attempt = 2;
+        while (takenCodes.has(candidate.toLowerCase())) {
+          candidate = `${baseSlug}-${suffix}${attempt}`;
+          attempt += 1;
+        }
+        takenCodes.add(candidate.toLowerCase());
+        return {
+          id: generateUuid(),
+          roomId,
+          code: candidate,
+          label: candidate,
+          displayOrder: idx + 1,
+          isActive: true,
+        };
+      });
 
       setState((prev) => ({
         ...prev,
@@ -1433,12 +1447,22 @@ export function useHospitalStore() {
       const existing = state.beds.filter((b) => b.roomId === roomId);
       const letters = ["A", "B", "C", "D", "E", "F", "G", "H"];
       const suffix = letters[existing.length] ?? String(existing.length + 1);
-      const baseCode = room.code.replace("HAB-", "").slice(0, 6);
+      const baseSlug = (
+        room.name.replace(/^habitaci[oó]n\s*/i, "").trim().slice(0, 12) ||
+        room.code.replace("HAB-", "").slice(0, 6)
+      ).toUpperCase();
+      const takenCodes = new Set(state.beds.map((b) => b.code.trim().toLowerCase()));
+      let candidate = `${baseSlug}-${suffix}`;
+      let attempt = 2;
+      while (takenCodes.has(candidate.toLowerCase())) {
+        candidate = `${baseSlug}-${suffix}${attempt}`;
+        attempt += 1;
+      }
       const newBed: Bed = {
         id: generateUuid(),
         roomId,
-        code: `${baseCode}-${suffix}`,
-        label: `Cama ${suffix}`,
+        code: candidate,
+        label: candidate,
         displayOrder: existing.length + 1,
         isActive: true,
       };
@@ -1471,6 +1495,50 @@ export function useHospitalStore() {
       return newBed.id;
     },
     [state.rooms, state.beds, supabaseEnabled, authUser, fetchFromSupabase, showToast]
+  );
+
+  const renameBed = useCallback(
+    (bedId: string, newName: string) => {
+      const clean = newName.trim();
+      const target = state.beds.find((b) => b.id === bedId);
+      if (!target || !clean || clean === target.code) return;
+
+      const duplicate = state.beds.find(
+        (b) => b.id !== bedId && b.code.trim().toLowerCase() === clean.toLowerCase()
+      );
+      if (duplicate) {
+        showToast(`Ya existe otra cama con el nombre "${clean}". Elige un nombre único.`, "error");
+        return;
+      }
+
+      setState((prev) => ({
+        ...prev,
+        beds: prev.beds.map((b) =>
+          b.id === bedId ? { ...b, code: clean, label: clean } : b
+        ),
+      }));
+
+      if (supabaseEnabled && authUser) {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          void sb
+            .from("beds")
+            .update({ code: clean, label: clean })
+            .eq("id", bedId)
+            .then(({ error }) => {
+              if (error) {
+                showToast(`Error renombrando cama: ${error.message}`, "error");
+                void fetchFromSupabase();
+              } else {
+                showToast(`Cama renombrada a "${clean}"`, "ok");
+              }
+            });
+          return;
+        }
+      }
+      showToast(`Cama renombrada a "${clean}"`, "ok");
+    },
+    [state.beds, supabaseEnabled, authUser, fetchFromSupabase, showToast]
   );
 
   const removeBed = useCallback(
@@ -2552,6 +2620,7 @@ export function useHospitalStore() {
     renameRoom,
     updateRoomRate,
     addBedToRoom,
+    renameBed,
     removeBed,
     removeRoom,
     addImagingType,

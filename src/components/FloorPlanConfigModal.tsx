@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BedDouble, DollarSign, Plus, Trash2, X } from "lucide-react";
+import { BedDouble, DollarSign, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { Admission, Bed, Room, WingSide } from "@/types/hospital";
 
 interface FloorPlanConfigModalProps {
@@ -15,6 +15,7 @@ interface FloorPlanConfigModalProps {
   onRenameRoom: (roomId: string, name: string) => void;
   onUpdateRoomRate: (roomId: string, rate24h: number) => void;
   onAddBedToRoom: (roomId: string) => void;
+  onRenameBed: (bedId: string, newCode: string) => void;
   onRemoveBed: (bedId: string) => void;
   onRemoveRoom: (roomId: string) => void;
 }
@@ -30,6 +31,7 @@ export function FloorPlanConfigModal({
   onRenameRoom,
   onUpdateRoomRate,
   onAddBedToRoom,
+  onRenameBed,
   onRemoveBed,
   onRemoveRoom,
 }: FloorPlanConfigModalProps) {
@@ -59,7 +61,7 @@ export function FloorPlanConfigModal({
               Configurar Plano de Habitaciones
             </h3>
             <p className="text-xs text-white/80">
-              Define nombre, camas y valor automático de estancia (24h) por cada habitación.
+              Edita el nombre de cada habitación y de cada cama, además de su valor automático de estancia (24h).
             </p>
           </div>
           <button
@@ -214,23 +216,51 @@ export function FloorPlanConfigModal({
                           const occupied = activeAdmissionsByBed.has(bed.id);
                           return (
                             <div
-                              key={bed.id}
-                              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold ${
+                              key={`${bed.id}-${bed.code}`}
+                              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                                 occupied
-                                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                                  : "border-slate-200 bg-white text-slate-700"
+                                  ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-cyan-border"
                               }`}
                             >
-                              <BedDouble className="h-3.5 w-3.5" />
-                              <span>{bed.code}</span>
+                              <BedDouble className="h-3.5 w-3.5 shrink-0 text-brand-navy" />
+                              <input
+                                type="text"
+                                defaultValue={bed.code}
+                                aria-label={`Nombre de la cama ${bed.code}`}
+                                title="Haz clic para cambiar el nombre de la cama"
+                                onBlur={(e) => {
+                                  const nextVal = e.target.value.trim();
+                                  if (!nextVal) {
+                                    e.target.value = bed.code;
+                                    return;
+                                  }
+                                  if (nextVal !== bed.code) {
+                                    onRenameBed(bed.id, nextVal);
+                                  }
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.currentTarget.blur();
+                                  } else if (e.key === "Escape") {
+                                    e.currentTarget.value = bed.code;
+                                    e.currentTarget.blur();
+                                  }
+                                }}
+                                className="w-24 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-xs font-bold text-slate-900 transition focus:border-brand-cyan focus:bg-white focus:outline-none"
+                              />
+                              <Pencil className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
                               {occupied ? (
-                                <span className="text-[10px] opacity-75">(Ocupada)</span>
+                                <span className="rounded-full bg-emerald-200/70 px-1.5 py-0.5 text-[9px] font-bold text-emerald-900">
+                                  Ocupada
+                                </span>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => onRemoveBed(bed.id)}
-                                  className="ml-0.5 text-slate-400 hover:text-rose-600"
+                                  className="ml-0.5 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                                   title="Quitar cama"
+                                  aria-label={`Quitar cama ${bed.code}`}
                                 >
                                   <X className="h-3.5 w-3.5" />
                                 </button>

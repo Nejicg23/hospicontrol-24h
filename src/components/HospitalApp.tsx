@@ -68,6 +68,7 @@ export function HospitalApp() {
     renameRoom,
     updateRoomRate,
     addBedToRoom,
+    renameBed,
     removeBed,
     removeRoom,
     addImagingType,
@@ -924,6 +925,7 @@ export function HospitalApp() {
         onRenameRoom={renameRoom}
         onUpdateRoomRate={updateRoomRate}
         onAddBedToRoom={addBedToRoom}
+        onRenameBed={renameBed}
         onRemoveBed={removeBed}
         onRemoveRoom={removeRoom}
       />
