@@ -16,9 +16,14 @@ import {
   Syringe,
   UserCheck,
 } from "lucide-react";
-import type { PaymentOrder, ScreenTab, VoucherKind } from "@/types/hospital";
+import type { PaymentOrder, ScreenTab, Voucher, VoucherKind } from "@/types/hospital";
 import { useHospitalStore } from "@/hooks/useHospitalStore";
-import { formatTimeOnly } from "@/lib/time";
+import {
+  formatDateDDMMYY,
+  formatMoney,
+  formatTimeOnly,
+  getPendingStayAccruals,
+} from "@/lib/time";
 import { ROLE_META } from "@/lib/permissions";
 import { FundasenBrandMark } from "@/components/FundasenBrandMark";
 import { DashboardScreen } from "@/components/DashboardScreen";
@@ -34,6 +39,8 @@ import { MedicalDischargeModal } from "@/components/MedicalDischargeModal";
 import { FloorPlanConfigModal } from "@/components/FloorPlanConfigModal";
 import { SupabaseAuthModal, type AdminModalTab } from "@/components/SupabaseAuthModal";
 import { RoleSwitcherModal } from "@/components/RoleSwitcherModal";
+import { QuickStayPayModal } from "@/components/QuickStayPayModal";
+import { PaymentSlipA5Modal, type PaymentSlipA5Data } from "@/components/PaymentSlipA5Modal";
 
 export function HospitalApp() {
   const {
@@ -102,6 +109,8 @@ export function HospitalApp() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [adminModalTab, setAdminModalTab] = useState<AdminModalTab>("operators");
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
+  const [quickStayAdmId, setQuickStayAdmId] = useState<string | null>(null);
+  const [a5SlipData, setA5SlipData] = useState<PaymentSlipA5Data | null>(null);
 
   // Estado del acceso Admin inicial cuando Supabase está configurado sin sesión
   const [gateEmail, setGateEmail] = useState("");
@@ -116,10 +125,127 @@ export function HospitalApp() {
     }
   }, []);
 
-  const pendingOrdersCount = useMemo(
-    () => state.paymentOrders.filter((o) => o.status === "pendiente").length,
-    [state.paymentOrders]
-  );
+  const pendingOrdersCount = useMemo(() => {
+    const manualPending = state.paymentOrders.filter((o) => o.status === "pendiente").length;
+    const stayPendingPatients = state.admissions.filter((a) => {
+      if (a.status !== "active") return false;
+      return (
+        getPendingStayAccruals(
+          { status: a.status, paidUntil: a.paidUntil, blockRate: a.blockRate },
+          nowMs
+        ).pendingCount > 0
+      );
+    }).length;
+    return manualPending + stayPendingPatients;
+  }, [state.paymentOrders, state.admissions, nowMs]);
+
+  const buildPendingStayA5Data = (admissionId: string): PaymentSlipA5Data | null => {
+    const adm = state.admissions.find((a) => a.id === admissionId);
+    if (!adm) return null;
+    const accrual = getPendingStayAccruals(
+      { status: adm.status, paidUntil: adm.paidUntil, blockRate: adm.blockRate },
+      nowMs
+    );
+    const bed = adm.bedId ? state.beds.find((b) => b.id === adm.bedId) : undefined;
+    const room = bed ? state.rooms.find((r) => r.id === bed.roomId) : undefined;
+    const roomLabel = room
+      ? `${room.name}${bed ? ` (${bed.code})` : ""}`
+      : bed
+        ? `Cama ${bed.code}`
+        : "Hospitalización";
+
+    const lines =
+      accrual.pendingBlocks.length > 0
+        ? accrual.pendingBlocks.map((blk) => ({
+            concept: `Estadía Hospitalaria 24h (#${blk.index})`,
+            detail: `${formatDateDDMMYY(blk.periodStartIso)} ${formatTimeOnly(blk.periodStartIso)} → ${formatDateDDMMYY(blk.periodEndIso)} ${formatTimeOnly(blk.periodEndIso)}`,
+            quantity: 1,
+            amount: blk.amount,
+          }))
+        : [
+            {
+              concept: "Estadía Hospitalaria (24h)",
+              detail: `${roomLabel} · Tarifa 24h: ${formatMoney(adm.blockRate)}`,
+              quantity: 1,
+              amount: adm.blockRate,
+            },
+          ];
+
+    const totalAmount =
+      accrual.pendingBlocks.length > 0 ? accrual.pendingAmount : adm.blockRate;
+
+    return {
+      mode: "orden",
+      documentNumber: `EST-${formatDateDDMMYY(new Date(nowMs).toISOString()).replaceAll("/", "")}`,
+      patientName: adm.patientName,
+      billingClientName: adm.billingClientName || adm.patientName,
+      documentId: adm.documentId,
+      medicalRecordNumber: adm.medicalRecordNumber,
+      roomLabel,
+      doctorName: adm.attendingDoctor,
+      stayPeriodSummary:
+        accrual.pendingBlocks.length > 0
+          ? `${accrual.pendingCount} estadía(s) acumulada(s) (${accrual.pendingHours}h)`
+          : "24 horas",
+      lines,
+      totalAmount,
+      recordedByName: activeOperator?.username || state.activeUser || "CAJA",
+      issuedAtIso: new Date(nowMs).toISOString(),
+    };
+  };
+
+  const buildVoucherA5Data = (voucher: Voucher): PaymentSlipA5Data => {
+    const adm = state.admissions.find((a) => a.id === voucher.admissionId);
+    const bed = adm?.bedId ? state.beds.find((b) => b.id === adm.bedId) : undefined;
+    const room = bed ? state.rooms.find((r) => r.id === bed.roomId) : undefined;
+    const roomLabel = room
+      ? `${room.name}${bed ? ` (${bed.code})` : ""}`
+      : bed
+        ? `Cama ${bed.code}`
+        : "Hospitalización";
+
+    const lines =
+      voucher.items && voucher.items.length > 0
+        ? voucher.items.map((it) => ({
+            concept: `[${it.modality}] ${it.name}`,
+            quantity: it.quantity,
+            amount: it.subtotal,
+          }))
+        : [
+            {
+              concept: voucher.description,
+              detail: voucher.doctorName
+                ? `Médico: ${voucher.doctorName}`
+                : voucher.hoursAdded > 0
+                  ? `Tiempo acreditado: +${voucher.hoursAdded}h`
+                  : undefined,
+              quantity: 1,
+              amount: voucher.amount,
+            },
+          ];
+
+    return {
+      mode: "comprobante",
+      documentNumber: voucher.receiptNumber,
+      patientName: voucher.patientName,
+      billingClientName: adm?.billingClientName || voucher.patientName,
+      documentId: adm?.documentId,
+      medicalRecordNumber: adm?.medicalRecordNumber,
+      roomLabel,
+      doctorName: voucher.doctorName || adm?.attendingDoctor,
+      stayPeriodSummary: voucher.hoursAdded > 0 ? `+${voucher.hoursAdded} horas` : undefined,
+      lines,
+      totalAmount: voucher.amount,
+      receiptNumber: voucher.receiptNumber,
+      recordedByName: voucher.recordedByName,
+      issuedAtIso: voucher.createdAt,
+    };
+  };
+
+  const handlePrintPendingStayA5 = (admissionId: string) => {
+    const slip = buildPendingStayA5Data(admissionId);
+    if (slip) setA5SlipData(slip);
+  };
 
   const navItems = useMemo(() => {
     const all: {
@@ -298,6 +424,10 @@ export function HospitalApp() {
     ? state.admissions.find((a) => a.id === dischargeAdmissionId) ?? null
     : null;
 
+  const quickStayAdmission = quickStayAdmId
+    ? state.admissions.find((a) => a.id === quickStayAdmId) ?? null
+    : null;
+
   const activeUserLabel = activeOperator ? activeOperator.username : "ADMIN";
   const roleMeta = ROLE_META[activeRole];
   const canOpenAdminPanel =
@@ -456,6 +586,8 @@ export function HospitalApp() {
             onOpenVoucherModal={(admissionId) =>
               setVoucherModal({ open: true, admissionId, kind: "stay", hours: 24, prefillOrder: null })
             }
+            onOpenQuickStayPay={(admissionId) => setQuickStayAdmId(admissionId)}
+            onPrintPendingStayA5={handlePrintPendingStayA5}
             onOpenPaymentOrders={() => setActiveScreen("ordenes")}
             onOpenAdmissionForBed={(bedId) => setAdmissionModal({ open: true, bedId })}
             onOpenFloorConfig={() => setFloorConfigOpen(true)}
@@ -467,9 +599,11 @@ export function HospitalApp() {
             orders={state.paymentOrders}
             admissions={state.admissions}
             beds={state.beds}
+            rooms={state.rooms}
             doctors={state.doctors}
             imagingTypes={state.imagingTypes}
             operators={state.operators}
+            nowMs={nowMs}
             defaultUser={effectiveDefaultUser}
             nextReceiptSuggestion={nextReceiptSuggestion}
             canCreateOrder={permissions.create_payment_order}
@@ -491,6 +625,9 @@ export function HospitalApp() {
                 prefillOrder: order,
               })
             }
+            onOpenQuickStayPay={(admissionId) => setQuickStayAdmId(admissionId)}
+            onPrintPendingStayA5={handlePrintPendingStayA5}
+            onPrintA5={(data) => setA5SlipData(data)}
             onMarkOrderPaidDirect={markPaymentOrderPaid}
             onCancelOrder={cancelPaymentOrder}
           />
@@ -512,6 +649,7 @@ export function HospitalApp() {
                 prefillOrder: null,
               })
             }
+            onPrintVoucherA5={(v) => setA5SlipData(buildVoucherA5Data(v))}
             onVoidVoucher={voidVoucher}
             onOpenPatientSheet={(id) => setSelectedAdmissionId(id)}
           />
@@ -617,6 +755,7 @@ export function HospitalApp() {
         isOpen={voucherModal.open}
         admissions={state.admissions}
         beds={state.beds}
+        rooms={state.rooms}
         doctors={state.doctors}
         imagingTypes={state.imagingTypes}
         operators={state.operators}
@@ -632,6 +771,7 @@ export function HospitalApp() {
         canManageImagingCatalog={permissions.manage_imaging_catalog}
         onClose={() => setVoucherModal((prev) => ({ ...prev, open: false, prefillOrder: null }))}
         onSubmit={addVoucher}
+        onOpenPrintA5={(data) => setA5SlipData(data)}
         onOpenAdminCatalog={() => {
           setAdminModalTab("imaging");
           setAuthModalOpen(true);
@@ -652,10 +792,27 @@ export function HospitalApp() {
         onOpenVoucherModal={(admissionId, kind, hours) =>
           setVoucherModal({ open: true, admissionId, kind, hours: hours ?? 24, prefillOrder: null })
         }
+        onOpenQuickStayPay={(admissionId) => setQuickStayAdmId(admissionId)}
+        onPrintPendingStayA5={handlePrintPendingStayA5}
+        onPrintVoucherA5={(v) => setA5SlipData(buildVoucherA5Data(v))}
         onOpenPaymentOrders={() => setActiveScreen("ordenes")}
         onUpdateMedicalSheet={updateMedicalSheet}
         onOpenDischargeModal={(id) => setDischargeAdmissionId(id)}
       />
+
+      <QuickStayPayModal
+        admission={quickStayAdmission}
+        beds={state.beds}
+        rooms={state.rooms}
+        nowMs={nowMs}
+        nextReceiptSuggestion={nextReceiptSuggestion}
+        activeUserName={effectiveDefaultUser}
+        onClose={() => setQuickStayAdmId(null)}
+        onPayStay={addVoucher}
+        onOpenPrintA5={(data) => setA5SlipData(data)}
+      />
+
+      <PaymentSlipA5Modal data={a5SlipData} onClose={() => setA5SlipData(null)} />
 
       <MedicalDischargeModal
         admission={dischargeAdmission}

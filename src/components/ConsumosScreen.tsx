@@ -10,6 +10,7 @@ import {
   FilePlus2,
   Pill,
   Plus,
+  Printer,
   Scan,
   Search,
   Sparkles,
@@ -28,6 +29,7 @@ interface ConsumosScreenProps {
   canVoidVoucher: boolean;
   onChangeActiveUser: (user: string) => void;
   onOpenVoucherModal: (admissionId?: string, kind?: VoucherKind) => void;
+  onPrintVoucherA5: (voucher: Voucher) => void;
   onVoidVoucher: (voucherId: string) => void;
   onOpenPatientSheet: (admissionId: string) => void;
 }
@@ -45,6 +47,7 @@ export function ConsumosScreen({
   canVoidVoucher,
   onChangeActiveUser,
   onOpenVoucherModal,
+  onPrintVoucherA5,
   onVoidVoucher,
   onOpenPatientSheet,
 }: ConsumosScreenProps) {
@@ -363,7 +366,7 @@ export function ConsumosScreen({
                           <th className="px-4 py-2.5 text-right">Valor</th>
                           <th className="px-4 py-2.5">Usuario</th>
                           <th className="px-4 py-2.5">Fecha</th>
-                          <th className="w-12 px-2 py-2.5 text-center">An.</th>
+                          <th className="w-20 px-2 py-2.5 text-center">Acc.</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-xs">
@@ -441,15 +444,27 @@ export function ConsumosScreen({
                               </p>
                             </td>
                             <td className="px-2 py-3 text-center align-top">
-                              {!v.voided && canVoidVoucher && (
-                                <button
-                                  type="button"
-                                  onClick={() => onVoidVoucher(v.id)}
-                                  title="Anular comprobante"
-                                  className="rounded-lg p-1 text-slate-400 hover:bg-brand-burgundy-soft hover:text-brand-burgundy"
-                                >
-                                  <Ban className="h-3.5 w-3.5" />
-                                </button>
+                              {!v.voided && (
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => onPrintVoucherA5(v)}
+                                    title="Imprimir comprobante en formato A5"
+                                    className="rounded-lg p-1 text-brand-navy hover:bg-brand-navy-soft"
+                                  >
+                                    <Printer className="h-3.5 w-3.5" />
+                                  </button>
+                                  {canVoidVoucher && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onVoidVoucher(v.id)}
+                                      title="Anular comprobante"
+                                      className="rounded-lg p-1 text-slate-400 hover:bg-brand-burgundy-soft hover:text-brand-burgundy"
+                                    >
+                                      <Ban className="h-3.5 w-3.5" />
+                                    </button>
+                                  )}
+                                </div>
                               )}
                             </td>
                           </tr>

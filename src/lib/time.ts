@@ -191,6 +191,71 @@ function nextDayYmd(ymd: string): string {
  * Bloquea el mismo rango o días ocupados (ej. 24->25 vs 24->25, o 24->26 vs 25->26)
  * permitiendo agendar al siguiente paciente el día de devolución (ej. 24->25 seguido de 25->26).
  */
+export interface PendingStayBlock {
+  index: number;
+  periodStartIso: string;
+  periodEndIso: string;
+  hours: number;
+  amount: number;
+  label: string;
+}
+
+export interface StayAccrualSummary {
+  pendingBlocks: PendingStayBlock[];
+  pendingCount: number;
+  pendingHours: number;
+  pendingAmount: number;
+}
+
+/**
+ * Calcula las estadías de 24 horas generadas automáticamente y acumuladas
+ * que aún están pendientes de pago para un paciente activo.
+ * - Si paidUntil >= nowMs: el paciente está al día (0 estadías pendientes).
+ * - Si nowMs > paidUntil: cada bloque de 24h transcurrido (incluyendo el ciclo en curso)
+ *   genera 1 estadía automática acumulable al valor de la habitación (blockRate).
+ */
+export function getPendingStayAccruals(
+  params: {
+    status: "active" | "discharged";
+    paidUntil: string;
+    blockRate: number;
+  },
+  nowMs: number
+): StayAccrualSummary {
+  if (params.status !== "active") {
+    return { pendingBlocks: [], pendingCount: 0, pendingHours: 0, pendingAmount: 0 };
+  }
+  const paidUntilMs = new Date(params.paidUntil).getTime();
+  if (Number.isNaN(paidUntilMs) || nowMs <= paidUntilMs) {
+    return { pendingBlocks: [], pendingCount: 0, pendingHours: 0, pendingAmount: 0 };
+  }
+
+  const overdueMs = nowMs - paidUntilMs;
+  const count = Math.min(90, Math.ceil(overdueMs / STAY_BLOCK_MS));
+  const rate = Number.isFinite(params.blockRate) && params.blockRate >= 0 ? Number(params.blockRate.toFixed(2)) : 35;
+
+  const pendingBlocks: PendingStayBlock[] = [];
+  for (let i = 0; i < count; i++) {
+    const startIso = new Date(paidUntilMs + i * STAY_BLOCK_MS).toISOString();
+    const endIso = new Date(paidUntilMs + (i + 1) * STAY_BLOCK_MS).toISOString();
+    pendingBlocks.push({
+      index: i + 1,
+      periodStartIso: startIso,
+      periodEndIso: endIso,
+      hours: STAY_BLOCK_HOURS,
+      amount: rate,
+      label: `Estadía automática 24h (${formatDateDDMMYY(startIso)} ${formatTimeOnly(startIso)} → ${formatDateDDMMYY(endIso)} ${formatTimeOnly(endIso)})`,
+    });
+  }
+
+  return {
+    pendingBlocks,
+    pendingCount: count,
+    pendingHours: count * STAY_BLOCK_HOURS,
+    pendingAmount: Number((count * rate).toFixed(2)),
+  };
+}
+
 export function doDateRangesOverlap(
   startA: string,
   endA: string,

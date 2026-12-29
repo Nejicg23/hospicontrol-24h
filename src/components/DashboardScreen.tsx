@@ -4,14 +4,21 @@ import { useMemo } from "react";
 import {
   BedDouble,
   ClipboardList,
+  Clock,
   FilePlus2,
   Plus,
+  Printer,
   Receipt,
   Settings2,
   UserPlus,
 } from "lucide-react";
 import type { Admission, Bed, Room } from "@/types/hospital";
-import { getElapsedStay, getRemainingTime } from "@/lib/time";
+import {
+  formatMoney,
+  getElapsedStay,
+  getPendingStayAccruals,
+  getRemainingTime,
+} from "@/lib/time";
 
 interface DashboardScreenProps {
   rooms: Room[];
@@ -25,6 +32,8 @@ interface DashboardScreenProps {
   canManageRooms: boolean;
   onSelectAdmission: (admissionId: string) => void;
   onOpenVoucherModal: (preselectedAdmissionId?: string) => void;
+  onOpenQuickStayPay: (admissionId: string) => void;
+  onPrintPendingStayA5: (admissionId: string) => void;
   onOpenPaymentOrders: () => void;
   onOpenAdmissionForBed: (bedId?: string) => void;
   onOpenFloorConfig: () => void;
@@ -42,6 +51,8 @@ export function DashboardScreen({
   canManageRooms,
   onSelectAdmission,
   onOpenVoucherModal,
+  onOpenQuickStayPay,
+  onPrintPendingStayA5,
   onOpenPaymentOrders,
   onOpenAdmissionForBed,
   onOpenFloorConfig,
@@ -69,6 +80,28 @@ export function DashboardScreen({
     }
     return map;
   }, [beds]);
+
+  const stayBacklog = useMemo(() => {
+    let totalBlocks = 0;
+    let totalAmount = 0;
+    let patientsCount = 0;
+    for (const adm of activeAdmissionsByBed.values()) {
+      const acc = getPendingStayAccruals(
+        { status: adm.status, paidUntil: adm.paidUntil, blockRate: adm.blockRate },
+        nowMs
+      );
+      if (acc.pendingCount > 0) {
+        totalBlocks += acc.pendingCount;
+        totalAmount += acc.pendingAmount;
+        patientsCount += 1;
+      }
+    }
+    return {
+      totalBlocks,
+      totalAmount: Number(totalAmount.toFixed(2)),
+      patientsCount,
+    };
+  }, [activeAdmissionsByBed, nowMs]);
 
   const renderRoomCard = (room: Room) => {
     const roomBeds = bedsByRoom.get(room.id) ?? [];
@@ -118,6 +151,10 @@ export function DashboardScreen({
 
             const rem = getRemainingTime(adm.paidUntil, nowMs);
             const elapsed = getElapsedStay(adm.admittedAt, nowMs);
+            const accrual = getPendingStayAccruals(
+              { status: adm.status, paidUntil: adm.paidUntil, blockRate: adm.blockRate },
+              nowMs
+            );
             const pillClasses = rem.isOverdue
               ? "border border-brand-burgundy bg-brand-burgundy text-white"
               : rem.urgency === "warning"
@@ -127,7 +164,7 @@ export function DashboardScreen({
             return (
               <div
                 key={bed.id}
-                className={`flex items-center justify-between gap-3 px-4 py-3 transition ${
+                className={`flex items-center justify-between gap-2 px-4 py-3 transition ${
                   rem.isOverdue
                     ? "bg-brand-burgundy-soft/50 hover:bg-brand-burgundy-soft/80"
                     : "hover:bg-brand-neutral/60"
@@ -148,26 +185,52 @@ export function DashboardScreen({
                     <p className="tabular-clock truncate text-[11px] font-medium text-slate-500">
                       Estancia: {elapsed.formatted}
                     </p>
+                    {accrual.pendingCount > 0 && (
+                      <p className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-brand-gold-border bg-brand-gold-soft px-1.5 py-0.5 text-[10px] font-bold text-brand-burgundy">
+                        <Clock className="h-3 w-3 shrink-0 text-brand-gold-dark" />
+                        <span>
+                          {accrual.pendingCount} est. pend. · {formatMoney(accrual.pendingAmount)}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => onSelectAdmission(adm.id)}
-                    title={`Saldo: ${rem.formatted} · Estancia: ${elapsed.formattedLong}`}
-                    className={`tabular-clock whitespace-nowrap rounded-full px-3 py-1.5 text-center text-xs font-bold transition active:scale-95 lg:text-[13px] ${pillClasses}`}
+                    onClick={() =>
+                      accrual.pendingCount > 0 && canCreateVoucher
+                        ? onOpenQuickStayPay(adm.id)
+                        : onSelectAdmission(adm.id)
+                    }
+                    title={
+                      accrual.pendingCount > 0 && canCreateVoucher
+                        ? `Cobrar ${accrual.pendingCount} estadía(s) acumulada(s) (${formatMoney(accrual.pendingAmount)})`
+                        : `Saldo: ${rem.formatted} · Estancia: ${elapsed.formattedLong}`
+                    }
+                    className={`tabular-clock whitespace-nowrap rounded-full px-2.5 py-1.5 text-center text-xs font-bold transition active:scale-95 lg:text-[13px] ${pillClasses}`}
                   >
                     {rem.formatted}
                   </button>
+                  {accrual.pendingCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onPrintPendingStayA5(adm.id)}
+                      title="Imprimir orden de pago de estadías acumuladas (A5)"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-gold-border bg-brand-gold-soft text-brand-burgundy transition hover:bg-brand-burgundy hover:text-white"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                   {canCreateVoucher && (
                     <button
                       type="button"
                       onClick={() => onOpenVoucherModal(adm.id)}
                       title="Ingresar comprobante"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-brand-cyan-border bg-brand-cyan-soft text-brand-navy transition hover:bg-brand-cyan hover:text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-cyan-border bg-brand-cyan-soft text-brand-navy transition hover:bg-brand-cyan hover:text-white"
                     >
-                      <Receipt className="h-4 w-4" />
+                      <Receipt className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
@@ -187,6 +250,37 @@ export function DashboardScreen({
 
         {/* CENTRO: Acciones según privilegios del rol activo */}
         <div className="flex flex-col gap-4 lg:col-span-4 lg:px-3 lg:pt-4">
+          {stayBacklog.totalBlocks > 0 && (
+            <div className="rounded-2xl border-2 border-brand-gold bg-brand-gold-soft/85 p-4 shadow-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-gold-dark">
+                    Estadías automáticas acumuladas
+                  </p>
+                  <p className="mt-0.5 font-heading text-sm font-bold text-brand-burgundy">
+                    {stayBacklog.totalBlocks} estadía(s) · {stayBacklog.patientsCount} paciente(s)
+                  </p>
+                </div>
+                <span className="tabular-clock rounded-xl bg-brand-burgundy px-2.5 py-1 text-xs font-bold text-white">
+                  {formatMoney(stayBacklog.totalAmount)}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-700">
+                Se acumulan automáticamente cada 24h hasta registrar su pago (solo # Comprobante y Valor).
+              </p>
+              {(canCreateVoucher || canCreatePaymentOrder) && (
+                <button
+                  type="button"
+                  onClick={onOpenPaymentOrders}
+                  className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-burgundy px-3 py-2 text-xs font-bold text-white hover:bg-brand-burgundy-dark"
+                >
+                  <Clock className="h-3.5 w-3.5 text-brand-gold" />
+                  Ver estadías pendientes e imprimir A5
+                </button>
+              )}
+            </div>
+          )}
+
           {canCreateVoucher && (
             <div className="overflow-hidden rounded-3xl border border-brand-navy-border bg-brand-white shadow-sm">
               <div className="border-b-2 border-brand-gold bg-brand-navy px-6 py-4 text-center text-white">

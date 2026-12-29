@@ -10,6 +10,7 @@ import {
   CreditCard,
   Minus,
   Plus,
+  Printer,
   Scan,
   Search,
   Trash2,
@@ -26,24 +27,36 @@ import type {
   PaymentOrderCategory,
   PaymentOrderPriority,
   PaymentOrderStatus,
+  Room,
   VoucherLineItem,
 } from "@/types/hospital";
-import { formatDateDDMMYY, formatMoney, formatTimeOnly } from "@/lib/time";
+import type { PaymentSlipA5Data } from "@/components/PaymentSlipA5Modal";
+import {
+  formatDateDDMMYY,
+  formatMoney,
+  formatTimeOnly,
+  getPendingStayAccruals,
+} from "@/lib/time";
 import { OperatorSelect } from "@/components/OperatorSelect";
 
 interface PaymentOrdersScreenProps {
   orders: PaymentOrder[];
   admissions: Admission[];
   beds: Bed[];
+  rooms: Room[];
   doctors: Doctor[];
   imagingTypes: ImagingType[];
   operators: Operator[];
+  nowMs: number;
   defaultUser: string;
   nextReceiptSuggestion: string;
   canCreateOrder: boolean;
   canCollectOrder: boolean;
   onCreateOrder: (input: NewPaymentOrderInput) => void;
   onCollectInVoucherModal: (order: PaymentOrder) => void;
+  onOpenQuickStayPay: (admissionId: string) => void;
+  onPrintPendingStayA5: (admissionId: string) => void;
+  onPrintA5: (data: PaymentSlipA5Data) => void;
   onMarkOrderPaidDirect: (
     orderId: string,
     details: { receiptNumber: string; paidByName: string; finalAmount?: number }
@@ -72,15 +85,20 @@ export function PaymentOrdersScreen({
   orders,
   admissions,
   beds,
+  rooms,
   doctors,
   imagingTypes,
   operators,
+  nowMs,
   defaultUser,
   nextReceiptSuggestion,
   canCreateOrder,
   canCollectOrder,
   onCreateOrder,
   onCollectInVoucherModal,
+  onOpenQuickStayPay,
+  onPrintPendingStayA5,
+  onPrintA5,
   onMarkOrderPaidDirect,
   onCancelOrder,
 }: PaymentOrdersScreenProps) {
@@ -117,7 +135,86 @@ export function PaymentOrdersScreen({
     [admissions]
   );
   const bedById = useMemo(() => new Map(beds.map((b) => [b.id, b])), [beds]);
+  const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
   const activeImaging = useMemo(() => imagingTypes.filter((t) => t.isActive), [imagingTypes]);
+
+  const accumulatedStays = useMemo(() => {
+    return activeAdmissions
+      .map((adm) => {
+        const accrual = getPendingStayAccruals(
+          { status: adm.status, paidUntil: adm.paidUntil, blockRate: adm.blockRate },
+          nowMs
+        );
+        const bed = adm.bedId ? bedById.get(adm.bedId) : undefined;
+        const room = bed ? roomById.get(bed.roomId) : undefined;
+        return { adm, accrual, bed, room };
+      })
+      .filter((x) => x.accrual.pendingCount > 0)
+      .sort((a, b) => b.accrual.pendingAmount - a.accrual.pendingAmount);
+  }, [activeAdmissions, bedById, roomById, nowMs]);
+
+  const buildOrderSlipA5 = (
+    order: PaymentOrder,
+    override?: { mode?: "orden" | "comprobante"; receiptNumber?: string; amount?: number; paidByName?: string }
+  ): PaymentSlipA5Data => {
+    const adm = order.admissionId
+      ? admissions.find((a) => a.id === order.admissionId)
+      : undefined;
+    const bed = adm?.bedId ? bedById.get(adm.bedId) : undefined;
+    const room = bed ? roomById.get(bed.roomId) : undefined;
+    const roomLabel = room
+      ? `${room.name}${bed ? ` (${bed.code})` : ""}`
+      : order.bedCode
+        ? `Cama ${order.bedCode}`
+        : "Ambulatorio";
+    const resolvedMode = override?.mode ?? (order.status === "pagada" ? "comprobante" : "orden");
+    const resolvedAmount = override?.amount ?? order.estimatedAmount;
+    const lines =
+      order.items.length > 0
+        ? order.items.map((it) => ({
+            concept: `[${it.modality}] ${it.name}`,
+            quantity: it.quantity,
+            amount: it.subtotal,
+          }))
+        : [
+            {
+              concept: order.description,
+              detail: order.doctorName
+                ? `Médico: ${order.doctorName}`
+                : order.hoursRequested > 0
+                  ? `Tiempo solicitado: +${order.hoursRequested}h`
+                  : undefined,
+              quantity: 1,
+              amount: resolvedAmount,
+            },
+          ];
+
+    return {
+      mode: resolvedMode,
+      documentNumber:
+        resolvedMode === "comprobante"
+          ? override?.receiptNumber || order.receiptNumber || order.orderNumber
+          : order.orderNumber,
+      patientName: order.patientName,
+      billingClientName: adm?.billingClientName || order.patientName,
+      documentId: adm?.documentId,
+      medicalRecordNumber: adm?.medicalRecordNumber,
+      roomLabel,
+      doctorName: order.doctorName || adm?.attendingDoctor,
+      lines,
+      totalAmount: resolvedAmount,
+      receiptNumber:
+        resolvedMode === "comprobante"
+          ? override?.receiptNumber || order.receiptNumber || order.orderNumber
+          : undefined,
+      recordedByName:
+        resolvedMode === "comprobante"
+          ? override?.paidByName || order.paidByName || defaultUser || "CAJA"
+          : order.requestedByName,
+      issuedAtIso: order.paidAt || order.createdAt,
+      notes: order.notes || undefined,
+    };
+  };
 
   const filteredImaging = useMemo(() => {
     const q = normalizeSearch(imgSearch.trim());
@@ -286,15 +383,31 @@ export function PaymentOrdersScreen({
     setPayOperator(defaultUser || "");
   };
 
+  const submitDirectPay = (printAfter: boolean) => {
+    if (!directPayOrder || !payReceipt.trim() || !payOperator.trim()) return;
+    const finalAmt = Number(payAmount) || directPayOrder.estimatedAmount;
+    const cleanRec = payReceipt.trim();
+    const cleanOp = payOperator.trim().toUpperCase();
+    onMarkOrderPaidDirect(directPayOrder.id, {
+      receiptNumber: cleanRec,
+      paidByName: cleanOp,
+      finalAmount: finalAmt,
+    });
+    const slip = printAfter
+      ? buildOrderSlipA5(directPayOrder, {
+          mode: "comprobante",
+          receiptNumber: cleanRec,
+          amount: finalAmt,
+          paidByName: cleanOp,
+        })
+      : null;
+    setDirectPayOrder(null);
+    if (slip) onPrintA5(slip);
+  };
+
   const handleConfirmDirectPay = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!directPayOrder || !payReceipt.trim() || !payOperator.trim()) return;
-    onMarkOrderPaidDirect(directPayOrder.id, {
-      receiptNumber: payReceipt.trim(),
-      paidByName: payOperator.trim().toUpperCase(),
-      finalAmount: Number(payAmount) || directPayOrder.estimatedAmount,
-    });
-    setDirectPayOrder(null);
+    submitDirectPay(false);
   };
 
   return (
@@ -386,6 +499,80 @@ export function PaymentOrdersScreen({
           </div>
         </div>
       </div>
+
+      {/* ESTADÍAS AUTOMÁTICAS ACUMULADAS PENDIENTES DE PAGO */}
+      {accumulatedStays.length > 0 && (
+        <div className="overflow-hidden rounded-3xl border-2 border-brand-gold bg-brand-white shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-gold-border bg-brand-gold-soft px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <Clock className="h-5 w-5 text-brand-burgundy" />
+              <div>
+                <h3 className="font-heading text-sm font-bold text-brand-burgundy sm:text-base">
+                  Estadías Automáticas Acumuladas Pendientes de Pago ({accumulatedStays.length} pcte.)
+                </h3>
+                <p className="text-[11px] text-slate-600">
+                  Se acumulan automáticamente cada 24h por paciente hasta ser pagadas · Comprobación en Caja: solo N° Comprobante y Valor.
+                </p>
+              </div>
+            </div>
+            <span className="tabular-clock rounded-xl bg-brand-burgundy px-3.5 py-1.5 text-sm font-bold text-white">
+              {formatMoney(accumulatedStays.reduce((s, x) => s + x.accrual.pendingAmount, 0))}
+            </span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {accumulatedStays.map(({ adm, accrual, bed, room }) => (
+              <div
+                key={adm.id}
+                className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-brand-navy-soft px-2 py-0.5 text-[10px] font-bold text-brand-navy">
+                      {room ? `${room.name} · ` : ""}
+                      {bed?.code ?? "Hospitalización"}
+                    </span>
+                    <span className="rounded-full bg-brand-burgundy px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      {accrual.pendingCount} estadía(s) · {accrual.pendingHours}h acumuladas
+                    </span>
+                  </div>
+                  <p className="mt-1 font-heading text-sm font-bold text-slate-900">
+                    {adm.patientName}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Facturar a: <strong>{adm.billingClientName || adm.patientName}</strong> · Tarifa 24h:{" "}
+                    {formatMoney(adm.blockRate)}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <span className="tabular-clock rounded-xl border border-brand-gold-border bg-brand-gold-soft px-3 py-1.5 text-sm font-bold text-brand-burgundy">
+                    {formatMoney(accrual.pendingAmount)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onPrintPendingStayA5(adm.id)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-brand-navy-border bg-brand-white px-3 py-2 text-xs font-bold text-brand-navy hover:bg-brand-navy-soft"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Imprimir A5
+                  </button>
+                  {canCollectOrder && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenQuickStayPay(adm.id)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-brand-burgundy px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-brand-burgundy-dark"
+                    >
+                      <CreditCard className="h-3.5 w-3.5 text-brand-gold" />
+                      Registrar Pago
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Listado de órdenes */}
       {filteredOrders.length === 0 ? (
@@ -491,6 +678,15 @@ export function PaymentOrdersScreen({
 
                     {isPending ? (
                       <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onPrintA5(buildOrderSlipA5(order))}
+                          className="inline-flex items-center gap-1 rounded-xl border border-brand-navy-border bg-brand-white px-2.5 py-2 text-xs font-bold text-brand-navy hover:bg-brand-navy-soft"
+                          title="Imprimir orden de pago en formato A5"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          A5
+                        </button>
                         {canCollectOrder ? (
                           <button
                             type="button"
@@ -518,12 +714,23 @@ export function PaymentOrdersScreen({
                         )}
                       </div>
                     ) : order.status === "pagada" ? (
-                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>
-                          PAGADA · #{order.receiptNumber}
-                          {order.paidByName ? ` (${order.paidByName})` : ""}
-                        </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onPrintA5(buildOrderSlipA5(order))}
+                          className="inline-flex items-center gap-1 rounded-xl border border-brand-navy-border bg-brand-white px-2.5 py-1.5 text-[11px] font-bold text-brand-navy hover:bg-brand-navy-soft"
+                          title="Imprimir comprobante A5"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          A5
+                        </button>
+                        <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>
+                            PAGADA · #{order.receiptNumber}
+                            {order.paidByName ? ` (${order.paidByName})` : ""}
+                          </span>
+                        </div>
                       </div>
                     ) : (
                       <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold uppercase text-slate-500">
@@ -987,12 +1194,22 @@ export function PaymentOrdersScreen({
                 onChange={setPayOperator}
                 label="Cobrado por (Caja) *"
               />
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-xs font-bold uppercase text-white hover:bg-brand-burgundy-dark"
-              >
-                Confirmar Cobro y Marcar Pagada
-              </button>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-brand-burgundy py-3 font-heading text-xs font-bold uppercase text-white hover:bg-brand-burgundy-dark"
+                >
+                  Confirmar Cobro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => submitDirectPay(true)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-navy py-3 font-heading text-xs font-bold uppercase text-white hover:bg-brand-navy-dark"
+                >
+                  <Printer className="h-3.5 w-3.5 text-brand-gold" />
+                  Cobrar e Imprimir A5
+                </button>
+              </div>
             </form>
           </div>
         </div>

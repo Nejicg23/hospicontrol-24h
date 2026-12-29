@@ -6,6 +6,7 @@ import {
   Minus,
   Pill,
   Plus,
+  Printer,
   Receipt,
   RotateCcw,
   Scan,
@@ -24,9 +25,11 @@ import type {
   NewVoucherInput,
   Operator,
   PaymentOrder,
+  Room,
   VoucherKind,
   VoucherLineItem,
 } from "@/types/hospital";
+import type { PaymentSlipA5Data } from "@/components/PaymentSlipA5Modal";
 import {
   addStayHours,
   formatDateTimeShort,
@@ -40,6 +43,7 @@ interface VoucherModalProps {
   isOpen: boolean;
   admissions: Admission[];
   beds: Bed[];
+  rooms?: Room[];
   doctors: Doctor[];
   imagingTypes: ImagingType[];
   operators: Operator[];
@@ -55,6 +59,7 @@ interface VoucherModalProps {
   canManageImagingCatalog?: boolean;
   onClose: () => void;
   onSubmit: (input: NewVoucherInput) => void;
+  onOpenPrintA5?: (data: PaymentSlipA5Data) => void;
   onOpenAdminCatalog: () => void;
 }
 
@@ -127,6 +132,7 @@ export function VoucherModal({
   isOpen,
   admissions,
   beds,
+  rooms = [],
   doctors,
   imagingTypes,
   operators,
@@ -142,6 +148,7 @@ export function VoucherModal({
   canManageImagingCatalog = true,
   onClose,
   onSubmit,
+  onOpenPrintA5,
   onOpenAdminCatalog,
 }: VoucherModalProps) {
   const activeAdmissions = useMemo(
@@ -481,8 +488,99 @@ export function VoucherModal({
     setImagingItems((prev) => prev.filter((it) => it.id !== id));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildCurrentSlipData = (mode: "orden" | "comprobante"): PaymentSlipA5Data | null => {
+    if (!selectedAdmission) return null;
+    const bed = selectedAdmission.bedId ? bedById.get(selectedAdmission.bedId) : undefined;
+    const room = bed ? rooms.find((r) => r.id === bed.roomId) : undefined;
+    const roomLabel = room
+      ? `${room.name}${bed ? ` (${bed.code})` : ""}`
+      : bed
+        ? `Cama ${bed.code}`
+        : "Hospitalización";
+
+    if (kind === "imaging") {
+      const validLines = imagingItems
+        .map((it) => {
+          const cleanName = it.name.trim();
+          const qty = Math.max(1, Math.round(it.quantity || 1));
+          const parsedUnit = Number(it.unitPrice);
+          const unitPrice =
+            Number.isFinite(parsedUnit) && parsedUnit >= 0 ? Number(parsedUnit.toFixed(2)) : 0;
+          return {
+            concept: `[${(it.modality || "OTROS").toUpperCase()}] ${cleanName}`,
+            quantity: qty,
+            amount: Number((qty * unitPrice).toFixed(2)),
+          };
+        })
+        .filter((l) => l.concept.replace(/^\[[^\]]+\]\s*/, "").length > 0);
+      if (validLines.length === 0) return null;
+      const totalImg = Number(validLines.reduce((s, l) => s + l.amount, 0).toFixed(2));
+      return {
+        mode,
+        documentNumber:
+          mode === "comprobante"
+            ? receiptNumber.trim() || nextReceiptSuggestion
+            : prefillOrder?.orderNumber || `ORD-${nextReceiptSuggestion}`,
+        patientName: selectedAdmission.patientName,
+        billingClientName: selectedAdmission.billingClientName || selectedAdmission.patientName,
+        documentId: selectedAdmission.documentId,
+        medicalRecordNumber: selectedAdmission.medicalRecordNumber,
+        roomLabel,
+        doctorName: selectedAdmission.attendingDoctor,
+        lines: validLines,
+        totalAmount: totalImg,
+        receiptNumber: mode === "comprobante" ? receiptNumber.trim() || nextReceiptSuggestion : undefined,
+        recordedByName: (recordedByName || defaultUser || "CAJA").toUpperCase(),
+        issuedAtIso: new Date(nowMs).toISOString(),
+        notes: imagingNotes.trim() || undefined,
+      };
+    }
+
+    const numericAmount = Number(amount);
+    const safeAmount = Number.isFinite(numericAmount) && numericAmount >= 0 ? numericAmount : 0;
+    const conceptText =
+      description.trim() ||
+      (kind === "stay"
+        ? buildStayDescription(effectiveHours, "stay")
+        : kind === "visit"
+          ? "Visita Médica"
+          : "Procedimiento / Ítem");
+    const detailText =
+      kind === "visit" && resolvedDoctorName
+        ? `Médico: ${resolvedDoctorName}`
+        : effectiveHours > 0
+          ? `Tiempo acreditado: +${effectiveHours}h`
+          : undefined;
+
+    return {
+      mode,
+      documentNumber:
+        mode === "comprobante"
+          ? receiptNumber.trim() || nextReceiptSuggestion
+          : prefillOrder?.orderNumber || `ORD-${nextReceiptSuggestion}`,
+      patientName: selectedAdmission.patientName,
+      billingClientName: selectedAdmission.billingClientName || selectedAdmission.patientName,
+      documentId: selectedAdmission.documentId,
+      medicalRecordNumber: selectedAdmission.medicalRecordNumber,
+      roomLabel,
+      doctorName: resolvedDoctorName || selectedAdmission.attendingDoctor,
+      stayPeriodSummary: effectiveHours > 0 ? `+${effectiveHours} horas de estadía` : undefined,
+      lines: [
+        {
+          concept: conceptText,
+          detail: detailText,
+          quantity: 1,
+          amount: safeAmount,
+        },
+      ],
+      totalAmount: safeAmount,
+      receiptNumber: mode === "comprobante" ? receiptNumber.trim() || nextReceiptSuggestion : undefined,
+      recordedByName: (recordedByName || defaultUser || "CAJA").toUpperCase(),
+      issuedAtIso: new Date(nowMs).toISOString(),
+    };
+  };
+
+  const executeSubmit = (printAfter: boolean) => {
     if (!admissionId || !recordedByName.trim()) return;
 
     if (kind === "imaging") {
@@ -524,6 +622,7 @@ export function VoucherModal({
       const autoDesc =
         summaryParts.join(" + ") + (imagingNotes.trim() ? ` · ${imagingNotes.trim()}` : "");
 
+      const slip = printAfter ? buildCurrentSlipData("comprobante") : null;
       onSubmit({
         receiptNumber,
         admissionId,
@@ -537,12 +636,14 @@ export function VoucherModal({
         paymentOrderId: prefillOrder?.id,
       });
       onClose();
+      if (slip && onOpenPrintA5) onOpenPrintA5(slip);
       return;
     }
 
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount) || numericAmount < 0) return;
 
+    const slip = printAfter ? buildCurrentSlipData("comprobante") : null;
     onSubmit({
       receiptNumber,
       admissionId,
@@ -562,6 +663,12 @@ export function VoucherModal({
       paymentOrderId: prefillOrder?.id,
     });
     onClose();
+    if (slip && onOpenPrintA5) onOpenPrintA5(slip);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    executeSubmit(false);
   };
 
   const previewPaidUntil =
@@ -1257,19 +1364,49 @@ export function VoucherModal({
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={kind === "imaging" && imagingItems.length === 0}
-                className="w-full rounded-xl bg-brand-burgundy py-3.5 font-heading text-sm font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {kind === "visit"
-                  ? "Guardar Comprobante de Visita Médica"
-                  : kind === "imaging"
-                    ? `Guardar Factura de Imagenología (${imagingItems.length} concepto${imagingItems.length === 1 ? "" : "s"} · ${formatMoney(imagingComputedTotal)})`
-                    : effectiveHours > 0
-                      ? `Guardar Comprobante y Sumar +${effectiveHours}h`
-                      : "Guardar Procedimiento / Ítem"}
-              </button>
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                  <button
+                    type="submit"
+                    disabled={kind === "imaging" && imagingItems.length === 0}
+                    className="rounded-xl bg-brand-burgundy px-4 py-3.5 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-burgundy-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-7 sm:text-sm"
+                  >
+                    {kind === "visit"
+                      ? "Guardar Visita Médica"
+                      : kind === "imaging"
+                        ? `Guardar Imagenología (${imagingItems.length} · ${formatMoney(imagingComputedTotal)})`
+                        : effectiveHours > 0
+                          ? `Guardar y Sumar +${effectiveHours}h`
+                          : "Guardar Comprobante"}
+                  </button>
+                  {onOpenPrintA5 && (
+                    <button
+                      type="button"
+                      disabled={kind === "imaging" && imagingItems.length === 0}
+                      onClick={() => executeSubmit(true)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-navy px-4 py-3.5 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-brand-navy-dark disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-5 sm:text-sm"
+                    >
+                      <Printer className="h-4 w-4 text-brand-gold" />
+                      Guardar e Imprimir A5
+                    </button>
+                  )}
+                </div>
+
+                {onOpenPrintA5 && (
+                  <button
+                    type="button"
+                    disabled={kind === "imaging" && imagingItems.length === 0}
+                    onClick={() => {
+                      const slip = buildCurrentSlipData("orden");
+                      if (slip) onOpenPrintA5(slip);
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-navy-border bg-brand-navy-soft py-2 text-xs font-bold text-brand-navy transition hover:bg-brand-navy hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Imprimir Orden A5 con datos para pago (sin guardar todavía)
+                  </button>
+                )}
+              </div>
             </>
           )}
         </form>

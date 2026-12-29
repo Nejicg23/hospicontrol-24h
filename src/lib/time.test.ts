@@ -4,6 +4,7 @@ import {
   addStayHours,
   doDateRangesOverlap,
   getElapsedStay,
+  getPendingStayAccruals,
   getRemainingTime,
   HALF_STAY_HOURS,
   STAY_BLOCK_HOURS,
@@ -73,4 +74,25 @@ assert.equal(doDateRangesOverlap("2026-12-24", "2026-12-24", "2026-12-24", "2026
 assert.equal(doDateRangesOverlap("2026-12-24", "2026-12-25", "2026-12-25", "2026-12-26"), false);
 assert.equal(doDateRangesOverlap("2026-12-20", "2026-12-21", "2026-12-24", "2026-12-25"), false);
 
-console.log("OK: todas las pruebas de estancia en días, horas y minutos y rangos Holter pasaron correctamente.");
+// 9. Estadías automáticas acumulables hasta ser pagadas
+const onTrackAccrual = getPendingStayAccruals({ status: "active", paidUntil: plus650, blockRate: 35 }, now);
+assert.equal(onTrackAccrual.pendingCount, 0);
+assert.equal(onTrackAccrual.pendingAmount, 0);
+
+// Vencido 1h 30m -> 1 estadía automática de 24h ($35)
+const onePending = getPendingStayAccruals({ status: "active", paidUntil: minus130, blockRate: 35 }, now);
+assert.equal(onePending.pendingCount, 1);
+assert.equal(onePending.pendingHours, 24);
+assert.equal(onePending.pendingAmount, 35);
+
+// Vencido 26h 30m -> 2 estadías automáticas acumuladas (48h, $90 en habitación de $45)
+const twoPending = getPendingStayAccruals({ status: "active", paidUntil: minus2630, blockRate: 45 }, now);
+assert.equal(twoPending.pendingCount, 2);
+assert.equal(twoPending.pendingHours, 48);
+assert.equal(twoPending.pendingAmount, 90);
+
+// Paciente ya dado de alta -> 0 pendientes
+const dischargedAccrual = getPendingStayAccruals({ status: "discharged", paidUntil: minus2630, blockRate: 45 }, now);
+assert.equal(dischargedAccrual.pendingCount, 0);
+
+console.log("OK: todas las pruebas de estancia, estadías automáticas y rangos Holter pasaron correctamente.");
