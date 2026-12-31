@@ -119,10 +119,13 @@ export function HospitalApp() {
   const [gateSubmitting, setGateSubmitting] = useState(false);
   const [gateError, setGateError] = useState<string | null>(null);
 
-  // Registro del Service Worker PWA
+  // Registro del Service Worker PWA (con actualización inmediata al cambiar versión)
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
     }
   }, []);
 
