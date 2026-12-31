@@ -7,6 +7,7 @@ const montserrat = Montserrat({
   weight: ["600", "700"],
   variable: "--font-heading",
   display: "swap",
+  preload: false,
 });
 
 const openSans = Open_Sans({
@@ -14,6 +15,7 @@ const openSans = Open_Sans({
   weight: ["400", "600"],
   variable: "--font-body",
   display: "swap",
+  preload: false,
 });
 
 const robotoSlab = Roboto_Slab({
@@ -21,6 +23,7 @@ const robotoSlab = Roboto_Slab({
   weight: ["400"],
   variable: "--font-accent",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -28,6 +31,14 @@ export const metadata: Metadata = {
   description:
     "Sistema clínico institucional de Fundasen (Arquidiócesis de Guayaquil) para hospitalización 24 horas, agendamiento virtual de Holter/MAPA, vacunación, imagenología y reportes digitales.",
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32", type: "image/x-icon" },
+      { url: "/icons/icon-192.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icons/icon-192.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
